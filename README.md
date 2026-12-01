@@ -7,7 +7,7 @@ interpreter, no package manager state, no compiler at run time. Three tools —
 `search`, `fetch`, `answer` — over one config format, one routing model and one
 REST projection, on Alpine, as UID 10001.
 
-Seventeen provider names over the search side, five fetch fallbacks, and a
+Eighteen provider names over the search side, five fetch fallbacks, and a
 deployment that reaches its endpoints directly: no outbound proxy inside the
 process, so the network boundary stays the operator's.
 

@@ -28,7 +28,7 @@
  ; is the clock this one-shot process injects.
  (libraries seekwright seekwright.factory eio unix))
 
-; Hermetic: the case table (17 provider names, 6 fetch cases, 2 agent depths),
+; Hermetic: the case table (18 provider names, 6 fetch cases, 2 agent depths),
 ; the selection rules — no all-providers spelling — the per-adapter assertion
 ; arms over synthetic responses, and the live-status consistency between the
 ; harness and the registry row. No socket, no key, no clock.

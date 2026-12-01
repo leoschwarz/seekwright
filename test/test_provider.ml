@@ -401,7 +401,7 @@ let an_adapter_never_reaches_for_the_values_that_leak () =
   (* The guard above proves nothing if it read nothing: the contract module, every
      adapter and the MCP client have to be there. The client is scanned because it
      builds provider errors, so it owes the same redaction rule. *)
-  check_int "adapter sources in the sandbox" 17
+  check_int "adapter sources in the sandbox" 18
     (List.length (List.filter (fun path -> Filename.check_suffix path ".ml") adapter_sources));
   List.iter
     (fun name ->
@@ -424,6 +424,7 @@ let an_adapter_never_reaches_for_the_values_that_leak () =
       "searxng.ml";
       "serpapi.ml";
       "serper.ml";
+      "synthetic.ml";
       "tavily.ml";
       "tinyfish.ml";
     ]

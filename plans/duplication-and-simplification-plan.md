@@ -57,12 +57,12 @@ counted as duplication below — `lib/factory/registry.ml` 24%, `lib/server.ml`
 Carried forward from the wave, because the same walls bind every item below.
 
 - **The frozen surface.** `ocaml-tools/surface.expected` prints 3 tools, 3 REST
-  routes, 3 CLI verbs, 10 server flags, 17 provider names, 49 section config
+  routes, 3 CLI verbs, 10 server flags, 18 provider names, 49 section config
   keys over 6 tables, 12 per-provider keys and 37 usage-journal fields. Nothing
   in §2 renames any of those. S-006 touches the journal's field *names* only if
   it goes wrong, and says so.
 - **The `bin/smoke.expected` transcript** pins the tool schemas, and the
-  provider enum carries all 17 names even in a config that enables none. Any
+  provider enum carries all 18 names even in a config that enables none. Any
   change that derives a schema from a field list (S-004) must preserve key
   order, or the golden moves and the diff has to be justified as a surface move.
 - **The embedded prose** — `Prompts.search_description`,
@@ -336,7 +336,7 @@ pre-check**. `answer_tool` runs `Engine.Search.resolve` before retrieval, so an
 where the retrieval walk turned it into a model failure (502 / `failed:`) and
 billed a search step on the way. This is reachable rather than theoretical
 because the `provider` enum on the tool schema is the vocabulary, not the
-enabled set: the schema refuses only names outside the seventeen, so an
+enabled set: the schema refuses only names outside the eighteen, so an
 in-vocabulary-but-unbuilt name is exactly what reaches the run.
 `test_p8_server.ml` pins the new half with the invariant that makes it more than
 a status change — the refusal journals nothing, so no retrieval step and no

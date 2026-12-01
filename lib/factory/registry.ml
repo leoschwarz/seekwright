@@ -8,6 +8,7 @@ module Anysearch = Seekwright_providers.Anysearch
 module Scrappa = Seekwright_providers.Scrappa
 module Searxng = Seekwright_providers.Searxng
 module Serper = Seekwright_providers.Serper
+module Synthetic = Seekwright_providers.Synthetic
 module Tavily = Seekwright_providers.Tavily
 module Tinyfish = Seekwright_providers.Tinyfish
 module Linkup = Seekwright_providers.Linkup
@@ -344,6 +345,19 @@ let rows =
            (fun a ->
              Serper.make ~cost_for:a.cost_for ~snippet_chars:a.snippet_chars
                ~key:(require_key "serper" a) ~net:a.net ()))
+      ();
+    (* A subscription vendor's search endpoint: the key names the account whose
+       hourly search quota a call spends, and the vendor publishes no per-call
+       price, so the row fixes no figure and the operator's [cost_per_1k] is the
+       only one. The endpoint is POST-only, so the bodyless probe proves the
+       network path and the live test would prove the contract. *)
+    make_row ~name:"synthetic" ~endpoint:(Fixed_uri Synthetic.endpoint) ~credential:bearer
+      ~probe:(probe_at Synthetic.endpoint)
+      ~build:
+        (Adapter
+           (fun a ->
+             Synthetic.make ~cost_for:a.cost_for ~snippet_chars:a.snippet_chars
+               ~key:(require_key "synthetic" a) ~net:a.net ()))
       ();
     (* An API, not a scrape: normal timeout. The figure is the free-then-metered
        tier's rate. [search_depth] is pinned at [basic] inside the adapter rather

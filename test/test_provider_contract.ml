@@ -208,6 +208,16 @@ let adapters =
       non_object_is_empty = false;
     };
     {
+      name = "synthetic";
+      build =
+        (fun net -> Seekwright_providers.Synthetic.make ~cost_for:no_price ~key:probe_key ~net ());
+      auth_message = None;
+      (* 402 is the vendor's payment-required row and 429 its hourly search
+         quota, so both ride the quota row. *)
+      quota_statuses = shared_quota_statuses;
+      non_object_is_empty = false;
+    };
+    {
       name = "tavily";
       build =
         (fun net -> Seekwright_providers.Tavily.make ~cost_for:no_price ~net ~key:probe_key ());

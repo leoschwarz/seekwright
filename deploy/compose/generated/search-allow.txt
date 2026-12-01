@@ -6,6 +6,7 @@ api.parallel.ai
 api.querit.ai
 api.search.tinyfish.ai
 api.search1api.com
+api.synthetic.new
 api.tavily.com
 freeserp.ai
 google.serper.dev

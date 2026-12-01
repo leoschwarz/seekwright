@@ -49,7 +49,7 @@ report inconclusive instead of failed.
 
 ## Selectors
 
-- **Provider** — the seventeen frozen names, including the flavours
+- **Provider** — the eighteen frozen names, including the flavours
   `exa:free` and `parallel:free` (parsed before the namespace split, so a
   colon is a provider, not a fetch/agent prefix).
 - **Fetch** — `fetch:local`, `fetch:metadata`, `fetch:jina`, `fetch:scrappa`,
@@ -124,7 +124,7 @@ flip the status: it proves nothing about the parser.
 ## Hermetic coverage
 
 `live/test_live_cases.ml` runs under `dune runtest` and dials nothing. It pins
-the inventory (seventeen providers, six fetch cases, two agent depths), the
+the inventory (eighteen providers, six fetch cases, two agent depths), the
 selector rules (no all-providers spelling, `exa:free` stays a provider), every
 per-adapter assertion against synthetic responses, the absent-key/no-secret
 paths, and the consistency between `Cases.live_status` and the registry row. The

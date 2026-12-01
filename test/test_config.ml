@@ -145,7 +145,7 @@ let refuses_naming needles outcome =
 
 let known_providers_sentence =
   "algolia, anysearch, deepseek, exa, exa:free, freeserp, linkup, parallel, parallel:free, querit, \
-   scrappa, search1api, searxng, serpapi, serper, tavily, tinyfish"
+   scrappa, search1api, searxng, serpapi, serper, synthetic, tavily, tinyfish"
 
 let supported_providers = "supported: " ^ known_providers_sentence
 
@@ -1584,6 +1584,7 @@ let test_the_frozen_vocabularies () =
         "searxng";
         "serpapi";
         "serper";
+        "synthetic";
         "tavily";
         "tinyfish";
       ]
@@ -1597,7 +1598,7 @@ let test_the_frozen_vocabularies () =
       [ ("exa_free", "exa:free"); ("parallel_free", "parallel:free") ]
       (List.map (fun (a, b) -> (a, b)) Config.renamed_providers);
     check strings "untested"
-      [ "deepseek"; "querit"; "search1api"; "serpapi" ]
+      [ "deepseek"; "querit"; "search1api"; "serpapi"; "synthetic" ]
       (List.sort String.compare Config.untested_providers);
     check strings "the fetch registry"
       [ "crawl4ai"; "jina"; "linkup"; "scrappa"; "tavily" ]

@@ -88,7 +88,7 @@ type row = {
 val rows : row list
 
 val row : Seekwright.Config.name -> row option
-(** The row for a name, if the inventory carries one. A name outside the frozen seventeen has none,
+(** The row for a name, if the inventory carries one. A name outside the frozen eighteen has none,
     and {!Seekwright.Config} cannot produce one. *)
 
 (** {1 Reading a row} *)

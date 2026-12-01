@@ -87,6 +87,7 @@ let provider_steps name =
   | "serpapi" -> [ step "search" (mk "python 3.14 release notes") ]
   | "querit" -> [ step "search" (mk "python 3.14 release notes") ]
   | "deepseek" -> [ step "search" (mk "python 3.14 release notes") ]
+  | "synthetic" -> [ step "search" (mk ~max_results:5 "python 3.14 release notes") ]
   | _ -> []
 
 let call_count = function
@@ -167,7 +168,7 @@ let cost_prose selector =
             if keyless row then Printf.sprintf "unbilled — keyless, %s" calls
             else
               Printf.sprintf
-                "unbilled — the vendor charges nothing for a call, but the key names whose quota; \
+                "unbilled — the vendor publishes no per-call price, but the key names whose quota; \
                  %s"
                 calls
           else

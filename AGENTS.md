@@ -20,8 +20,8 @@ Guidance for AI agents working in this repository.
 
 An MCP server that fronts web-search providers behind one normalised tool
 surface. Three tools: `search` (one query to one provider), `fetch` (a URL in,
-extracted page text out) and `answer` (agent mode, off by default). Seventeen
-provider names over fifteen adapter modules, `exa` and `parallel` each appearing
+extracted page text out) and `answer` (agent mode, off by default). Eighteen
+provider names over sixteen adapter modules, `exa` and `parallel` each appearing
 twice (`exa`/`exa:free`, `parallel`/`parallel:free`) because each answers
 anonymously for free and bills with a key; five fetch fallbacks behind the local
 reader. The same surface is served over stdio, streamable HTTP, the
@@ -122,7 +122,7 @@ hand except where it says so.
 
 | Pin | Where | What it refuses |
 |---|---|---|
-| The surface manifest — `3 MCP tools, 3 REST routes, 3 CLI verbs, 10 server flags, 17 provider names, 49 section config keys over 6 tables, 12 per-provider config keys, 4 operational routes, 37 usage-journal fields` | `ocaml-tools/surface.expected`, re-rendered by `surface.ml` | any drift in the names a consumer sees, journal fields included |
+| The surface manifest — `3 MCP tools, 3 REST routes, 3 CLI verbs, 10 server flags, 18 provider names, 49 section config keys over 6 tables, 12 per-provider config keys, 4 operational routes, 37 usage-journal fields` | `ocaml-tools/surface.expected`, re-rendered by `surface.ml` | any drift in the names a consumer sees, journal fields included |
 | The embedded prose — `server_instructions`, `search_description`, `fetch_description`, `answer_description`, `answer_system` — and the dashboard page | the `.expected` goldens beside `ocaml-tools/resources.ml` | a deployed sentence or a reformatted page changing without a reader noticing |
 | The deployment's host lists — `search-allow` from `Registry.rows`, `fetch-allow` and `fetch-deny` from `known_fetch_fallbacks` plus the operator's own files | `deploy/compose/generated/`, re-rendered by `ocaml-tools/egress_lists.ml` | a provider or fallback row moving without the deployment that proxies it |
 | The six value sets, written out by hand | `test/test_config.ml`'s frozen-vocabulary case: `Config.known_providers`, `permitted_fetch_names`, `known_extractors`, `keyless_providers`, `untested_providers`, `known_fetch_fallbacks` — plus that list's priced subset, `renamed_providers` and `default_user_agent` | a widened or narrowed set landing as a silent config change |
@@ -230,7 +230,7 @@ capability layer's own contract, and `ocaml-docs/` is the operator's map.
 | `lib/text/` | package `seekwright.text`: `Utf8` — every length cap and offset in the tree counts codepoints, not bytes — and `Repr`, the quoting that keeps scraped text from fabricating a log record |
 | `lib/sanitize.ml` | the U+200B escape pass on text that leaves the proxy: reversible, idempotent, byte-faithful |
 | `lib/config.ml` | TOML config and every key of the frozen surface; credentials from `SEEKWRIGHT_*` env only; an enabled name without its key is startup-fatal; the vocabulary lists (`known_providers`, `free_providers`, `keyless_providers`, `known_fetch_fallbacks`, `known_extractors`) |
-| `lib/provider.ml`, `lib/providers/` | package `seekwright.providers`: the adapter contract (`module type S`, `Provider.Net` as the HTTP seam, the constraint report, the caps) and fifteen adapters over seventeen names; `mcp_client.ml` is the narrow streamable-HTTP MCP client `exa:free` and `parallel:free` use |
+| `lib/provider.ml`, `lib/providers/` | package `seekwright.providers`: the adapter contract (`module type S`, `Provider.Net` as the HTTP seam, the constraint report, the caps) and sixteen adapters over eighteen names; `mcp_client.ml` is the narrow streamable-HTTP MCP client `exa:free` and `parallel:free` use |
 | `lib/engine.ml`, `lib/health.ml`, `lib/usage.ml` | execution around the routing decisions, the circuit-breaker board (the first attempt of any search is never gated, and the board gates fallbacks only), the in-memory aggregate and the append-only JSONL journal |
 | `lib/fetch/` | package `seekwright.fetch`: `fetcher` behind the SSRF-validated `Net` grant, `remote_target`, `extractor` (the backend contract and the shared plumbing) + `extract_stdlib` (the one backend this build can construct), `extract_pool` (bounded worker domains), `fallback` + the five `fallback_*` readers, `jsondoc`, `tabledoc`, `page_cache` |
 | `lib/factory/` | package `seekwright.factory`: the `Factory` façade (`build_providers`, `build_fetch_stack`, `build_app`, `grant_of_endpoint`) whose signature is `include module type of` over `providers_build`, `verdict`, `fetch_stack`, `app` — those four own their own types and contracts, and the façade re-types nothing; `grants` is the one sealed module and `grants.ml` the single funnel every served grant goes through; `Registry.rows` is one declarative row per name — endpoint, credential, cost model, live status |
@@ -312,7 +312,7 @@ capability layer's own contract, and `ocaml-docs/` is the operator's map.
   `test/check_probe_gap.expected`); exit 2 is usage. `--check --live` adds one
   real search per ready provider — the one path on this port that bills.
 - **The provider enum on the tool schemas is every registered name, not the
-  enabled subset.** `bin/smoke.expected` carries all seventeen while
+  enabled subset.** `bin/smoke.expected` carries all eighteen while
   `bin/smoke.toml` enables none, because the schema is the vocabulary and the
   filter is dispatch: a `provider` argument is checked against the effective set
   and refused with a sentence naming what this build carries. Adding a provider
@@ -351,7 +351,7 @@ capability layer's own contract, and `ocaml-docs/` is the operator's map.
   live case pass vacuously.
 - **`exa:free` and `parallel:free` are providers, not live cases.** A colon is a
   provider flavour and is parsed before the `fetch:` / `agent:` prefix split, so
-  the free names get the bare provider selector; the cases are the seventeen
+  the free names get the bare provider selector; the cases are the eighteen
   names, six `fetch:*` selectors and `agent:brief` / `agent:report`.
 - **A free tier is an account quota, not an exemption.** `Config.keyless_providers`
   is the three names that need no account, no key and no card; `Config.free_providers`

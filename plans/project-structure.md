@@ -64,7 +64,7 @@ repo root, containing two libraries.
 │   ├── sanitize.ml / .mli       # P2: U+200B escape pass; reversible/idempotent/deterministic
 │   ├── config.ml / .mli         # P3: TOML config + SEEKWRIGHT_* env secrets
 │   ├── provider.ml / .mli       # P4: module type S (the adapter contract)
-│   ├── providers/               # one module per adapter, seventeen names
+│   ├── providers/               # one module per adapter, eighteen names
 │   ├── engine.ml / .mli         # P5: SearchEngine / FetchEngine over router
 │   ├── health.ml / .mli         # circuit breaker + probe
 │   ├── usage.ml / .mli          # in-memory aggregate + JSONL journal writer fiber

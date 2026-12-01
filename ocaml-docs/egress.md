@@ -35,6 +35,7 @@ nftables ruleset.
 | `searxng` | your own instance | required: `[providers.searxng] url` |
 | `serpapi` | `https://serpapi.com/search` | registry row |
 | `serper` | `https://google.serper.dev/search` | `Serper.endpoint` |
+| `synthetic` | `https://api.synthetic.new/v2/search` | `Synthetic.endpoint` |
 | `tavily` | `https://api.tavily.com/search` | `Tavily.endpoint` |
 | `tinyfish` | `https://api.search.tinyfish.ai` | `Tinyfish.endpoint` |
 

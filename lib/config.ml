@@ -24,6 +24,7 @@ let known_providers =
     "searxng";
     "serpapi";
     "serper";
+    "synthetic";
     "tavily";
     "tinyfish";
   ]
@@ -49,6 +50,7 @@ let providers_requiring_key =
     "search1api";
     "serpapi";
     "serper";
+    "synthetic";
     "tavily";
     "tinyfish";
   ]
@@ -59,7 +61,7 @@ let keyless_providers = [ "exa:free"; "parallel:free"; "freeserp" ]
 
 let free_provider_order = keyless_providers @ [ "searxng"; "tinyfish" ]
 
-let untested_providers = [ "deepseek"; "querit"; "search1api"; "serpapi" ]
+let untested_providers = [ "deepseek"; "querit"; "search1api"; "serpapi"; "synthetic" ]
 
 let known_extractors = [ "stdlib" ]
 

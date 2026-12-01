@@ -182,6 +182,7 @@ export SEEKWRIGHT_SEARCH1API_API_KEY=... # `search1api`
 export SEEKWRIGHT_SERPAPI_API_KEY=...    # `serpapi`
 export SEEKWRIGHT_QUERIT_API_KEY=...     # `querit`
 export SEEKWRIGHT_DEEPSEEK_API_KEY=...   # `deepseek`
+export SEEKWRIGHT_SYNTHETIC_API_KEY=...  # `synthetic`
 export SEEKWRIGHT_AGENT_API_KEY=...      # agent mode only: the `[agent]` model endpoint
 # Five names need no key at all: `exa:free` and `parallel:free` reach their
 # endpoints anonymously on a rate-limited free plan, `freeserp` and `anysearch`

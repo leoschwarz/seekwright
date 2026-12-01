@@ -62,7 +62,7 @@ let source =
 
 let test_every_case_has_one_selector () =
   let all = Cases.all in
-  A.(check int "17 providers + 6 fetch cases + 2 agent depths" 25 (List.length all));
+  A.(check int "18 providers + 6 fetch cases + 2 agent depths" 26 (List.length all));
   A.(
     check int "no selector is listed twice" (List.length all)
       (List.length (List.sort_uniq String.compare (names all))));

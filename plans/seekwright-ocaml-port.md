@@ -3308,3 +3308,49 @@ live case was run. Each of the four commits ends with all four gate targets gree
 Open after the pass: the decisions in §4 of the cost plan — D-H above all, whether
 `[fetch] cost_per_1k` stays one number over three declared prices — remain the
 maintainer's, and the structural pass's exclusions in §38 are untouched by any of this.
+
+## 43. The Synthetic adapter — an eighteenth provider name (2026-12-01)
+
+**The vendor.** `synthetic.new` publishes a web search endpoint of its own:
+`POST https://api.synthetic.new/v2/search`, a bearer token in `Authorization`, a
+body of one field (`query`), and an answer of `results[]` with `url`, `title`,
+`text` and `published`. Nothing else is documented: no count parameter, no
+filter field, no per-call price. The endpoint names no upstream engine, so the
+adapter treats it as an opaque vendor rather than a resold contract — the
+question "which provider backs it" has no published answer, and the port does
+not guess one. `/v2/quotas` returns a separate `search.hourly` block, so search
+is metered on its own allowance inside the subscription.
+
+**The adapter** (`lib/providers/synthetic.ml`) posts the caller's query
+verbatim, keeps the caller's `max_results` in the parse because the endpoint has
+no count parameter, and maps `text` into `snippet` with `published` as the
+date. Every constraint the caller passed — domain, dates, country/language,
+safe-search — has no field to ride, so the notice names each of them as
+ignored. That is the tree's standing rule rather than a shortcut: a constraint
+this port cannot honour is reported, and the vendor's own query syntax is not
+documented, so folding `site:` into the query would be a claim the port cannot
+back.
+
+**The row** (`Registry.rows`) carries the endpoint, the bearer credential, the
+bodyless-GET probe (the endpoint is POST-only, so the probe proves the network
+path only, as `anysearch`'s does) and no price of its own: the vendor
+publishes no per-call figure, so the operator's `[providers.synthetic]
+cost_per_1k` is the only one. The name is keyed, so it is startup-fatal without
+`SEEKWRIGHT_SYNTHETIC_API_KEY`, and it is announced untested — no live
+verification against the real endpoint has run from this build.
+
+**What moved with it.** The frozen surface grew by one name, so the manifest
+(`ocaml-tools/surface.expected`), the tool schemas (`bin/smoke.expected`), the
+conformance transcript, the deployment's host list
+(`deploy/compose/generated/search-allow.txt`) and the config refusal sentences
+all carry `synthetic` now. The five config goldens whose sentences print the
+supported names are registered divergences rather than family members: the port
+names eighteen providers against the oracle's seventeen, and that difference is
+now in `test/differential/divergences.tsv` beside the sentence-shape difference
+they already carried. The live harness has the case (`synthetic`, one search)
+and its assertions; `live/test_live_cases.ml` counts eighteen providers
+against six fetch cases and two agent depths.
+
+**What is not claimed.** The name has never been dialled from this build, so it
+stays on the `untested` line of `--check` and out of the live-run table until a
+gated run records one.
