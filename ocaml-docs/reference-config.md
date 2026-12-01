@@ -117,6 +117,19 @@ cache_max_bytes = 268435456               # the directory's LRU cap (256 MiB)
 cache_max_entry_bytes = 33554432          # one page above 32 MiB is never stored
 cache_ttl_seconds = 300.0                 # an entry older than this is removed on read
 
+# The capture corpus, off unless you name a directory. One JSON record per
+# local read -- the URL, the media type, the status, the extraction backend's
+# name and its full result, and the bytes the extractor was given -- so the
+# extractor can be evaluated later against the pages it read. Only the local
+# reader's own extractions are recorded: a keyed fallback's answer is a
+# vendor's prose, and a page the cache already held was never fetched.
+# Unlike the cache there is no eviction and no directory cap: the corpus keeps
+# every record it admits, so name it a volume that is sized for it and rotate
+# it yourself. Left commented out here -- an operator who wants a corpus asks
+# for one on purpose.
+#capture_dir = "/var/lib/seekwright/corpus"  # unset -- off -- records nothing
+#capture_max_bytes = 1073741824            # one record above this is dropped
+
 [search]
 # Walked, in this order, when a `search` that names no provider fails on
 # default_provider. Every name must be an enabled provider -- a startup

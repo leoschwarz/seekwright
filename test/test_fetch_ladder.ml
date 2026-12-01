@@ -53,7 +53,8 @@ let engine_error_message (error : Engine.Fetch.fetch_error) : string =
    down. *)
 let built config env sw =
   match
-    Factory.build_fetch_stack ~sw ~net:env#net ~mono_clock:(Eio.Stdenv.mono_clock env) config
+    Factory.build_fetch_stack ~sw ~net:env#net ~mono_clock:(Eio.Stdenv.mono_clock env) ~capture:None
+      config
   with
   | None -> A.fail "fetch is enabled by default; the stack must build"
   | Some (Error message) -> A.failf "build_fetch_stack: %s" message
@@ -159,7 +160,8 @@ let unknown_name_is_a_build_error () =
     }
   in
   match
-    Factory.build_fetch_stack ~sw ~net:env#net ~mono_clock:(Eio.Stdenv.mono_clock env) forged
+    Factory.build_fetch_stack ~sw ~net:env#net ~mono_clock:(Eio.Stdenv.mono_clock env) ~capture:None
+      forged
   with
   | Some (Error message) ->
       Test_support.includes "an unknown name is refused, not dropped" "unknown fetch fallback"
@@ -231,7 +233,8 @@ let served_ladder () =
           }
       in
       match
-        Factory.build_fetch_stack ~sw ~net:env#net ~mono_clock:(Eio.Stdenv.mono_clock env) config
+        Factory.build_fetch_stack ~sw ~net:env#net ~mono_clock:(Eio.Stdenv.mono_clock env)
+          ~capture:None config
       with
       | None | Some (Error _) -> A.fail "the crawl4ai row did not build"
       | Some (Ok (local, [ renderer ])) ->

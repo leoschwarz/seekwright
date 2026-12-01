@@ -15,5 +15,6 @@ fetch
   primary   http (the local reader)
   extractor stdlib
   cache     off
+  capture   off
 agent
   disabled in config

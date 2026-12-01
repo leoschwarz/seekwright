@@ -91,7 +91,7 @@ let with_web_fetcher ~(private_web : bool) f =
             (Error.render error)
       | Ok decision ->
           let net = Authority.Net.of_confinement ~mono_clock:(Eio.Stdenv.mono_clock env) decision in
-          let fetcher = F.make ~net ~extractor () in
+          let fetcher = F.make ~net ~extractor ~capture:None () in
           f fetcher port)
 
 let refusal_message fetcher url =
@@ -169,7 +169,7 @@ let private_web_keeps_the_port_axis () =
   | Error error -> Alcotest.failf "with_private_web: %s" (Error.render error)
   | Ok decision -> (
       let net = Authority.Net.of_confinement ~mono_clock:(Eio.Stdenv.mono_clock env) decision in
-      let fetcher = F.make ~net ~extractor () in
+      let fetcher = F.make ~net ~extractor ~capture:None () in
       match F.fetch fetcher "http://127.0.0.1:8080/" ~offset:0 ~max_chars:None with
       | Ok _ -> Alcotest.fail "the default port mode served port 8080 under the private-web grant"
       | Error error ->
@@ -186,7 +186,7 @@ let config_with_switch (switch : bool) : Config.t =
 
 let served_reader (switch : bool) env sw =
   match
-    Factory.build_fetch_stack ~sw ~net:env#net ~mono_clock:(Eio.Stdenv.mono_clock env)
+    Factory.build_fetch_stack ~sw ~net:env#net ~mono_clock:(Eio.Stdenv.mono_clock env) ~capture:None
       (config_with_switch switch)
   with
   | None -> Alcotest.fail "fetch is enabled by default; the stack must build"

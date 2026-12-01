@@ -58,7 +58,10 @@ tenancy on the listener**, **no search cache and no stored corpus** (every
 ledger** (`Usage` is an in-memory aggregate plus an optional append-only journal
 for the dashboard, never a billing record). `[fetch] cache_dir` is an
 off-by-default *page* cache of extracted text, bounded by `cache_ttl_seconds`,
-`cache_max_entry_bytes` and `cache_max_bytes`.
+`cache_max_entry_bytes` and `cache_max_bytes`. `[fetch] capture_dir` is an
+off-by-default *corpus* of what the local reader fetched and extracted — one
+JSON record per read, no eviction and no directory cap, so the operator sizes
+and rotates that directory.
 
 ## Commands
 
@@ -122,7 +125,7 @@ hand except where it says so.
 
 | Pin | Where | What it refuses |
 |---|---|---|
-| The surface manifest — `3 MCP tools, 3 REST routes, 3 CLI verbs, 10 server flags, 18 provider names, 49 section config keys over 6 tables, 12 per-provider config keys, 4 operational routes, 37 usage-journal fields` | `ocaml-tools/surface.expected`, re-rendered by `surface.ml` | any drift in the names a consumer sees, journal fields included |
+| The surface manifest — `3 MCP tools, 3 REST routes, 3 CLI verbs, 10 server flags, 18 provider names, 51 section config keys over 6 tables, 12 per-provider config keys, 4 operational routes, 37 usage-journal fields` | `ocaml-tools/surface.expected`, re-rendered by `surface.ml` | any drift in the names a consumer sees, journal fields included |
 | The embedded prose — `server_instructions`, `search_description`, `fetch_description`, `answer_description`, `answer_system` — and the dashboard page | the `.expected` goldens beside `ocaml-tools/resources.ml` | a deployed sentence or a reformatted page changing without a reader noticing |
 | The deployment's host lists — `search-allow` from `Registry.rows`, `fetch-allow` and `fetch-deny` from `known_fetch_fallbacks` plus the operator's own files | `deploy/compose/generated/`, re-rendered by `ocaml-tools/egress_lists.ml` | a provider or fallback row moving without the deployment that proxies it |
 | The six value sets, written out by hand | `test/test_config.ml`'s frozen-vocabulary case: `Config.known_providers`, `permitted_fetch_names`, `known_extractors`, `keyless_providers`, `untested_providers`, `known_fetch_fallbacks` — plus that list's priced subset, `renamed_providers` and `default_user_agent` | a widened or narrowed set landing as a silent config change |
@@ -232,7 +235,7 @@ capability layer's own contract, and `ocaml-docs/` is the operator's map.
 | `lib/config.ml` | TOML config and every key of the frozen surface; credentials from `SEEKWRIGHT_*` env only; an enabled name without its key is startup-fatal; the vocabulary lists (`known_providers`, `free_providers`, `keyless_providers`, `known_fetch_fallbacks`, `known_extractors`) |
 | `lib/provider.ml`, `lib/providers/` | package `seekwright.providers`: the adapter contract (`module type S`, `Provider.Net` as the HTTP seam, the constraint report, the caps) and sixteen adapters over eighteen names; `mcp_client.ml` is the narrow streamable-HTTP MCP client `exa:free` and `parallel:free` use |
 | `lib/engine.ml`, `lib/health.ml`, `lib/usage.ml` | execution around the routing decisions, the circuit-breaker board (the first attempt of any search is never gated, and the board gates fallbacks only), the in-memory aggregate and the append-only JSONL journal |
-| `lib/fetch/` | package `seekwright.fetch`: `fetcher` behind the SSRF-validated `Net` grant, `remote_target`, `extractor` (the backend contract and the shared plumbing) + `extract_stdlib` (the one backend this build can construct), `extract_pool` (bounded worker domains), `fallback` + the five `fallback_*` readers, `jsondoc`, `tabledoc`, `page_cache` |
+| `lib/fetch/` | package `seekwright.fetch`: `fetcher` behind the SSRF-validated `Net` grant, `remote_target`, `extractor` (the backend contract and the shared plumbing) + `extract_stdlib` (the one backend this build can construct), `extract_pool` (bounded worker domains), `fallback` + the five `fallback_*` readers, `jsondoc`, `tabledoc`, `page_cache`, `capture` (the opt-in corpus of what the local reader read) |
 | `lib/factory/` | package `seekwright.factory`: the `Factory` façade (`build_providers`, `build_fetch_stack`, `build_app`, `grant_of_endpoint`) whose signature is `include module type of` over `providers_build`, `verdict`, `fetch_stack`, `app` — those four own their own types and contracts, and the façade re-types nothing; `grants` is the one sealed module and `grants.ml` the single funnel every served grant goes through; `Registry.rows` is one declarative row per name — endpoint, credential, cost model, live status |
 | `lib/agent.ml` | agent mode: the fixed retrieval plan and **exactly one** model call; the model writes prose, never drives retrieval |
 | `lib/server.ml` | the three tools, both transports, `/healthz`, the dashboard, the REST projection, the Host allowlist, the drain |

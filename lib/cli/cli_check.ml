@@ -54,7 +54,7 @@ let human_bytes bytes =
 let human_entries entries =
   Printf.sprintf "%d %s" entries (if entries = 1 then "entry" else "entries")
 
-let report_fetch ?cache_stats emit config problems =
+let report_fetch ?cache_stats ~capture_status emit config problems =
   let problems = ref problems in
   let fetch = config.Config.fetch in
   emit "fetch";
@@ -96,7 +96,7 @@ let report_fetch ?cache_stats emit config problems =
             | Some row -> emit (Printf.sprintf "  %-9s %s" name (fallback_state config row))
             | None -> emit (Printf.sprintf "  %-9s %s" name no_row_state))
           names);
-    match (fetch.Config.cache_dir, cache_stats) with
+    (match (fetch.Config.cache_dir, cache_stats) with
     | None, _ -> emit "  cache     off"
     | Some dir, Some (Ok (Some (entries, body_bytes))) ->
         emit
@@ -113,7 +113,22 @@ let report_fetch ?cache_stats emit config problems =
         emit
           (Printf.sprintf "  cache     %s (%.0f MiB cap, ttl %.0fs)" dir
              (float_of_int fetch.Config.cache_max_bytes /. 1_048_576.0)
-             fetch.Config.cache_ttl_seconds)
+             fetch.Config.cache_ttl_seconds));
+    (* The corpus is the operator's directory, so the diagnosis names it and
+       says whether this process can open it — the refusal the server would
+       meet at startup, had before the boot rather than after it. The corpus
+       holds every record it admits, so there is no entry count to report: the
+       operator sized the directory. *)
+    match capture_status with
+    | Ok None -> emit "  capture   off"
+    | Ok (Some dir) ->
+        emit
+          (Printf.sprintf "  capture   %s (%.0f MiB record ceiling)" dir
+             (float_of_int fetch.Config.capture_max_bytes /. 1_048_576.0))
+    | Error message ->
+        let dir = Option.value ~default:"" fetch.Config.capture_dir in
+        emit (Printf.sprintf "  capture   %s  UNAVAILABLE: %s" dir message);
+        problems := !problems + 1
   end;
   !problems
 
@@ -268,6 +283,7 @@ let run ~env ~sw ~config ~emit ~live =
          (List.length effective) (List.length enabled)
          (String.concat ", " (List.filter (fun name -> not (List.mem name effective)) enabled)));
   let cache_stats = Factory.page_cache_stats ~sw ~mono_clock:env#mono_clock ~fs:env#fs config in
-  let problems = report_fetch ~cache_stats emit config !problems in
+  let capture_status = Factory.capture_status ~sw ~mono_clock:env#mono_clock ~fs:env#fs config in
+  let problems = report_fetch ~cache_stats ~capture_status emit config !problems in
   let problems = report_agent emit config problems in
   if problems > 0 then 1 else 0

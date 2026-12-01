@@ -5,7 +5,7 @@ The body below the marker prints the frozen manifest in the format the freeze is
 written in. The golden `surface.expected` fails the build on any drift, journal
 fields included.
 
-3 MCP tools, 3 REST routes, 3 CLI verbs, 10 server flags, 18 provider names, 49 section config keys over 6 tables, 12 per-provider config keys, 4 operational routes, 37 usage-journal fields.
+3 MCP tools, 3 REST routes, 3 CLI verbs, 10 server flags, 18 provider names, 51 section config keys over 6 tables, 12 per-provider config keys, 4 operational routes, 37 usage-journal fields.
 
 <!-- surface:body -->
 
@@ -128,7 +128,7 @@ Registered by the same `custom_route` calls, not under `/api/v1/`:
 - `tavily`
 - `tinyfish`
 
-## Config sections (49 keys over 6 tables)
+## Config sections (51 keys over 6 tables)
 
 ### `[agent]` -- `AgentConfig` (11)
 
@@ -149,7 +149,7 @@ Registered by the same `custom_route` calls, not under `/api/v1/`:
 - `enabled`
 - `history_path`
 
-### `[fetch]` -- `FetchConfig` (22)
+### `[fetch]` -- `FetchConfig` (24)
 
 - `allow_images`
 - `allow_private_addresses`
@@ -158,6 +158,8 @@ Registered by the same `custom_route` calls, not under `/api/v1/`:
 - `cache_max_bytes`
 - `cache_max_entry_bytes`
 - `cache_ttl_seconds`
+- `capture_dir`
+- `capture_max_bytes`
 - `cost_per_1k`
 - `crawl4ai_timeout_seconds`
 - `crawl4ai_token`

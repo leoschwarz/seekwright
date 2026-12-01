@@ -262,7 +262,8 @@ let run_fetch ~env ~sw ~case ~emit =
                  the keyless default a config with no provider resolves to is never
                  constructed here. *)
               match
-                Factory.build_fetch_stack ~sw ~net:env#net ~mono_clock:env#mono_clock config
+                Factory.build_fetch_stack ~sw ~net:env#net ~mono_clock:env#mono_clock ~capture:None
+                  config
               with
               | None -> failed emit "the config the harness built disables fetch"
               | Some (Error message) -> failed emit message

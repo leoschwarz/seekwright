@@ -3354,3 +3354,59 @@ against six fetch cases and two agent depths.
 **What is not claimed.** The name has never been dialled from this build, so it
 stays on the `untested` line of `--check` and out of the live-run table until a
 gated run records one.
+
+## 44. The capture corpus — an opt-in record of what the local reader read (2026-12-01)
+
+**What it is.** `[fetch] capture_dir` names a directory the local reader records
+into: one JSON document per read — the URL, the media type, the status, the
+extraction backend's name and its full result, and the bytes the extractor was
+given — so the extractor can be evaluated later against the pages it actually
+read. It is the corpus F6.2 measured with, turned into something a running
+deployment can collect: the input (the page's bytes) and the output (this
+port's extraction of them) side by side, per read.
+
+**What it is not.** It is not a cache and does not become one: there is no
+eviction, no TTL and no total-size bound. The corpus keeps every record it
+admits, and the operator sizes the directory that holds them and rotates it
+themselves. `capture_max_bytes` is the *per-record* write ceiling (one GiB by
+default), not a directory cap; a record over it is dropped, never truncated and
+never a failure of the read it recorded.
+
+**The scope of what is recorded.** Only the *local* reader's own extractions:
+a page answered by a keyed fallback rung is a vendor's answer, not this port's
+extraction, and an admitted image is handed over whole with nothing extracted.
+A page answered by the page cache is not recorded either — the corpus holds
+what was fetched, not what was already on disk — so a deployment with a cache
+collects only the misses. Each of these is a deliberate narrowing: the corpus
+is for evaluating *this* extractor, and a vendor's prose is not its output.
+
+**The wiring.** `lib/fetch/capture.ml` writes through an `Authority.Fs` grant
+opened by `Grants.fs_grant_of_written_root` — the same funnel, and the same
+`0o700` directory, as the page cache's. The fetcher names the slot
+(`Fetcher.capture_sink`) and calls it once per extracted read; the factory
+builds the sink that writes to the directory. The record's file name is the
+hash of the URL and the microsecond the read was captured, so a model-supplied
+string never becomes a path and two reads of a page that changed are two files.
+
+**The refusals.** A corpus is the operator's to evaluate, and a record the
+grant refused is a hole in it, so the refusal is *reported*: `capture.dropped`
+names the page that was lost, on the log the server already has. A corpus
+directory this process cannot create or open is a startup refusal, exactly as
+`cache_dir` is, and `--check` reports it as a problem for the same reason the
+cache's is: an operator whose config names a read-only mount has to learn that
+from the diagnosis, not from a failed boot.
+
+**What moved with it.** The frozen surface grew by two config keys
+(`capture_dir`, `capture_max_bytes`), so the manifest counts 51 section config
+keys, and the four `--check` goldens carry the new `capture` row.
+
+**The state of the branch it came from.** The work arrived on
+`origin/fetch-capture` as one commit that had never been built: `config.mli`
+had not taken the two new fields, the fetcher's sink type was declared only in
+the interface, the test's dune stanza named a library that does not exist
+(`yjson`), and the optional-argument shapes on both new parameters were the
+double-option trap, so the tree did not compile at all. It compiles now, the
+capture is exercised end to end — the factory's own `build_capture` and
+`build_fetch_stack` over a loopback fixture, asserting that the page the
+served reader read lands in the corpus with its URL, its bytes and its
+extraction — and the `--check` row is pinned beside the cache's.

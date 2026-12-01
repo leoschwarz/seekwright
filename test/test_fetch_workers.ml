@@ -126,7 +126,7 @@ let with_worker_fetch ?parse_timeout ?(busy = false) ?(grind = 0.5) ?(workers = 
                               decision
                           in
                           let fetcher =
-                            F.make ~net ~extractor:(grinder_backend g) ~workers:pool
+                            F.make ~net ~extractor:(grinder_backend g) ~workers:pool ~capture:None
                               ?parse_timeout_seconds:parse_timeout ()
                           in
                           f fetcher port g (Eio.Stdenv.clock env) (Eio.Stdenv.mono_clock env))))))

@@ -5,6 +5,7 @@ module Extract_pool = Seekwright_fetch.Extract_pool
 module Extractor = Seekwright_fetch.Extractor
 module Fallback = Seekwright_fetch.Fallback
 module Fetcher = Seekwright_fetch.Fetcher
+module Capture = Seekwright_fetch.Capture
 module Jsondoc = Seekwright_fetch.Jsondoc
 module Page_cache = Seekwright_fetch.Page_cache
 module Policy = Mcp_caps.Policy
@@ -213,7 +214,7 @@ let error_of (error : Fetcher.error) : Engine.Fetch.fetch_error =
   | Fetcher.Failed message ->
       Engine.Fetch.Provider (Provider.provider_error ~provider:"http" message)
 
-let build_fetch_stack ~sw ~net ~mono_clock ?audit config =
+let build_fetch_stack ~sw ~net ~mono_clock ~capture ?audit config =
   let fetch = config.Config.fetch in
   if not fetch.Config.enabled then None
   else
@@ -235,12 +236,22 @@ let build_fetch_stack ~sw ~net ~mono_clock ?audit config =
             with
             | Error message -> Some (Error message)
             | Ok workers -> (
+                let sink =
+                  match capture with
+                  | None -> None
+                  | Some state ->
+                      Some
+                        (fun ~url ~content_type ~status ~body ~extracted ->
+                          ignore
+                            (Capture.record state ~url ~content_type ~status ~body ~extracted
+                               ~backend:extractor.name))
+                in
                 let grant =
                   grant_of_decision ~mono_clock ~timeout_seconds:fetch.Config.timeout_seconds ?audit
                     decision
                 in
                 let fetcher =
-                  Fetcher.make ~net:grant ~extractor ~workers
+                  Fetcher.make ~net:grant ~extractor ~workers ~capture:sink
                     ~parse_timeout_seconds:fetch.Config.timeout_seconds
                     ~max_download_bytes:fetch.Config.max_download_bytes
                     ~max_text_chars:fetch.Config.max_text_chars
@@ -378,6 +389,43 @@ let build_page_cache ~sw ~(net : _ Eio.Net.t) ~mono_clock ~now ?audit ~fs config
           ~ttl_seconds:fetch.Config.cache_ttl_seconds ~now ()
       in
       Ok (Some (cache_seam ~net config cache))
+
+(* A corpus is the operator's to evaluate, and a record the grant refused is a
+   hole in it. The refusal is therefore reported rather than swallowed: the event
+   names the page that was lost, and the URL is bounded because it is caller
+   content — the same content the corpus itself records, and the same bound the
+   engine's own URL field carries. *)
+let capture_url_limit = 200
+
+let capture_dropped (log : Engine.log) url =
+  let bounded = String.sub url 0 (min capture_url_limit (String.length url)) in
+  log Config.Log_warning "capture.dropped" [ ("url", `String bounded) ]
+
+let build_capture ~sw ~mono_clock ~now ?audit ~fs ~log config =
+  let fetch = config.Config.fetch in
+  match fetch.Config.capture_dir with
+  | None -> Ok None
+  | Some dir ->
+      Result.map
+        (fun grant -> Some (Capture.create ~fs:grant ~now ~dropped:(capture_dropped log) ()))
+        (Grants.fs_grant_of_written_root ~sw ~parent:fs ~mono_clock
+           ~max_bytes:fetch.Config.capture_max_bytes ~max_entries:Capture.default_max_entries ?audit
+           dir)
+
+(* The diagnosis half: the directory the corpus lives in, opened the way the
+   served process opens it. [Ok None] is an unset [fetch.capture_dir]; [Ok (Some
+   dir)] is a directory this process can create and open — the grant the server
+   builds; [Error message] is the refusal the server meets at startup, which an
+   operator has to learn from [--check] rather than from a failed boot. *)
+let capture_status ~sw ~mono_clock ~fs config =
+  let fetch = config.Config.fetch in
+  match fetch.Config.capture_dir with
+  | None -> Ok None
+  | Some dir ->
+      Result.map
+        (fun _grant -> Some dir)
+        (Grants.fs_grant_of_written_root ~sw ~parent:fs ~mono_clock
+           ~max_bytes:fetch.Config.capture_max_bytes ~max_entries:Capture.default_max_entries dir)
 
 let page_cache_stats ~sw ~mono_clock ~fs config =
   match open_cache_grant ~sw ~mono_clock ~fs config with
