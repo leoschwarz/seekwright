@@ -33,6 +33,19 @@ val fetch :
 
 val default_user_agent : string
 
+type capture_sink =
+  url:string ->
+  content_type:string option ->
+  status:int ->
+  body:string ->
+  extracted:Extractor.extract_result ->
+  unit
+(** An optional sink [make ?capture] runs once per successful local read: the final URL, the media
+    type the read reported, the status, the page's raw bytes, and the full extraction before the
+    caller's window is cut. It is fire-and-forget — the fetcher never blocks on it, and a record it
+    cannot write is the sink's own to log, not the fetcher's. The factory builds the one that writes
+    to a capture directory; the fetcher only names the slot and calls it. *)
+
 val make :
   net:Mcp_caps.Authority.Net.t ->
   extractor:Extractor.backend ->
@@ -42,6 +55,7 @@ val make :
   ?allow_images:bool ->
   ?user_agent:string ->
   ?workers:Extract_pool.t ->
+  ?capture:capture_sink option ->
   ?parse_timeout_seconds:float ->
   unit ->
   t

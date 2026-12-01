@@ -294,6 +294,7 @@ type t = {
   allow_images : bool;
   user_agent : string;
   workers : Extract_pool.t option;
+  capture : capture_sink option;
   (* [parse_timeout_seconds] only means something beside [workers]: a parse
      that never yields cannot be interrupted on the loop's domain, so the
      deadline is enforced by abandoning a pool job, not by stopping one. The
@@ -304,7 +305,7 @@ type t = {
 
 let make ~net ~extractor ?(max_download_bytes = 8_388_608) ?(max_text_chars = 40_000)
     ?(max_redirects = 3) ?(allow_images = false) ?(user_agent = default_user_agent) ?workers
-    ?parse_timeout_seconds () =
+    ?capture ?parse_timeout_seconds () =
   {
     net;
     extractor;
@@ -314,6 +315,7 @@ let make ~net ~extractor ?(max_download_bytes = 8_388_608) ?(max_text_chars = 40
     allow_images;
     user_agent;
     workers;
+    capture;
     parse_timeout_seconds;
   }
 
@@ -513,6 +515,12 @@ and read (t : t) (url : string) (response : Caps.Authority.Net.response) ~offset
               window_text extracted.text ~offset
                 ~max_chars:(resolved_cap t.max_text_chars max_chars)
             in
+            Option.iter
+              (fun cap ->
+                cap ~url
+                  ~content_type:(if kind = "" then None else Some kind)
+                  ~status:response.status ~body ~extracted)
+              t.capture;
             Ok
               {
                 url;
