@@ -9,7 +9,7 @@ differences that reach a caller are pinned by goldens, not by prose.
 
 The three MCP tools and their parameters, the three `POST /api/v1/…` routes, the
 four operational routes, the three client verbs, the ten server flags, the
-seventeen provider names, every config key and the thirty-seven usage-journal
+eighteen provider names, every config key and the thirty-seven usage-journal
 fields are identical. `ocaml-tools/surface.ml` prints that manifest in the body format
 the freeze is written in, and `ocaml-tools/surface.expected` pins the full OCaml
 rendering: a `runtest` rule re-renders the manifest and diffs it against that golden, so
@@ -98,7 +98,7 @@ handed a NaN to the same key, and no bound in this file can be satisfied by one.
 
 ## Live verification is thinner than the shipped surface
 
-All seventeen names are registered and buildable (`lib/factory/registry.ml`).
+All eighteen names are registered and buildable (`lib/factory/registry.ml`).
 Live verification in this build has passed for `freeserp`, `anysearch`,
 `exa:free` and `parallel:free` — the whole keyless default set — and for the
 `fetch:local` read and the `fetch:metadata` refusal. Every other name sits on

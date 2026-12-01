@@ -164,6 +164,12 @@ one path on this port that bills. Each row carries the per-1k figure
 `[providers.*] cost_per_1k` corrects, or `unbilled` for a name that cannot
 charge, so probing the free half is safe and the keyed half is not free.
 
+One keyed name prints `unbilled` without being free: `synthetic` meters its
+search against the hourly allowance of the subscription its key names and
+publishes no per-call price, so its row fixes no figure and the operator's
+`[providers.synthetic] cost_per_1k` is the only one. Until that is written, the
+search it bills is recorded at zero.
+
 The exit code counts problems, and the counting is per row: a name this binary
 does not carry at all, a probe that comes back as anything but reachable, an
 `[fetch] primary` route the deployment's gates do not build, an enabled

@@ -201,6 +201,15 @@ let provider_step ~name ~step (response : Model.search_response) =
           snippets_present response;
           no_text response;
         ]
+  | "synthetic", 0 ->
+      base
+      @ [
+          nonempty response;
+          urls_are_http response;
+          titles_are_present response;
+          snippets_present response;
+          no_text response;
+        ]
   | "querit", 0 ->
       base
       @ [

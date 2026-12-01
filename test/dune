@@ -415,6 +415,19 @@
   adapter_support))
 
 (test
+ (name test_synthetic)
+ (libraries
+  seekwright
+  seekwright.text
+  seekwright.providers
+  mcp-caps
+  uri
+  yojson
+  alcotest
+  test_support
+  adapter_support))
+
+(test
  (name test_querit)
  (libraries
   seekwright

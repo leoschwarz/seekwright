@@ -132,13 +132,14 @@ let every_name_has_a_row_built_or_deferred () =
         "searxng";
         "serpapi";
         "serper";
+        "synthetic";
         "tavily";
         "tinyfish";
       ]
       (List.sort String.compare built);
     check (list string) "no row defers any more — the F5.1 wave landed" []
       (List.sort String.compare deferred);
-    check int "the two halves are the seventeen" 17 (List.length built + List.length deferred));
+    check int "the two halves are the eighteen" 18 (List.length built + List.length deferred));
   (* live-tested is a property of this port: the runner retires a name in
      the change that records its successful run in documentation, and it never
      inherits Python's live history. The acceptance check ran the two keyless
@@ -782,7 +783,7 @@ let build_all () =
 let construction_answers_from_the_rows () =
   let providers = build_all () in
   A.(
-    check (list string) "this build dispatches all seventeen"
+    check (list string) "this build dispatches all eighteen"
       [
         "algolia";
         "anysearch";
@@ -799,6 +800,7 @@ let construction_answers_from_the_rows () =
         "searxng";
         "serpapi";
         "serper";
+        "synthetic";
         "tavily";
         "tinyfish";
       ]
@@ -836,6 +838,7 @@ let construction_answers_from_the_rows () =
         "searxng";
         "serpapi";
         "serper";
+        "synthetic";
         "tavily";
         "tinyfish";
       ]

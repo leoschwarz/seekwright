@@ -666,8 +666,8 @@ let dashboard_html =
   // Ordered so its first eight slots are none of the hues the two charts above
   // draw with: the three series hues (teal, plum, umber) sit at slots 9, 11 and
   // 12, so a provider segment never reads as a chart series. Sixteen slots is
-  // one short of the seventeen frozen provider names, so a window showing all of
-  // them wraps at slot one.
+  // two short of the eighteen frozen provider names, so a window showing all of
+  // them wraps: the last two names take the first two colours.
   var PALETTE = [
     "#a63a2b", "#3c688b", "#577e2e", "#93465c", "#b06800", "#5a5f66", "#8f3f74", "#4f7d46",
     "#7a5c2e", "#0e6b5c", "#96694a", "#6b5a8c", "#8c5a10", "#3a7d74", "#a2785a", "#71735d"

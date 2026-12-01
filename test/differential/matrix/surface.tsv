@@ -12,6 +12,6 @@ seekwright --check	cli	bin/main.ml + factory probes	honoured	unit(test_cli_check
 seekwright --http	cli	bin/main.ml	honoured	loopback-integration(test_http_transport)
 stdio JSON-RPC session (blessed transcript)	transport	bin/main.ml + bin/smoke.jsonl	honoured	official-conformance(bin/smoke.expected)
 --host/--port/--path/--allowed-host and friends (ten flags)	cli-flags	bin/main.ml (wired set pinned by test_p8_surface.ml)	partial	unit(test_p8_surface)
-seventeen provider names	config-vocabulary	config.ml known_providers; cross-checked by test_differential_matrix	honoured	differential-golden(config); unit(matrix)
+eighteen provider names	config-vocabulary	config.ml known_providers; cross-checked by test_differential_matrix	honoured	differential-golden(config); unit(matrix)
 log events search.ok/failed/attempt/gate + content events	journal	engine.ml event list	honoured	differential-golden(engine events)
 usage journal fields	journal	usage.ml	honoured	unit(test_usage)
