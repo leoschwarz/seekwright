@@ -27,6 +27,12 @@ and its shape is bounded by three keys: `cache_ttl_seconds` (default 300),
 268435456). It caches *extracted text*, never the upstream response body, so a
 cache directory is not a copy of what a vendor sent you.
 
+`[fetch] capture_dir` is off by default; when set it writes one JSON record per read the local
+reader serves: the URL, media type, status, the extraction backend's name and full result, and
+the page's raw bytes. Unlike the cache it keeps what it writes (there is no eviction) — a corpus
+for evaluating the extractor — and records only local reads, never a keyed fallback rung's
+answer. A record over `capture_max_bytes` is dropped rather than truncated.
+
 ## What the journal contains
 
 The journal is content-free by design: 37 fields across the three line kinds —
