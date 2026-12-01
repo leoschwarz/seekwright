@@ -711,6 +711,31 @@
   alcotest
   test_support))
 
+; The capture directory. It writes through an [Authority.Fs] grant exactly as the
+; page cache does — the same construction the factory's [build_capture] opens —
+; so the suite is the same shape as test_page_cache, plus [yojson] to read a
+; record back and check the pair it recorded is the page's. The last group is
+; the wiring: the factory's own [build_capture] and [build_fetch_stack] over a
+; loopback fixture, which is why this stanza also carries the factory and the
+; HTTP server the served reader is pointed at.
+
+(test
+ (name test_capture)
+ (libraries
+  seekwright
+  seekwright.factory
+  seekwright.fetch
+  mcp-caps
+  cohttp-eio
+  http
+  eio
+  eio_main
+  mirage-crypto-rng.unix
+  unix
+  yojson
+  alcotest
+  test_support))
+
 ; F1.4: fetch.allow_private_addresses — the capability variant the local
 ; reader is built with, pinned through a loopback fixture (the same shape as
 ; test_fetch_http.ml's), through the stack builder, and by a source pin that

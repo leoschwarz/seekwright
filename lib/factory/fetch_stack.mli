@@ -14,6 +14,7 @@ val build_fetch_stack :
   sw:Eio.Switch.t ->
   net:_ Eio.Net.t ->
   mono_clock:_ Eio.Time.Mono.t ->
+  capture:Seekwright_fetch.Capture.t option ->
   ?audit:(Mcp_caps.Event.t -> unit) ->
   Seekwright.Config.t ->
   (Seekwright.Engine.Fetch.fetcher * Seekwright.Engine.Fetch.fetcher list, string) result option
@@ -31,6 +32,36 @@ val build_fetch_stack :
     fed through the system temp dir, [fetch.timeout_seconds] applied to the parse and twice that to
     the whole request, and the reader's [aclose] draining the pool. A pool that cannot be built
     refuses the stack rather than quietly extracting inline. *)
+
+val build_capture :
+  sw:Eio.Switch.t ->
+  mono_clock:_ Eio.Time.Mono.t ->
+  now:(unit -> float) ->
+  ?audit:(Mcp_caps.Event.t -> unit) ->
+  fs:_ Eio.Path.t ->
+  log:Seekwright.Engine.log ->
+  Seekwright.Config.t ->
+  (Seekwright_fetch.Capture.t option, string) result
+(** [None] when [fetch.capture_dir] is unset. Otherwise the capture the local reader records
+    through: one JSON document per read — the URL, media type, status, the extraction backend's name
+    and full result, and the bytes the extractor was given — written to the directory behind
+    [Grants.fs_grant_of_written_root], created with the directory's [0o700] mode or refused exactly
+    as the cache directory is. [fetch.capture_max_bytes] is the per-record write ceiling: a record
+    over it is dropped, never a failure of the fetch it recorded, and the drop is reported on [log]
+    as a [capture.dropped] event naming the page that was lost. Unlike the cache there is no LRU to
+    evict with — the corpus keeps every record it admits, and the operator sizes the directory that
+    holds them. *)
+
+val capture_status :
+  sw:Eio.Switch.t ->
+  mono_clock:_ Eio.Time.Mono.t ->
+  fs:_ Eio.Path.t ->
+  Seekwright.Config.t ->
+  (string option, string) result
+(** [Ok None] when [fetch.capture_dir] is unset. [Ok (Some dir)] when the corpus directory can be
+    created and opened — the written root the served process builds. [Error message] when it cannot,
+    which is the refusal the server meets at startup: a diagnosis that has to be had before the
+    boot, not after it. *)
 
 val build_page_cache :
   sw:Eio.Switch.t ->

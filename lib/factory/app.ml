@@ -56,8 +56,13 @@ let build_app ~sw
             Engine.Search.create config ~health:board ~usage ~log built.built ~clock:mono_now ~now
               ()
           in
+          let* capture_state =
+            Fetch_stack.build_capture ~sw ~mono_clock ~now ~audit ~fs:env#fs ~log config
+          in
           let* fetch =
-            match build_fetch_stack ~sw ~net:env#net ~mono_clock ~audit config with
+            match
+              build_fetch_stack ~sw ~net:env#net ~mono_clock ~capture:capture_state ~audit config
+            with
             | None -> Ok None
             | Some (Error message) -> Error message
             | Some (Ok (local, fallbacks)) -> (

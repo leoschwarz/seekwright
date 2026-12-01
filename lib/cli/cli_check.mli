@@ -7,12 +7,16 @@ val default_route_line : Seekwright.Config.t -> string
 
 val report_fetch :
   ?cache_stats:((int * int) option, string) result ->
+  capture_status:(string option, string) result ->
   (string -> unit) ->
   Seekwright.Config.t ->
   int ->
   int
-(** [report_fetch emit config problems] writes the fetch block and returns updated problem count.
-    [?cache_stats]: [None] prints cap/ttl without live counts; [Error] increments problems. *)
+(** [report_fetch ~capture_status emit config problems] writes the fetch block and returns the
+    updated problem count. [?cache_stats]: [None] prints cap/ttl without live counts; [Error]
+    increments problems. [capture_status]: [Ok None] is an unset [fetch.capture_dir];
+    [Ok (Some dir)] is a corpus directory this process can open; [Error] is the refusal the server
+    would meet at startup, and it increments problems. *)
 
 val report_agent : (string -> unit) -> Seekwright.Config.t -> int -> int
 

@@ -109,7 +109,7 @@ let with_fetcher_clocked ?(max_download_bytes = 8_388_608) ?(allow_images = fals
       | Error error -> Alcotest.failf "with_endpoints: %s" (Error.render error)
       | Ok decision ->
           let net = Authority.Net.of_confinement ~mono_clock:(Eio.Stdenv.mono_clock env) decision in
-          let fetcher = F.make ~net ~extractor ~max_download_bytes ~allow_images () in
+          let fetcher = F.make ~net ~extractor ~capture:None ~max_download_bytes ~allow_images () in
           f fetcher port (Eio.Stdenv.mono_clock env))
 
 (* The form every non-timing case uses: the clock is there for the fixture, and

@@ -187,6 +187,8 @@ type fetch_config = {
   cache_max_bytes : int;
   cache_max_entry_bytes : int;
   cache_ttl_seconds : float;
+  capture_dir : string option;
+  capture_max_bytes : int;
 }
 
 type search_config = {
@@ -284,6 +286,8 @@ let default_fetch_config =
     cache_max_bytes = 268_435_456;
     cache_max_entry_bytes = 33_554_432;
     cache_ttl_seconds = 300.0;
+    capture_dir = None;
+    capture_max_bytes = 1_073_741_824;
   }
 
 let default_search_config =
@@ -877,6 +881,8 @@ let decode_fetch_config loc table =
       let* cache_max_bytes = int_field get loc "cache_max_bytes" 268_435_456 in
       let* cache_max_entry_bytes = int_field get loc "cache_max_entry_bytes" 33_554_432 in
       let* cache_ttl_seconds = float_field get loc "cache_ttl_seconds" 300.0 in
+      let* capture_dir = string_opt_field get loc "capture_dir" in
+      let* capture_max_bytes = int_field get loc "capture_max_bytes" 1_073_741_824 in
       Ok
         {
           enabled;
@@ -901,6 +907,8 @@ let decode_fetch_config loc table =
           cache_max_bytes;
           cache_max_entry_bytes;
           cache_ttl_seconds;
+          capture_dir;
+          capture_max_bytes;
         })
 
 let decode_search_config loc table =

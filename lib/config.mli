@@ -131,6 +131,8 @@ type fetch_config = {
   cache_max_bytes : int;
   cache_max_entry_bytes : int;
   cache_ttl_seconds : float;
+  capture_dir : string option;  (** unset is off: nothing is recorded *)
+  capture_max_bytes : int;  (** the per-record write ceiling; a record over it is dropped *)
 }
 (** The [fetch] tool's settings. *)
 

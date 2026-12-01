@@ -19,9 +19,13 @@ let load text =
   (match Sys.file_exists path with true -> Sys.remove path | false -> ());
   result
 
-let lines ?cache_stats config =
+let lines ?cache_stats ?(capture_status = Ok None) config =
   let out = ref [] in
-  let n1 = Cli_check.report_fetch ?cache_stats (fun line -> out := !out @ [ line ]) config 0 in
+  let n1 =
+    Cli_check.report_fetch ?cache_stats ~capture_status
+      (fun line -> out := !out @ [ line ])
+      config 0
+  in
   let n2 = Cli_check.report_agent (fun line -> out := !out @ [ line ]) config n1 in
   (n2, !out)
 
@@ -292,6 +296,58 @@ cache_dir = "/var/cache/seekwright"
         && mentions "UNAVAILABLE: /var/cache/seekwright: permission denied" out)
   | `Error m -> Alcotest.failf "fixture: %s" m
 
+let test_unset_capture_says_off () =
+  match load {|
+[fetch]
+enabled = true
+|} with
+  | `Config config ->
+      let problems, out = lines config in
+      Alcotest.(check int) "an unset capture is not a problem" 0 problems;
+      Alcotest.(check bool) "the row says off" true (List.mem "  capture   off" out)
+  | `Error m -> Alcotest.failf "fixture: %s" m
+
+let test_capture_row_names_the_directory () =
+  (* The corpus is the operator's directory, so the row names it and the
+     ceiling a record is held to. There is no entry count: the corpus keeps
+     every record it admits, so the operator sized the directory themselves. *)
+  match
+    load
+      {|
+[fetch]
+enabled = true
+capture_dir = "/var/lib/seekwright/corpus"
+capture_max_bytes = 1073741824
+|}
+  with
+  | `Config config ->
+      let problems, out = lines ~capture_status:(Ok (Some "/var/lib/seekwright/corpus")) config in
+      Alcotest.(check int) "a usable corpus directory is not a problem" 0 problems;
+      Alcotest.(check bool)
+        "the row names the directory and the ceiling" true
+        (mentions "capture   /var/lib/seekwright/corpus (1024 MiB record ceiling)" out)
+  | `Error m -> Alcotest.failf "fixture: %s" m
+
+let test_unopenable_capture_dir_counts_a_problem () =
+  (* The server refuses to start on a [capture_dir] it cannot create or open, so
+     the diagnosis counts it: an operator whose config names a read-only mount
+     has to learn that from [--check], not from a startup failure. *)
+  match load {|
+[fetch]
+enabled = true
+capture_dir = "/var/lib/seekwright/corpus"
+|} with
+  | `Config config ->
+      let problems, out =
+        lines ~capture_status:(Error "/var/lib/seekwright/corpus: permission denied") config
+      in
+      Alcotest.(check int) "the refusal counts" 1 problems;
+      Alcotest.(check bool)
+        "and names the reason" true
+        (mentions "capture   /var/lib/seekwright/corpus" out
+        && mentions "UNAVAILABLE: /var/lib/seekwright/corpus: permission denied" out)
+  | `Error m -> Alcotest.failf "fixture: %s" m
+
 let test_agent_incomplete_counts_a_problem () =
   match load {|
 [agent]
@@ -355,6 +411,11 @@ let () =
             test_cache_row_carries_measured_figures;
           Alcotest.test_case "an unopenable cache dir counts a problem" `Quick
             test_unopenable_cache_dir_counts_a_problem;
+          Alcotest.test_case "an unset capture says off" `Quick test_unset_capture_says_off;
+          Alcotest.test_case "the capture row names the directory" `Quick
+            test_capture_row_names_the_directory;
+          Alcotest.test_case "an unopenable capture dir counts a problem" `Quick
+            test_unopenable_capture_dir_counts_a_problem;
           Alcotest.test_case "half-configured agent mode counts a problem" `Quick
             test_agent_incomplete_counts_a_problem;
           Alcotest.test_case "agent off is quiet" `Quick test_agent_off_is_quiet;

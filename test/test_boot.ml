@@ -27,7 +27,10 @@ let test_the_default_backend_validates_and_builds () =
 
 let test_the_default_fetch_stack_builds () =
   with_env @@ fun ~env ~sw ->
-  match Factory.build_fetch_stack ~sw ~net:env#net ~mono_clock:env#mono_clock Config.default with
+  match
+    Factory.build_fetch_stack ~sw ~net:env#net ~mono_clock:env#mono_clock ~capture:None
+      Config.default
+  with
   | None -> A.fail "the default enables fetch, so a stack has to be built"
   | Some (Ok _) -> ()
   | Some (Error message) -> A.failf "the default fetch stack was refused: %s" message

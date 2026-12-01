@@ -198,8 +198,8 @@ let test_a_refused_operation_records_one_event () =
   let audit, events = capture () in
   with_fixture (fun env sw port ->
       match
-        Factory.build_fetch_stack ~sw ~net:env#net ~mono_clock:(Eio.Stdenv.mono_clock env) ~audit
-          (fetch_config ())
+        Factory.build_fetch_stack ~sw ~net:env#net ~mono_clock:(Eio.Stdenv.mono_clock env)
+          ~capture:None ~audit (fetch_config ())
       with
       | None -> A.fail "the fixture config left fetch disabled"
       | Some (Error message) -> A.failf "build_fetch_stack: %s" message

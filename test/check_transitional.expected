@@ -16,5 +16,6 @@ fetch
   fallback  jina
   jina      keyless
   cache     check_cache (256 MiB cap, ttl 300s)  0 entries, 0 B
+  capture   off
 agent
   disabled in config

@@ -33,9 +33,25 @@ val fetch :
 
 val default_user_agent : string
 
+type capture_sink =
+  url:string ->
+  content_type:string option ->
+  status:int ->
+  body:string ->
+  extracted:Extractor.extract_result ->
+  unit
+(** The sink [make ~capture] runs once per successful local read that this port extracted: the final
+    URL, the media type the read reported, the status, the bytes the extractor was given, and the
+    full extraction before the caller's window is cut. An admitted image is handed over whole and
+    never extracted, so it is not recorded — there is no extraction of it to evaluate. The fetcher
+    calls the sink and forgets it: a record the sink cannot write is the sink's own to report, never
+    the read's failure. The factory builds the one that writes to a capture directory; the fetcher
+    only names the slot and calls it. *)
+
 val make :
   net:Mcp_caps.Authority.Net.t ->
   extractor:Extractor.backend ->
+  capture:capture_sink option ->
   ?max_download_bytes:int ->
   ?max_text_chars:int ->
   ?max_redirects:int ->

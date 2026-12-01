@@ -117,6 +117,22 @@ refusal names the ladder rather than spending a second vendor. Agent mode passes
 Python-only registry member, so naming it is a config error at load rather than
 a surprise at first fetch; the reasoning is in `config.known_extractors`.
 
+`[fetch] capture_dir` and `[fetch] capture_max_bytes` record a corpus of what the local
+reader reads and extracts, for later evaluation of the extractor itself: one JSON record per
+read — the URL, media type and status, the backend's name and full extraction result, and the
+bytes the extractor was given — written to the directory behind its filesystem grant. Only the
+local reader's own extractions are recorded: a read answered by a keyed fallback rung is a
+vendor's answer, not this port's extraction; an admitted image is handed over whole and never
+extracted; and a read answered by the page cache is a page already on disk, so the corpus holds
+what was fetched rather than what was served. The write is synchronous — the read waits for it,
+as it waits for the cache's own write — but a record the ceiling drops is never the read's
+failure: it is reported as a `capture.dropped` line naming the page that was lost. Unset,
+`capture_dir` captures nothing. `capture_max_bytes` (default one GiB) is the per-record write
+ceiling: a record over it is dropped, the corpus keeps every record it admits — there is no LRU
+to evict — and the operator sizes the directory that holds them. `--check` prints the corpus
+directory and whether this process can open it; a directory it cannot open is a startup refusal,
+so the diagnosis is where an operator meets it.
+
 Two `[logging]` keys are read but deliberately **not honoured**, and setting
 them to a non-default value is refused at load:
 
@@ -128,7 +144,7 @@ The rest of `[logging]` (`level`, `format`, `log_content`, `log_queries`) works
 as a Python deployment's did: logs go to **stderr** only, and stdout is the
 JSON-RPC channel under stdio.
 
-`[fetch] cache_dir` and `[dashboard] history_path` are the only two keys that
+`[fetch] cache_dir`, `[fetch] capture_dir` and `[dashboard] history_path` are the only keys that
 make this process write anything. See [`privacy.md`](privacy.md).
 
 ## Flags, combination guards, exit codes
