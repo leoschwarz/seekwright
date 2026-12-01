@@ -10,7 +10,7 @@ dune runtest --force       # every suite and every pinned diff
 dune build @doc            # odoc, because a broken cross-reference is a defect
 ```
 
-`dune runtest` is the interesting one: it runs 75 alcotest modules under `test/`
+`dune runtest` is the interesting one: it runs 77 alcotest modules under `test/`
 **and** the diff rules that pin whole outputs — the surface manifest, the stdio
 transcript, the prose copies, the check reports. A green run means both.
 
