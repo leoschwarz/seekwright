@@ -17,7 +17,7 @@ Nothing here reaches the network, a provider endpoint, an API key, or a Python
 interpreter. The answers in `golden/` are pinned baseline data: they were taken from
 the Python implementation's answers once, the tooling that took them is deleted, and
 nothing on this branch re-derives them. That is why the gate can be green without ever
-claiming a vendor answers this way — see `plans/evidence-tiers.md`. The accepted
+claiming a vendor answers this way — see `ocaml-docs/testing.md`. The accepted
 divergences are the record in `divergences.tsv`, read by
 `test_differential_matrix.ml`.
 
@@ -155,7 +155,7 @@ a suite grows a second, worse one. Measured cost in the `default` switch: two
 packages, about 5 MB installed, BSD-2-Clause, no transitive dependency this
 tree does not already carry (`dune`, `alcotest`, `base-unix`). The decision is
 recorded in `dune-project` beside the dependency and in
-`plans/seekwright-ocaml-port.md` §F3.3.
+`test/conformance/README.md`.
 
 ## Mutation checks
 

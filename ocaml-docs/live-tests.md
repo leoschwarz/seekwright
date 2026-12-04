@@ -64,8 +64,8 @@ a name off it. The keyless default set — `exa:free`, `parallel:free`, `freeser
 ## Recording a pass
 
 A live run is evidence only once it is written down, and the rule is
-`live/README.md`'s "Recording a run": a row in the live-run table of
-`plans/seekwright-ocaml-port.md`, `ocaml_live_tested` flipped on that row's
+`live/README.md`'s "Recording a run": a row in the live-run table below,
+`ocaml_live_tested` flipped on that row's
 `Registry` entry in the same change, and for a non-provider case the selector
 added to `Cases.recorded_non_provider_runs`. Never through a config key, and
 never for an inconclusive run.

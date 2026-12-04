@@ -2,7 +2,7 @@
    [Server.ml] (§2), so a tool cannot be written that hands mcp-kit's own
    result shape to the registry: doing so would let the transport's types set
    what a tool may return, which is the seam the layer exists to hold
-   (plans/capability-gated-mcp-server.md §8).
+   (lib/caps/README.md).
 
    Expected: [Mcp_kit.Tool.result] is not a [Tool.Output.t]. *)
 

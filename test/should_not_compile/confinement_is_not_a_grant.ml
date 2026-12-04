@@ -3,7 +3,7 @@
    [Policy.with_root] for the filesystem — and the grant a tool is registered
    with is the decision wrapped by [Authority.Net.of_confinement], which is also
    where the operation's time bound is put on it
-   (plans/capability-gated-mcp-server.md §4, §5).
+   (lib/caps/README.md§5).
 
    Registering the decision directly is what must not compile: it would let a
    server wire a tool to a policy value that no [of_confinement] ever bounded.

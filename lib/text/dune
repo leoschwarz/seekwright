@@ -5,7 +5,7 @@
 ; It exists because the same walk had five copies in this tree, in three
 ; spellings of the same byte test, and the engine's copy was the one that did not
 ; clamp its slice — which raised out of a value-typed module
-; (plans/reviews/2026-11-12-style-review.md, H1 and H2). A module inside [lib/]
+; (AGENTS.md, Conventions). A module inside [lib/]
 ; could not be that owner: [seekwright] cannot be linked by [seekwright.fetch]
 ; (the direction both dune files state), and [seekwright.fetch] cannot be linked
 ; by [seekwright], so every module on both sides re-wrote it.

@@ -3,7 +3,7 @@
 `seekwright-live` is the port's explicit live runner: one named provider, fetch
 or agent case per invocation, a gate variable that must be set, and the live
 assertions ported per adapter from the Python live suite. It is the F4.3
-acceptance instrument from `plans/ocaml-finalisation.md`, not part of the
+acceptance instrument, not part of the
 hermetic gate.
 
 The ported assertions are the baseline: a SERP backend fills `snippet` and never
@@ -110,7 +110,7 @@ from what `--check` reports.
 
 A live run is evidence only once its facts are in the plan. After a run:
 
-1. add a row to the live-run table in `plans/seekwright-ocaml-port.md` with the
+1. add a row to the live-run table in `ocaml-docs/live-tests.md` with the
    date, case, branch commit, result and any inconclusive reason;
 2. when a provider passes, flip `ocaml_live_tested` for its `Registry` row in the
    change that records the run — a name leaves the OCaml-untested set only

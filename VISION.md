@@ -4,7 +4,7 @@ What this project is for, what it will refuse, and which good wins when two coll
 Every task and decision steers by this page; if a task cannot be reconciled with it, the
 reconciliation is a change to this page in the same pull request: either the task is
 refused, or this page states which goal yields and why. The mechanism is the module
-map in [`AGENTS.md`](AGENTS.md), the open work is in [`plans/`](plans/), and every
+map in [`AGENTS.md`](AGENTS.md), the open work is the draft pull requests, and every
 name a caller may depend on is printed by `ocaml-tools/surface.ml` and pinned in
 [`ocaml-tools/surface.expected`](ocaml-tools/surface.expected).
 
@@ -99,6 +99,6 @@ Highest first. When two collide, the earlier line wins.
   priced router as a future possibility rather than a refusal.
 - **2026-11-16** — pointers retargeted after the reference implementation left the tree:
   one dune workspace with one implementation, so the mechanism is the module map, the open
-  work is `plans/`, the frozen surface is a printed golden, and the first run is a built
+  work was the planning directory, the frozen surface is a printed golden, and the first run is a built
   image rather than a package-manager checkout. No goal, precedence line or non-goal
   changed; the artifact did.

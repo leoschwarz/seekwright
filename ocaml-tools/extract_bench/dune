@@ -1,7 +1,7 @@
 ; The F6.2 extraction benchmark. Nothing in this directory *runs* under a plain
 ; [dune runtest] except the corpus-integrity check: the metric runner needs the
 ; Python venv and measures time and memory, which is an operator's run, not a
-; gate step (plans/ocaml-finalisation.md, F6.2). What the gate does check is the
+; gate step . What the gate does check is the
 ; recorded quality bar, in [../../test/corpus_html/], and that the corpus is
 ; still exactly what its generator writes.
 

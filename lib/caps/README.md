@@ -68,7 +68,7 @@ calling `Unix`, `Sys`, `Eio`, a C binding, `Obj.magic` or an HTTP library
 directly; abstract types bind only code that respects the interfaces. The claim
 is design-time and audit — a reader who wants to know what a tool may touch finds
 one `Registry.add ~grant` line per tool — and it is the claim
-`plans/capability-gated-mcp-server.md` §0 makes. Anyone who wants "a tool cannot
+the first section of this file makes. Anyone who wants "a tool cannot
 perform I/O" has to build that out of process isolation, not out of this module.
 
 ## Grants are retained, not consumed

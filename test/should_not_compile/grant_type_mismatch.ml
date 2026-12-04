@@ -2,7 +2,7 @@
    it someone else's: [read_source]'s capability is [Authority.Fs.t], and a
    [Net] grant — a real one's type, from a caller that holds network access — is
    a type error rather than a runtime hole
-   (plans/capability-gated-mcp-server.md §3, §4).
+   (lib/caps/README.md§4).
 
    The two kinds are deliberately distinct types rather than two values of one
    grant type: [Authority] keeps the phantom kind in the grant, which is what

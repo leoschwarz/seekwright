@@ -12,8 +12,8 @@
    [policy_fs.mli]), so no sibling module builds one either, and [mint_grant] pins
    the other half: the grant itself has no constructor. There is no way to point a
    grant at a directory the operator did not open
-   (plans/capability-gated-mcp-server.md §4, and F1.2 of
-   [plans/ocaml-finalisation.md] for the private-modules shape). *)
+   (lib/caps/README.mdand F1.2 of
+   lib/caps/README.md for the private-modules shape). *)
 
 let forged : Mcp_caps.Policy_fs.t =
   { Mcp_caps.Policy_fs.root = (); max_read_bytes = 1; max_entries = 1 }

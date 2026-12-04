@@ -1,4 +1,4 @@
-# The image this tree ships (plans/ocaml-finalisation.md §F9.2): it builds the
+# The image this tree ships: it builds the
 # `seekwright` executable from lib/ and bin/ and ships nothing else. The release
 # lane pushes it from a `v*` tag; `deploy/compose/compose.yaml` builds the same
 # file, twice, for its two role containers.
@@ -23,7 +23,7 @@
 # Alpine because the scan gate fails the image at CRITICAL/HIGH and the Debian
 # trixie base ships util-linux/zlib/perl builds carrying HIGH CVEs with no fix
 # released. `alpine:3.22` measured 0 findings at CRITICAL/HIGH with
-# --ignore-unfixed=false, which is the record in plans/infra-setup.md.
+# --ignore-unfixed=false, which is the scan ocaml-docs/container.md states.
 #
 # The builder is Alpine too, not a Debian compiler image: the executable is
 # musl-linked, so a glibc builder would produce a binary this runtime layer
@@ -57,7 +57,7 @@ ENV OPAMROOT=/opam \
     OPAMJOBS=3
 
 # The repository URL carries the opam-repository commit the committed
-# `.opam.locked` files were resolved against (plans/infra-setup.md, F9.1), so this
+# `.opam.locked` files were resolved against, so this
 # build resolves the same package set months from now, and the lock's pins stay a
 # statement about the image rather than about whatever opam.ocaml.org offers
 # today. opam 2.3.0's `init` takes no `--repo`, hence the separate set-url.
@@ -76,7 +76,7 @@ COPY dune-project mcp-caps.opam mcp-caps.opam.locked seekwright.opam seekwright.
 
 # The committed locks were exported from the host's `default` switch, which opam
 # created from the distribution compiler, so they pin `ocaml-system 5.3.0` — the
-# caveat plans/infra-setup.md records about that lock. This switch builds its own
+# caveat `.agents/skills/ocaml/SKILL.md` records about that lock. This switch builds its own
 # musl compiler, which opam knows as `ocaml-base-compiler`, so the one compiler
 # row is rewritten and `--no-depexts` skips opam's system-package name matching:
 # the apk line above installs the C libraries the `conf-*` packages probe, and
@@ -120,7 +120,7 @@ ARG SEEKWRIGHT_COMPILER=5.3.0
 ARG SEEKWRIGHT_VERSION
 # image.version travels in through --build-arg because a LABEL cannot read a dune
 # file. Version.mcp_server is deliberately NOT the value here: that is the MCP
-# serverInfo identity (0.1.0), not the release (plans/seekwright-ocaml-port.md
+# serverInfo identity (0.1.0), not the release (see ocaml-docs/container.md
 # §F9.1).
 LABEL org.opencontainers.image.title="seekwright (ocaml-port)" \
       org.opencontainers.image.description="MCP server fronting web-search providers: paid, free-tiered and keyless (OCaml port)" \

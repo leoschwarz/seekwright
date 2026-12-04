@@ -1,6 +1,5 @@
 (* Howard Hinnant's civil-date arithmetic: the day count and the calendar date,
-   with no timezone library and no clock — the decision recorded in
-   plans/seekwright-ocaml-port.md. *)
+   with no timezone library and no clock. *)
 
 let days_from_civil y m d =
   let y = if m <= 2 then y - 1 else y in

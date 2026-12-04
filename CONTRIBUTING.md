@@ -180,7 +180,7 @@ offer a key or a table the parser refuses. The key counts themselves are frozen:
 per-provider keys, and the frozen-vocabulary cases near the end of
 `test_config.ml` write the known names out rather than recomputing them, so a
 widened set fails there before it reaches a reviewer.
-authorised it (`plans/`).
+authorised it (a draft pull request).
 
 A docs change gets the same review as a code change: `test/test_config.ml` loads
 the configuration reference's example through the real loader and pins the

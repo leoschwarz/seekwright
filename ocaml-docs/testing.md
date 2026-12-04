@@ -3,7 +3,7 @@
 The gate is four targets, and all four have to be green before a change is done:
 
 ```bash
-eval $(opam env --switch=default --set-switch)     # plus the GMP search paths, see plans/infra-setup.md
+eval $(opam env --switch=default --set-switch)     # plus the GMP search paths, see .agents/skills/ocaml/SKILL.md
 dune build @fmt            # the tree as the pinned ocamlformat and dune formatter write it
 dune build @install        # libraries, both binaries, the .opam files
 dune runtest --force       # every suite and every pinned diff
@@ -55,10 +55,10 @@ committed data, and `dune runtest` re-runs only the port's projection, so the ga
 needs no Python, no network and no keys.
 
 **Regeneration is frozen** (2026-11-16): no new corpus case, no re-pinned golden, no
-closing a registered divergence. `plans/retiring-the-python-tree.md` holds the decision
-and the steps that end in deleting the Python tree; the port's half of that generator,
-`test/differential/drive.exe`, is deleted as well, so nothing in this checkout can print
-a candidate golden and a golden moves only by an edit. `plans/evidence-tiers.md` says
+closing a registered divergence. The Python tree is gone, and the generator that took the goldens went
+with it; the port's half, `test/differential/drive.exe`, is deleted as well,
+so nothing in this checkout can print
+a candidate golden and a golden moves only by an edit. The section below says
 what a green differential suite is evidence *about* — and what it has never been
 evidence of, which is a provider answering the way a fixture once said it did.
 
@@ -85,6 +85,77 @@ port's one sentence. The corpus and the goldens are a committed baseline, and
 regeneration is closed: re-deriving them would need a checkout of the implementation
 the baseline was taken from, which this branch does not carry.
 
+## What each claim rests on
+
+### Three relations, one word doing too much work
+
+| tier | question | whose truth | instrument |
+|---|---|---|---|
+| one | does the implementation satisfy the spec? | `VISION.md`, the frozen surface, the operator pages, the MCP protocol | `official-conformance`, the manifest pin, `unit` |
+| two | does the port answer the way the Python tree answered? | whatever Python did, **accidents included** | `differential-golden`, `explicit-divergence` |
+| three | does it work against the world? | a vendor that still answers, a tokenizer that accepts the bytes, an address that stays closed | `keyless-live`, `keyed-live`, `local-live-fixture`, the capability types and `test/should_not_compile/`, loopback suites |
+
+Tier two is an **equivalence** claim, not a correctness claim: a golden pins that the
+port agrees with a recorded answer, and 91 of the 413 goldens pin an answer the port
+deliberately disagrees with. It cannot say whether the routing ladder is the right
+policy, whether `answer` produces a good report, or whether a vendor still answers the
+way a fixture says it did. Its real productivity was during the port: every registered
+divergence is a Python behaviour that had to be consciously accepted or rejected
+(python's truthiness swallowing a trailing `"; "` in a fallback notice; pydantic
+coercing `"0.5"`; atime-as-LRU-clock versus a sidecar clock; the `trafilatura` default).
+That use is spent; what tier two does now is refuse silent behaviour change.
+
+### What this port has a witness for, today
+
+| claim | tier | note |
+|---|---|---|
+| three tools, both transports, the schema enumeration | 1 + 3 | `official-conformance` 90/90 applicable checks; `bin/smoke.expected` transcript |
+| SSRF guardrail, grant unforgeability, no raw operation | 1 + 3 | `Policy_net`, abstract `Authority._ t`, fourteen `should_not_compile` diagnostics, loopback listeners. Python is not the reference here |
+| the special-token escape pass | 1 | a tokenizer invariant; idempotence and reversibility are property-tested |
+| byte and codepoint ceilings, request/response heads | 1 | cost and DoS properties, pinned by `test_http_head`, `test_extract_pool` |
+| four keyless provider names, `fetch:local`, `fetch:metadata` | **3** | `freeserp`, `anysearch`, `exa:free`, `parallel:free` — the only names this port has dialled, recorded in `ocaml-docs/live-tests.md` |
+| the page-cache on-disk format | 2, as an external requirement | worth pinning against Python-computed digests only because an in-place migration mounts a directory the other binary wrote |
+| routing verdicts and every refusal sentence a caller reads | 2 | 21 behaviour rows rest on `unit; differential-golden`. The surface freeze pins the **names**, never the wording — after the freeze the sentences become this port's own contract, with the corpus as their regression net |
+| adapter request bodies and verdicts for the eleven keyed names | 2 + fixture | scripted transports plus `differential-golden(provider)`. **No keyed provider has ever been dialled by this port**; `--check` says "untested" in as many words |
+| config parsing, wire-model field rules, text semantics, engine ladders | 2 | `unit` plus a corpus area. Three of the text claims are registered divergences, not agreements: the malformed-sequence step, the lone-CR split, the non-printable `repr` |
+| health board, usage journal, agent mode, log field sets | **1 only** | `unit`, plus `log_guard` for the log rules. Neither tree has field evidence here |
+| the dashboard, the REST projection, the client verbs | 1 + loopback | `test_p8_server`, `test_cli_client`; no socket-level `/healthz` assertion inside `runtest`, and no CLI verb ever run against a live server |
+
+Row-level source: `test/differential/matrix/*.tsv`, which the validator re-reads at
+every `runtest` — 21 behaviour rows, 63 config-key rows, 17 provider rows, 16 surface
+items. Counted at `6fd6f33`: 413 goldens (322 agreement, 91 registered divergence);
+provider live status 4 `keyless-live`, 6 `keyed-live` and 1 `keyed-live-fixture`
+(**the oracle's** live record, not this port's), 4 `untested-in-repo`, 1
+`local-live-fixture`.
+
+### What tier two cannot be asked to do
+
+- It cannot validate a feature neither tree ran in production. `answer`, the dashboard,
+  the usage journal and the health board were ported to **match**, not to satisfy
+  `VISION.md` — *"No rewrite of behavior: every milestone must match the Python oracle,
+  not improve on it"* was the port's rule. Treat their greenness as "unchanged", never
+  as "right".
+- It cannot close a divergence after the freeze. Closing one requires re-generating the
+  golden and re-writing its row in `test/differential/divergences.tsv`; both need an
+  implementation that is no longer in the tree.
+- It cannot grow. No new corpus case, no new area, once regeneration is gone.
+
+### The evidence worth buying instead
+
+Cheapest first, and all of it lands the same way — a row in the live-run table in
+[`live-tests.md`](live-tests.md), the `ocaml_live_tested` flip on the `Registry` row,
+and `Cases.recorded_non_provider_runs` for a non-provider case:
+
+1. `agent:brief` and `agent:report` against an operator model endpoint — the whole of
+   agent mode currently rests on tier one.
+2. One named keyed provider per name you actually operate (`SEEKWRIGHT_LIVE_TESTS=1
+   seekwright-live <name>`). This is the only instrument that can tell you an adapter
+   still matches its vendor's live shape.
+3. `fetch:jina`, `fetch:scrappa`, `fetch:tavily`, `fetch:linkup`, and a `fetch:local`
+   run against a page whose shape the `stdlib` reader has not already been measured on.
+4. A socket-level `GET /healthz` assertion and a CLI verb run against a live loopback
+   server — both named as gaps in `divergences.md` and both small.
+
 ## Conformance against the official runner
 
 `test/conformance/` runs the pinned `@modelcontextprotocol/conformance` runner
@@ -92,7 +163,7 @@ against the port's HTTP server and scores it through
 `application-classification-2026-07-28-server.json`. Measured 2026-11-13:
 **90/90 applicable checks pass**, with 4 applicable + 3 mixed + 43 excluded
 scenarios each keeping its recorded status; the raw runner tally (8/37) is a
-footnote in `plans/seekwright-ocaml-port.md` §16 because a three-tool server
+footnote in `test/conformance/README.md` because a three-tool server
 cannot score scenarios whose declarations it does not declare. The runner needs
 Node ≥ 22 and the scenarios are not in the opam package — `live`-style setup, not
 part of the gate. Its rules and traps are in the `ocaml` skill's
@@ -116,4 +187,4 @@ numbers in [`divergences.md`](divergences.md) come from.
 `dune runtest` dials nothing, by construction. The live half is the separate
 `seekwright-live` binary and its gate variable — see
 [`live-tests.md`](live-tests.md) — and a live run counts as evidence only once
-`plans/seekwright-ocaml-port.md`'s live-run table carries its row.
+`live-tests.md`'s live-run table carries its row.

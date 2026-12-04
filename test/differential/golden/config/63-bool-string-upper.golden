@@ -3,7 +3,7 @@ case: 63-bool-string-upper
 verification: explicit-divergence
 oracle: python
 projection: config
-reason: the port refuses a boolean spelled as a string or as a number. TOML has one boolean type with two words; pydantic reads twelve spellings, and D-E in plans/duplication-and-simplification-plan.md records why the port does not: a value of the wrong type is a typo and the loader reports it rather than re-typing it. The extractor-default difference every other config golden records is folded into the refusal.
+reason: the port refuses a boolean spelled as a string or as a number. TOML has one boolean type with two words; pydantic reads twelve spellings, and the port does not: a value of the wrong type is a typo and the loader reports it rather than re-typing it. The extractor-default difference every other config golden records is folded into the refusal.
 --- oracle
 default=serper
 permitted=-

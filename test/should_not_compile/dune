@@ -4,7 +4,7 @@
 ; cannot be registered without naming its grant, a grant cannot be built or
 ; taken apart outside Policy, one tool's power cannot be swapped for another's,
 ; and mcp-kit's result shape is not what a tool returns
-; (plans/capability-gated-mcp-server.md §2, §4, §8). Each snippet is type-checked
+; (lib/caps/README.md). Each snippet is type-checked
 ; against the library's interfaces and its whole diagnostic is compared with
 ; <name>.expected, so an interface change that would let one of these compile
 ; fails the build here instead of waiting for review. Re-bless with

@@ -2,7 +2,7 @@
    [Registry.add] takes [~grant] as a required label, so the omission is a type
    error on the one line an auditor reads — which is the whole point of the
    registry being the only place a tool and a grant meet
-   (plans/capability-gated-mcp-server.md §1, §4).
+   (lib/caps/README.md§4).
 
    Expected: the application of [add] is reported as still waiting for [grant:]. *)
 

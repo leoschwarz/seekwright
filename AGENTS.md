@@ -8,10 +8,11 @@
 > `test/differential/`, the prompt goldens and the three egress lists are this
 > tree's own, re-rendered from this tree's code at every `dune runtest`.
 > `VISION.md` is the spec both the goals and the non-goals come from; a conflict with
-> it is raised in `plans/` first, and only the maintainer amends the page — and then in
-> the change it authorises, recorded in that page's amendment log.
-> `plans/` is the only editable planning area and the authority for design
-> decisions not yet in code; everything else in the repository is either the
+> it is raised in a draft pull request first, and only the maintainer amends the page —
+> and then in the change it authorises, recorded in that page's amendment log.
+> There is no planning directory: a decision that is not in code yet is a draft pull
+> request, and once it is in code the page that owns the fact states it, because this
+> tree keeps no record of its own construction. Everything in the repository is the
 > implementation, its gate, or a page an operator reads.
 
 Guidance for AI agents working in this repository.
@@ -43,7 +44,7 @@ grant. That is what keeps "which tool may reach what" a property of
 of a review question.
 
 Status: **production candidate**, with four exclusions disclosed in
-`ocaml-docs/divergences.md` and `plans/seekwright-ocaml-port.md` §38 — no PDF page
+`ocaml-docs/divergences.md` — no PDF page
 text (measured, not incidental); the extraction backend is this port's own
 `stdlib` reader and `trafilatura` is refused by name; live verification covers
 only the keyless names and two fetch cases, and every keyed name is announced
@@ -174,11 +175,7 @@ mounted config and journal, layer size).
   `.agents/skills/comment-discipline/SKILL.md` before writing or trimming
   comments — it is the operational form of "a comment states a constraint the
   code cannot state".
-- **Plans are living documents**: when code settles differently from the plan,
-  the same commit updates the plan. Wave and milestone history goes in
-  `plans/seekwright-ocaml-port.md` as a new `## NN.` section, never in commit
-  prose.
-- Commits: one lowercase line, area first (`engine: …`, `matrix: …`, `plans: …`).
+- Commits: one lowercase line, area first (`engine: …`, `matrix: …`, `docs: …`).
   A body only when the line would drop a constraint a reader of the diff needs.
 - Every module gets an `.mli`; the public surface is deliberate. `lib/caps/dune`
   keeps `policy_fs` and `controls_raw` in `private_modules` and `controls_raw.ml`
@@ -216,9 +213,8 @@ mounted config and journal, layer size).
   "the Python reader answered this differently" is a reason the differential
   golden exists. They may never name a path that no longer exists in this
   checkout: a pointer to a deleted file is a broken citation, not provenance.
-- Reviews: the twenty-point checklist is `plans/reviews/2026-11-12-style-review.md`,
-  the correctness findings sit beside it, and the owner's running read is
-  `plans/reviews/code_review_ledger.md`.
+- Reviews: the conventions in this section are the checklist. A review that finds a
+  rule missing adds it here rather than in a second document.
 
 ## Architecture
 
@@ -247,7 +243,6 @@ capability layer's own contract, and `ocaml-docs/` is the operator's map.
 | `ocaml-tools/` | tree-reading instruments: `surface.ml` (the frozen manifest), `resources.ml` (the prose and dashboard pins), `egress_lists.ml` (the deployment's host lists), `extract_bench/` (the extraction corpus bench and its digests) |
 | `ocaml-docs/` | the operator's pages; see the last section |
 | `deploy/compose/` | the two-role unit set: `compose.yaml`, one config per role, the egress inputs under `egress/`, the rendered lists under `generated/`, reference Squid ACLs under `squid/` |
-| `plans/` | the planning area and the decision record — read before changing a frozen fact, write on the same commit |
 | `examples/` | four runnable servers, the layer's own audit surface: `echo.ml` (mcp-kit with no capability code, the plan's fallback path), `caps_echo.ml` (the same tool registered through `mcp-caps`, no power), `read_source.ml` (a filesystem grant), `gated_search.ml` (a network grant) |
 | `skills/` | the operator-facing agent skills (`seekwright`, `seekwright-deploy`); the engineering skills are under `.agents/skills/` |
 
@@ -339,14 +334,14 @@ capability layer's own contract, and `ocaml-docs/` is the operator's map.
   goldens are snapshot pins taken once from the Python tree's answers, and the tooling that
   took them (and the port's `drive.exe` that used to print the other half) is deleted, so a
   golden moves only by an edit in the change that moves it. The differential suite is a
-  behaviour baseline, and `plans/evidence-tiers.md` says what that is evidence of.
+  behaviour baseline, and `ocaml-docs/testing.md` says what that is evidence of.
 - **A live run is evidence only once it is recorded.** `dune runtest` dials
   nothing, by construction. The live half is `seekwright-live` behind
   `SEEKWRIGHT_LIVE_TESTS=1`: exactly one named case per invocation, no `all`, no
   `*`, no empty selector; missing configuration skips with the variable named and
   exits 0; a quota or rate limit exits 3 and is **inconclusive**, never a pass.
   After a passing run, the same change adds a row to the live-run table in
-  `plans/seekwright-ocaml-port.md`, flips `ocaml_live_tested` on that name's
+  `ocaml-docs/live-tests.md`, flips `ocaml_live_tested` on that name's
   `Registry` row and — for a fetch or agent case — adds the selector to
   `Cases.recorded_non_provider_runs`. Never through a config key.
   `live/test_live_cases.ml` pins the inventory and every assertion arm
@@ -411,7 +406,7 @@ caveats.
 
 There is **no changelog**: a change a consumer sees lands in the `ocaml-docs/`
 page that owns it, with its reasoning beside the rule and in the pull request.
-What is not built yet belongs in `plans/`, never in a release note. Page content
+What is not built yet is a draft pull request, never a release note. Page content
 is load-tested rather than quoted — `test_config.ml` parses the example and both
 role blocks through the real loader, so a page cannot offer a key the parser
 refuses — which is what makes a docs change a reviewed change.
@@ -420,5 +415,5 @@ Pages and comments name a **symbol** or a page and its section, never a line
 number, for the reason given under Conventions: the number is the one fact about
 a file that is guaranteed to move and the one fact no check reads. Nothing in
 this tree enforces that rule mechanically, so it is a review obligation on every
-documentation and comment change — `ocaml-docs/`, `plans/` and this file
+documentation and comment change — `ocaml-docs/` and this file
 included.

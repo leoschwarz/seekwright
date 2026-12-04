@@ -73,7 +73,7 @@ package fails the dependency build. None of it reaches the runtime layer.
 `dune-project`'s `(version …)`; the build stage compares them and fails if the
 `--build-arg` disagrees with the tree it is reading. `Version.mcp_server`
 (`0.1.0`) is deliberately never the label: that is the MCP `serverInfo` identity,
-not the release. See `plans/infra-setup.md`'s F9.1 section for the one-owner rule.
+not the release. See `AGENTS.md`'s *Version and releases* for the one-owner rule.
 
 ## What the image contains
 

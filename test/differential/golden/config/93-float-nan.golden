@@ -3,7 +3,7 @@ case: 93-float-nan
 verification: explicit-divergence
 oracle: python
 projection: config
-reason: the port refuses TOML's bare [nan] where the oracle hands the key a NaN. This tree's TOML lexer cannot read the word, and no bound in this config can be satisfied by a NaN, so the loader reports the wrong type naming the key rather than accepting a value nothing can compare against; TOML's bare [inf] is read, because infinity has a float spelling the lexer takes. D-E in plans/duplication-and-simplification-plan.md records the decision. The extractor-default difference every other config golden records is folded into the refusal.
+reason: the port refuses TOML's bare [nan] where the oracle hands the key a NaN. This tree's TOML lexer cannot read the word, and no bound in this config can be satisfied by a NaN, so the loader reports the wrong type naming the key rather than accepting a value nothing can compare against; TOML's bare [inf] is read, because infinity has a float spelling the lexer takes. The extractor-default difference every other config golden records is folded into the refusal.
 --- oracle
 default=-
 permitted=-

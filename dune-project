@@ -31,13 +31,13 @@
  (description
   "A small layer over mcp-kit: tools declare the authority their operations need, registration supplies an abstract grant of exactly that type, and policy constructors own filesystem and network confinement.")
  (depends
-  ; 5.3.0 is what CI builds and what [plans/infra-setup.md] records as the
+  ; 5.3.0 is what CI builds and what [.agents/skills/ocaml/SKILL.md] records as the
   ; switch. The tree is not tested on an older compiler, so the declared floor
   ; is the tested one rather than mcp-kit's own 5.1.
   (ocaml
    (>= 5.3.0))
   ; mcp-kit is pinned exactly: it is pre-1.0 and owns the wire contract
-  ; (plans/capability-gated-mcp-server.md §10). The stdio adapter is the
+  ; (lib/caps/README.md). The stdio adapter is the
   ; mcp-kit.stdio findlib library inside this same package.
   (mcp-kit
    (= 0.2.0))
@@ -49,7 +49,7 @@
    (>= 4.0))
   ; The loop runner is only needed by the examples and the filesystem tests: the
   ; library itself stays loop-agnostic, because Eio_main's own interface says a
-  ; library must not call run (plans/capability-gated-mcp-server.md §6). Its
+  ; library must not call run (lib/caps/README.md). Its
   ; version travels with [eio]'s constraint above — this dune lang will not put a
   ; constraint and a flag on the same dependency. unix is deliberately not
   ; listed: it ships with the compiler, and no opam package of that name
@@ -69,9 +69,9 @@
     :with-test))
   ; M3: the network grant. These are library dependencies of mcp-caps itself,
   ; not test-only: outbound https behind a Net grant is the library's job
-  ; (plans/capability-gated-mcp-server.md §5, "an http-only implementation is not
+  ; (lib/caps/README.md, "an http-only implementation is not
   ; a completed M3"). The versions are the ones the switch carries
-  ; (plans/infra-setup.md), chosen as "at least" rather than exact pins because
+  ; (.agents/skills/ocaml/SKILL.md), chosen as "at least" rather than exact pins because
   ; unlike mcp-kit none of them owns a wire contract we reproduce.
   (cohttp-eio
    (>= 6.0))
@@ -153,7 +153,7 @@
   ; [opam install seekwright] does not pull a generator engine; the two packages
   ; cost about 5 MB installed and add no transitive dependency this tree does not
   ; already carry (dune, alcotest, base-unix). The decision and its measurement
-  ; are in plans/seekwright-ocaml-port.md §F3.3 and test/differential/README.md.
+  ; are in test/conformance/README.md and test/differential/README.md.
   (qcheck-core
    :with-test)
   (qcheck-alcotest

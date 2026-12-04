@@ -1419,7 +1419,7 @@ let cases : case list =
       note =
         "A one-page PDF with a real xref table, written out by hand, the oracle's own fixture \
          shape. The oracle's trafilatura backend reads it; this port refuses it by media type. The \
-         PDF decision lives in plans/seekwright-ocaml-port.md.";
+         PDF decision lives in ocaml-docs/divergences.md.";
     };
     {
       id = "pdf-two-pages";

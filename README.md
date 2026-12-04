@@ -12,9 +12,9 @@ deployment that reaches its endpoints directly: no outbound proxy inside the
 process, so the network boundary stays the operator's.
 
 [`VISION.md`](VISION.md) is the spec this server steers by.
-[`plans/seekwright-ocaml-port.md`](plans/seekwright-ocaml-port.md) is the record
-of how it was built — the F9.3 checklist and the parity declaration say what was
-verified, how, and at which commit. Came from another deployment?
+[`ocaml-docs/live-tests.md`](ocaml-docs/live-tests.md) and
+[`ocaml-docs/divergences.md`](ocaml-docs/divergences.md) say what was verified, how,
+and what this build refuses. Came from another deployment?
 [`ocaml-docs/divergences.md`](ocaml-docs/divergences.md) is the first page to
 read: what behaves the same, what does not, and the one guardrail specific to
 this build.
@@ -120,7 +120,6 @@ bills for anything that can. Note there is no `--help`: an unknown flag is exit
 | [`ocaml-docs/live-tests.md`](ocaml-docs/live-tests.md) | running the live harness against real providers, and its current coverage |
 | [`ocaml-docs/testing.md`](ocaml-docs/testing.md) | the hermetic suite, the pinned behaviour baseline, and the property tests |
 | [`ocaml-docs/privacy.md`](ocaml-docs/privacy.md) | what is stored, where, how to back it up or wipe it, and the dashboard, metrics and `--metrics` routes |
-| [`plans/ocaml-finalisation.md`](plans/ocaml-finalisation.md) | what is done and what is left |
 
 ## Privacy, in one paragraph
 

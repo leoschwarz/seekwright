@@ -10,7 +10,7 @@
 ; verdict and the operator's recorded table cannot drift. The full three-backend
 ; timing and memory table is the operator's run — it needs the Python tree and
 ; the `uv` environment that tree pins, neither of which this branch carries — and
-; the table it produced is recorded in [../../plans/seekwright-ocaml-port.md].
+; the table it produced is recorded in [../../test/corpus_html/metrics.md].
 
 (rule
  (alias runtest)

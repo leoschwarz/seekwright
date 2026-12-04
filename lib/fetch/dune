@@ -29,7 +29,7 @@
  ; clock: the caller holds the monotonic clock — and the loop side of
  ; [Extract_pool]; [unix] is the worker side of that pool only: the extraction
  ; workers speak plain Unix syscalls on an AF_UNIX socket precisely so they
- ; never enter the loop's domain (plans/ocaml-finalisation.md, F2.2).
+ ; never enter the loop's domain.
  ; [digestif] is the page cache's entry key: the file name is a hash of the route
  ; rung and the validated URL, so a model-supplied URL never becomes a path.
  (libraries

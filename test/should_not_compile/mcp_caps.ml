@@ -7,7 +7,7 @@
     installed [mcp-caps] gets for either name is the alias resolving to a module it cannot see,
     which is a compile failure either way. The mirror drops the two aliases for the same reason, so
     a snippet that reaches for one fails here for the same reason it fails there — which is the
-    guarantee [plans/ocaml-finalisation.md] F1.2 asks for.
+    guarantee lib/caps/README.md states.
 
     What the mirror does {e not} model: dune's generated alias module still re-exports private
     modules inside this workspace, so a stanza in [test/] could resolve [Mcp_caps.Policy_fs] —

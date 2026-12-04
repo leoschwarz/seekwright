@@ -1416,8 +1416,7 @@ let agent_cases =
    so a number is a number however it is spelled. Everything the Python deployment
    coerced out of a string — ["1_000"], ["1.000"], ["nan"], ["yes"] — and a bare
    integer read as a boolean or a boolean as a number, is refused here with the same
-   [type_error] any other wrong type meets. D-E in
-   [plans/duplication-and-simplification-plan.md] records the decision. *)
+   [type_error] any other wrong type meets. *)
 
 let policy_with value =
   Config.load (Some (write_config (Printf.sprintf "[policy]\nmax_snippet_chars = %s\n" value)))

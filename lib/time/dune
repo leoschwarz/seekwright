@@ -13,7 +13,7 @@
 ; either big library. That is what keeps the recorded direction — [mcp-caps →
 ; seekwright → seekwright.providers / seekwright.fetch] — with the same floor
 ; under all of it. No timezone library is the recorded decision
-; (plans/seekwright-ocaml-port.md); this module is that decision, not a new one.
+; this module is that decision, not a new one.
 
 (library
  (name seekwright_time)

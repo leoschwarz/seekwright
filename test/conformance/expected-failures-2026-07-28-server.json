@@ -4,7 +4,7 @@
     "Every entry names an official check ID this fixture does not pass and why. It is",
     "not a claim that those scenarios pass, and an entry whose check stops failing is a",
     "stale baseline the comparator refuses. Causes and reasons are mcp-caps v1's declared",
-    "surface (plans/capability-gated-mcp-server.md §0 non-goals and §3), not mcp-kit's:",
+    "surface (lib/caps/README.md, the non-goals and the audit surface), not mcp-kit's:",
     "upstream's own fixture passes all 37 of these (docs/conformance.md at mcp-kit v0.2.0).",
     "Recorded 2026-11-11 from /tmp/caps-run2: 19 passes, 18 failures, 0 inconclusive."
   ],

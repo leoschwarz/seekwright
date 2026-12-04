@@ -3,7 +3,7 @@ case: 39-lax-float-exp
 verification: explicit-divergence
 oracle: python
 projection: config
-reason: the port refuses a quoted number the oracle coerces: a TOML value must be the type the key declares — an integer is accepted for a float and a fractionless float for an integer, because TOML spells one number two ways — and D-E in plans/duplication-and-simplification-plan.md records why: a quoted number in a config file is a typo, and the port reports it at startup instead of re-typing it. The extractor-default difference every other config golden records is folded into the refusal.
+reason: the port refuses a quoted number the oracle coerces: a TOML value must be the type the key declares — an integer is accepted for a float and a fractionless float for an integer, because TOML spells one number two ways — a quoted number in a config file is a typo, and the port reports it at startup instead of re-typing it. The extractor-default difference every other config golden records is folded into the refusal.
 --- oracle
 default=-
 permitted=-

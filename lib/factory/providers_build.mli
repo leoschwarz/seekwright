@@ -3,7 +3,7 @@
     [Factory]'s signature is derived from this one by [include module type of] — which needs this
     module to stay nameable, out of [dune]'s [private_modules]. The equation that keeps the field
     labels usable through [Factory] is load-bearing, not stylistic:
-    [plans/factory-split-proposal.md] §2.2 records the probe. *)
+    [AGENTS.md's module map] §2.2 records the probe. *)
 
 type providers = {
   built : (Seekwright.Config.name * Seekwright.Provider.t) list;

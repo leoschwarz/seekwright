@@ -32,7 +32,7 @@ all as failures. Its artifacts directory keeps the raw runner stdout/stderr, one
 commit the fixture was built from.
 
 ```sh
-export PATH="$HOME/.local/opt/node22/bin:$PATH"       # Node 22, see plans/infra-setup.md
+export PATH="$HOME/.local/opt/node22/bin:$PATH"       # Node 22, see .agents/skills/ocaml/SKILL.md
 dune build test/conformance
 test/conformance/run_live.sh /tmp/mcp-caps-conformance-results
 ```
@@ -193,7 +193,7 @@ misdescribe both the application and the runner.
   `Server.of_registry` answers the list methods without adding the capability,
   so declaration and behaviour disagree on this port. Neither the mcp-kit
   dependency nor `lib/server.ml` is in F3.3's ownership; the difference is
-  recorded here and in `plans/seekwright-ocaml-port.md` §F3.3.
+  recorded here.
 
 ### Running it
 

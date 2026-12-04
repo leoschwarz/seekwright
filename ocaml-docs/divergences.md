@@ -64,7 +64,7 @@ operator can feel:
   (the `type_refusal` path in `lib/fetch/fetcher.ml`), and a truncated PDF is
   refused for its own reason: the xref table is at the end of the file, so a
   partial download is not a document. This is a measured exclusion, recorded in
-  `plans/seekwright-ocaml-port.md`, not an oversight to work around with a key.
+  this page, not an oversight to work around with a key.
 - **JSON and CSV read the same way as Python.** `jsondoc` and `tabledoc` are
   stdlib-only ports of the same line grammar, so `fetch(path=…)` and
   `fetch(structure=true)` behave identically; the differential goldens cover them
@@ -88,8 +88,7 @@ here, and it fails by naming the key: `policy.max_snippet_chars: expected an
 integer, found '400'`. The rule is stated for operators in
 `ocaml-docs/configuration.md`; `test/differential/corpus/config/` keeps the loose
 spellings as cases, the goldens pin this port's refusal, and
-`test/differential/divergences.tsv` carries the reason for each — decision D-E in
-`plans/duplication-and-simplification-plan.md`.
+`test/differential/divergences.tsv` carries the reason for each.
 
 TOML's own float literals survive the cut: `inf`, `+inf` and `-inf` are read (the
 loader rewrites them to an overflowing decimal float, which the parser reads and
@@ -106,8 +105,7 @@ Live verification in this build has passed for `freeserp`, `anysearch`,
 fetch fallbacks (`fetch:scrappa`, `fetch:tavily`, `fetch:linkup`, and
 `fetch:jina`, which is keyless but has not been selected) are constructed and
 exercised hermetically without having reached their real endpoints. The runs and
-their dates are the live-run table in `plans/seekwright-ocaml-port.md` and in
-[`live-tests.md`](live-tests.md).
+their dates are the live-run table in [`live-tests.md`](live-tests.md).
 
 ## Egress and trust store
 

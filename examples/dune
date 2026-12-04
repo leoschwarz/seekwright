@@ -2,7 +2,7 @@
  (name echo)
  ; The M0 baseline: an MCP server built directly on mcp-kit, with no capability
  ; code. The capability plan keeps this path as its fallback, so it stays
- ; runnable through M4 (plans/capability-gated-mcp-server.md §0, §9).
+ ; runnable through M4 (lib/caps/README.md).
  (libraries mcp-kit mcp-kit.stdio))
 
 (executable
@@ -19,7 +19,7 @@
  ; library stays runnable from an application that picks its own loop.
  ; The same server value also serves Streamable HTTP (M2), and the Cohttp-Eio
  ; transport is linked here for the same reason the loop is: transports belong to
- ; the application, never to mcp-caps (plans/capability-gated-mcp-server.md §7).
+ ; the application, never to mcp-caps (lib/caps/README.md).
  (libraries
   mcp-caps
   mcp-kit
