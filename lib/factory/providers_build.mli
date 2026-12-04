@@ -2,8 +2,8 @@
     here rather than in [Factory] because [Providers_build] fills them and [Verdict] reads one, and
     [Factory]'s signature is derived from this one by [include module type of] — which needs this
     module to stay nameable, out of [dune]'s [private_modules]. The equation that keeps the field
-    labels usable through [Factory] is load-bearing, not stylistic:
-    [AGENTS.md's module map] §2.2 records the probe. *)
+    labels usable through [Factory] is load-bearing, not stylistic. The module map in [AGENTS.md]
+    records the probe. *)
 
 type providers = {
   built : (Seekwright.Config.name * Seekwright.Provider.t) list;
