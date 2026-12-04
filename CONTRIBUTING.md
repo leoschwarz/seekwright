@@ -201,7 +201,7 @@ wiring.
    its credential rule, its cost model and its live status.
 3. Write the adapter in `lib/providers/`, with a module comment stating the
    billing model and why this endpoint.
-4. Add its row to `test/differential/matrix/providers.tsv`, pointing at the suite
+4. Add its row to `test/differential/matrix/behaviours.tsv`, pointing at the suite
    that pins its parsing and request shape, and write that suite with a sample
    payload copied from the documented response — including the case where an
    error body carries the API key and must not reach the message.
