@@ -86,6 +86,13 @@ jobs:
           opam install . --deps-only --with-test --with-doc -y
           opam exec -- dune --version
 
+      # ocamlformat is a dev tool, not a package dependency, so `--deps-only`
+      # never installs it (CONTRIBUTING.md records the same for a developer
+      # host). The version is pinned to `.ocamlformat`'s line: dune refuses a
+      # formatter whose output disagrees with the pin.
+      - name: install the pinned ocamlformat
+        run: opam install ocamlformat.0.29.0 -y
+
       # The whole tree is formatted with the ocamlformat version pinned in
       # [dune-project], and dune's own formatter over the stanzas. A step rather than a
       # commit hook, so a formatter bump lands as one reformat commit.
