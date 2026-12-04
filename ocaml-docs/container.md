@@ -205,7 +205,7 @@ The gate is what CI enforces (`.github/workflows/ocaml-image.yml`):
 trivy image --severity CRITICAL,HIGH --ignore-unfixed=false seekwright-ocaml:dev
 ```
 
-Measured on `seekwright-ocaml:dev` built from `254f122` with trivy 0.76.2: **0
+Measured on `seekwright-ocaml:dev` built from `5be77f3` with trivy 0.76.2: **0
 findings at CRITICAL/HIGH**, and one at MEDIUM across all severities — `zlib
 1.3.2-r1`, `CVE-2026-4738`, whose fix version is `1.4-r0`, newer than what the
 `alpine:3.22.8` tag carries. That is the shape of this gate: the CRITICAL/HIGH rung

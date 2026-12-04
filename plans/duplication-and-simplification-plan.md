@@ -2,8 +2,8 @@
 
 Status: **everything this page proposed is landed** — §5 steps 0–8, the §3 weight rows,
 and decisions D-A, D-B, D-C, D-E, D-F and D-G; D-D alone is settled by a measurement
-that declines the change it proposed. Tree read at `6e4ad90`; reviewed and corrected against the
-tree at `742a9c7` on 2026-11-17 (the code is unchanged between the two commits — the
+that declines the change it proposed. Tree read at `234b64a`; reviewed and corrected against the
+tree at `65ff39b` on 2026-11-17 (the code is unchanged between the two commits — the
 diff is plans only). The corrections are recorded in §8; the §4 decisions were taken by
 the maintainer on 2026-11-17, each recorded where the decision is written.
 Successor to the 2026-11-16 code-quality wave recorded in
@@ -1007,8 +1007,8 @@ in the same commit.
 |3|S-002 test harness|**landed** — −659 in the sixteen adapter suites, −80 in the six journal suites that copied the JSON accessors, +242 in `test/support/` (net −497, short of the estimate for the reasons in §2); one harness for the `Net` mock, one for the accessors, four contract-duplicate cases deleted|
 |4|S-003 one dispatch per verb, answering Q-002|**landed** — three dispatch functions, six call sites collapsed; Q-002 answered (the types stay, the call is shared); the `api_answer` pre-check asymmetry resolved by pre-checking on both surfaces, so an unbuilt `answer` pin is `invalid:` on the tool call and 400 on REST|
 |5|S-004 field lists, then S-006, then S-007|**landed** — S-004: ten key lists, one per wire model, read by `reject_extra` and by the schema builder, with the schema mismatch reported by name through `Server.untabled_wire_fields` and failed by a suite because `lib/server.ml` may not raise (net +82, all three pins byte-stable). S-006: one `answer_metrics` record and one `(key, getter)` vocabulary feeding the journal line, `Agent`'s log line and the manifest's `[answer]` row, which was a third hand-typed spelling (+10 in `lib/`, +48 in the two suites, `surface.expected` unmoved at 37). S-007: `Civil.clock_of_instant` keeps the fraction, `Usage.civil_of`'s hand-rolled floored division is gone, and the journal's `+00:00` key and the model-facing `Z` are documented apart and pinned equal by a clock case|
-|6|S-008 page cache, S-009 the CLI grant|**landed** — the cache holds one `Wire.Page` record and one sidecar codec instead of four copies of the page shape (`ff7cf44`), and `bin/main.ml`'s private cohttp-eio + TLS stack is gone: the client verbs dial through `Factory.grant_of_endpoint`, with the response ceiling and the operation bound now grant properties (`b98a460`)|
-|7|S-010 fallback readers, lifting D2|**landed** — the `'tag` is off every `Fallback_*.config`, `Remote_target.make_check` is a value the factory builds once per rung, and `Fallback.status_rule` / `status_error` / `send` / `send_json` own the tail the five readers shared (`423ee5b`); the readers lost 19 lines while `fallback.ml` gained 31, so the gain is one owner of the status reading, not a smaller tree|
+|6|S-008 page cache, S-009 the CLI grant|**landed** — the cache holds one `Wire.Page` record and one sidecar codec instead of four copies of the page shape (`a902b3c`), and `bin/main.ml`'s private cohttp-eio + TLS stack is gone: the client verbs dial through `Factory.grant_of_endpoint`, with the response ceiling and the operation bound now grant properties (`821c4aa`)|
+|7|S-010 fallback readers, lifting D2|**landed** — the `'tag` is off every `Fallback_*.config`, `Remote_target.make_check` is a value the factory builds once per rung, and `Fallback.status_rule` / `status_error` / `send` / `send_json` own the tail the five readers shared (`9dad899`); the readers lost 19 lines while `fallback.ml` gained 31, so the gain is one owner of the status reading, not a smaller tree|
 |8|§3 table + D-A/D-B docs|**landed, the façade last** — `context`, `settings`, `cost_model` and the extractor duality each went in their own commit, the regeneration driver and the two hand-typed matrix tables went with D-A and D-B, and `AGENTS.md`, `ocaml-docs/testing.md`, `test/differential/README.md` and the port plan moved in the same commits. The `Factory` façade row closed after D-F, in its own commit: the façade derives its signature instead of re-typing it, `provider_set` is gone, and `private_modules` is just `grants`|
 |9|D-C … D-F, one decision at a time (D-G landed as step 0)|**all four landed.** D-C's seam went in its own commit; D-D was measured and the rewrite declined, so it is the one decision that moves no code; D-F went with the shared constraint sentence and its registered divergence; D-E landed as the refusal — the coercion grammar out of `lib/config.ml`, the refusals pinned in a new `test_config.ml` group, seven config goldens re-pinned and one un-registered, and the two gate-found corrections recorded where the decision is written (§4)|
 
@@ -1054,8 +1054,8 @@ screen: all as documented, all load-bearing.
 
 ## 8. Review record — 2026-11-17
 
-Reviewed and corrected against the tree at `742a9c7`; the code is unchanged from
-the `6e4ad90` read (the diff between them is plans only). Every `read`/`diff`
+Reviewed and corrected against the tree at `65ff39b`; the code is unchanged from
+the `234b64a` read (the diff between them is plans only). Every `read`/`diff`
 claim was re-probed; the substantive corrections, now folded into the sections
 above:
 
@@ -1102,7 +1102,7 @@ above:
 - **Landing (steps 0–2).** The step-0 cell's "no golden moved" was measured on
   the prose, surface and egress pins only: the sweep also moved five
   `should_not_compile` diagnostics, which quote the snippet's source line, and
-  the tree has been red on them since `eec2e7a`. Re-pinned alongside S-001; the
+  the tree has been red on them since `15c7dc0`. Re-pinned alongside S-001; the
   refusals themselves are unchanged, so the capability boundary holds. S-001's
   measured line counts replace its −700–900 estimate in §2, and the shared
   `check_status` needed a third argument the sketch did not have.

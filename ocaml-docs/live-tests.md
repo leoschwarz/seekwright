@@ -36,14 +36,14 @@ in [`configuration.md`](configuration.md).
 
 | Date | Case | Commit | Result |
 | --- | --- | --- | --- |
-| 2026-11-13 | `freeserp` | `73fcf73` | passed, 6/6 (keyless) |
-| 2026-11-13 | `anysearch` | `73fcf73` | passed, 6/6 (keyless, POST-only endpoint) |
-| 2026-11-14 | `freeserp` | `4b6b443` | passed, 6/6 (keyless) |
-| 2026-11-14 | `anysearch` | `4b6b443` | passed, 6/6 (keyless) |
-| 2026-11-14 | `exa:free` | `4b6b443` | passed, 3/3 (keyless, anonymous MCP endpoint) |
-| 2026-11-14 | `parallel:free` | `4b6b443` | passed, 3/3 (keyless, anonymous MCP endpoint) |
-| 2026-11-14 | `fetch:local` | `4b6b443` | passed, 5/5 (keyless read of a public page) |
-| 2026-11-14 | `fetch:metadata` | `4b6b443` | passed, 3/3 (the cloud-metadata refusal is the assertion; no endpoint was dialed) |
+| 2026-11-13 | `freeserp` | `9e3e4cc` | passed, 6/6 (keyless) |
+| 2026-11-13 | `anysearch` | `9e3e4cc` | passed, 6/6 (keyless, POST-only endpoint) |
+| 2026-11-14 | `freeserp` | `806df05` | passed, 6/6 (keyless) |
+| 2026-11-14 | `anysearch` | `806df05` | passed, 6/6 (keyless) |
+| 2026-11-14 | `exa:free` | `806df05` | passed, 3/3 (keyless, anonymous MCP endpoint) |
+| 2026-11-14 | `parallel:free` | `806df05` | passed, 3/3 (keyless, anonymous MCP endpoint) |
+| 2026-11-14 | `fetch:local` | `806df05` | passed, 5/5 (keyless read of a public page) |
+| 2026-11-14 | `fetch:metadata` | `806df05` | passed, 3/3 (the cloud-metadata refusal is the assertion; no endpoint was dialed) |
 
 That is the whole record: **no billed endpoint has been contacted from the OCaml
 build**. The four keyed fetch fallbacks — `fetch:jina` apart, which is keyless

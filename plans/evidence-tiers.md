@@ -1,6 +1,6 @@
 # Evidence tiers: what each claim actually rests on
 
-Status: live inventory (2026-11-16, at `38007a0`). Raised because "the Python tree is
+Status: live inventory (2026-11-16, at `6fd6f33`). Raised because "the Python tree is
 the oracle" overstates what the differential harness proves. Read it before treating a
 green `dune runtest` as evidence that the port works against a provider, and read
 `plans/retiring-the-python-tree.md` for what happens to tier two when the oracle is
@@ -42,7 +42,7 @@ That use is spent; what tier two does now is refuse silent behaviour change.
 
 Row-level source: `test/differential/matrix/*.tsv`, which the validator re-reads at
 every `runtest` — 21 behaviour rows, 63 config-key rows, 17 provider rows, 16 surface
-items. Counted at `38007a0`: 413 goldens (322 agreement, 91 registered divergence);
+items. Counted at `6fd6f33`: 413 goldens (322 agreement, 91 registered divergence);
 provider live status 4 `keyless-live`, 6 `keyed-live` and 1 `keyed-live-fixture`
 (**the oracle's** live record, not this port's), 4 `untested-in-repo`, 1
 `local-live-fixture`.

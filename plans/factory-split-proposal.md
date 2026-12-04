@@ -1,7 +1,7 @@
 # Proposal: splitting `lib/factory/factory.ml`
 
 Status: design only. No repository file was modified, no commit was made.
-Branch: `ocaml-port` (HEAD `a7f868a`, F5.2 landed, F5.3/F5.4/F5.5 outstanding).
+Branch: `ocaml-port` (HEAD `8969187`, F5.2 landed, F5.3/F5.4/F5.5 outstanding).
 Reviewed and corrected against the tree on 2026-11-13; the body is the executable
 version, and §6 records the corrections and the deferred follow-ups.
 
@@ -549,7 +549,7 @@ steps 4–7 move (F5.4's config-derived host construction is a likely candidate)
 
 Applied to the body above after a read of `factory.ml{,i}`, the three pin suites,
 `test/dune`, `test/support/`, the matrix checker, port-plan §11/§13/§22/§25 and the
-F5.2 diff (`2cedd7c`):
+F5.2 diff (`264345e`):
 
 1. **`Policy.with_endpoints` needle → `grants.ml`, not `fetch_stack.ml`** (§3.1,
    step 6). It occurs only in `grant_of_endpoint`/`probe_net`; as first written the

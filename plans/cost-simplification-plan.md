@@ -4,7 +4,7 @@ Status: **C-002, C-001, C-003 and C-004 are landed** (`config: the ladder's tier
 row's declared price`, `usage: one money record over the lines that carry a figure`,
 `fetch: a rung carries the amount, not the rate`, `agent: one token price and a ceiling
 that counts fetch money`); C-005 is declined, with the arithmetic that decided it in
-§3, and the §4 decisions remain the maintainer's. Tree read at `4de7fe2`, after the
+§3, and the §4 decisions remain the maintainer's. Tree read at `e7351e5`, after the
 structural pass closed: `plans/duplication-and-simplification-plan.md` §2 S-001–S-010,
 its §3 weight rows and decisions D-A … D-G are all in the code,
 including the cost rows — `Adapter.cost_for` injection (S-011), the row that

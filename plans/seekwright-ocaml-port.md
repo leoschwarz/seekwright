@@ -219,7 +219,7 @@ for the phases behind it:
 
 ## 7. Port status (2026-11-12)
 
-P1–P8 all landed on `ocaml-port` (head `4afa8e5`): mcp-caps (M0–M4), router,
+P1–P8 all landed on `ocaml-port` (head `99ab14a`): mcp-caps (M0–M4), router,
 models+sanitize, config, provider contract + freeserp/anysearch, engines +
 health + usage, fetch stack over the Net grant, agent mode, and the P8 server
 (both transports, dashboard, REST projection, CLI verbs, surface manifest).
@@ -1389,8 +1389,8 @@ one run of each keyless built case, separately, and no billed call:
 
 | date | case | commit | result | note |
 |---|---|---|---|---|
-| 2026-11-13 | `freeserp` | `73fcf73` | passed, 6/6 | keyless; `search "python asyncio tutorial"`, 5 results |
-| 2026-11-13 | `anysearch` | `73fcf73` | passed, 6/6 | keyless; same query; endpoint is POST-only |
+| 2026-11-13 | `freeserp` | `9e3e4cc` | passed, 6/6 | keyless; `search "python asyncio tutorial"`, 5 results |
+| 2026-11-13 | `anysearch` | `9e3e4cc` | passed, 6/6 | keyless; same query; endpoint is POST-only |
 
 Neither was rate-limited, so neither is inconclusive. Both checks held: the
 response names the asked-for provider, returns at least one result, every result
@@ -1665,7 +1665,7 @@ vocabulary match the oracle case for case. `min_cases` for the area moves from 3
 and the `providers.tsv` rows for the three names move to `ported` with `unit(test_<name>
 scripted transport); differential-golden(provider)`.
 
-**Gate at landing.** Rebased onto `ocaml-port@ a382e7d`, which carries the
+**Gate at landing.** Rebased onto `ocaml-port@ 383e6c3`, which carries the
 `live/cases.ml` `Credit_multiplier` arm and the live pin that reads the three new rows
 as runnable — neither was edited here, both are `live/**` and outside this task's
 ownership. `dune build @install`, `dune runtest --force` (64 suites) and
@@ -1673,7 +1673,7 @@ ownership. `dune build @install`, `dune runtest --force` (64 suites) and
 live test ran, no key was read, and each new row keeps `ocaml_live_tested = false`.
 ## 27. F3.3 follow-up — the divergence list closed (2026-11-13)
 
-Landed on `f8-divergences`, rebased onto `ocaml-port@1cda755`. §16 recorded eight
+Landed on `f8-divergences`, rebased onto `ocaml-port@8ed1e8e`. §16 recorded eight
 divergences for the module owners; this wave takes them in order, verifies each
 against the Python oracle before touching the port, and closes everything the
 ownership allows. Six of the eight are gone, one is closed down to a platform
@@ -1875,7 +1875,7 @@ consumer instead of a future wave; the three `*_attr` rows are widened to say th
 configure the searxng **and** algolia parsers. The behaviour row becomes nine scripted
 adapters, and the not-ported row names the other eight.
 
-**Gate at landing.** Base `ocaml-port@ 5a85eaf`; nothing outside this task's ownership
+**Gate at landing.** Base `ocaml-port@ ed77a29`; nothing outside this task's ownership
 was edited except the one live pin line named above. `dune build @install`, `dune
 runtest --force` (65 suites) and `dune build @doc` all exit 0. Nothing in this change
 reached a provider endpoint: no live test ran, no key was read, and the row keeps
@@ -1979,7 +1979,7 @@ evidence a live run passed. No `config-fields.tsv` row moves: none of the four
 reads a provider key beyond the shared `cost_per_1k`. The live harness pins the
 four names `runnable` beside their existing steps, in its own commit.
 
-**Gate at landing.** Base `c354c9d` (the F5.4 live-pin commit); nothing outside
+**Gate at landing.** Base `9381862` (the F5.4 live-pin commit); nothing outside
 this task's ownership was edited except two blessed artefacts: the live pin line
 named above, and `bin/check_unbuilt.expected`, whose `--check` golden the registry
 flip moves — `search1api` leaves the `unsupported` line of that report (the name
@@ -2703,7 +2703,7 @@ will report those seven the next time `ci.yml` runs over this tree. F9.2 does no
 edit it.
 
 **The runtime contract, asserted against the shipped image.** Each of these ran on
-this host against `seekwright-ocaml:dev` built from `254f122`, and each is a step
+this host against `seekwright-ocaml:dev` built from `5be77f3`, and each is a step
 in the new job: `id -u`/`id -g` are 10001 with the group made explicitly (busybox
 `adduser -S` alone would put the user in `nogroup`); `--help` is
 `seekwright: unknown flag --help` at exit 2; stdio `initialize` + `tools/list`
@@ -2748,7 +2748,7 @@ files: `uv run pytest tests/repo` 113 passed (including the pinning guard for ev
 the new pages.
 
 **Gate at landing.** `dune build @install`, `dune runtest --force` (81 suites, all
-`Test Successful`, 2239 cases) and `dune build @doc` all exit 0 at `254f122`. The
+`Test Successful`, 2239 cases) and `dune build @doc` all exit 0 at `5be77f3`. The
 image build and the container runs contacted no billed endpoint: the only network
 calls were the keyless readiness probe `--check` makes, which sends no key, and
 `--check --live` was never run. podman has still never built this file — its
@@ -2758,7 +2758,7 @@ Containerfile header, not verified here.
 ## 37. The three F9.2 follow-ups: `--check`'s exit code, the `scan` job's scope, and the stale `F6.1` rows (2026-11-14)
 
 **What landed.** Three commits on `f9-followups`, the full OCaml gate green after
-each one: `71905bd` (ci), `53034b0` (the probe accounting), `5a6fb2d` (the fetch
+each one: `e8bfce4` (ci), `576b176` (the probe accounting), `7a6d8fa` (the fetch
 rows in the report and in the live inventory). Nothing outside `lib/cli/`, the two
 fixture directories, `live/cases.ml{,i}`, its test, and `ci.yml` changed.
 
@@ -2862,7 +2862,7 @@ never set.
 ## 38. F9.3 — the final verification, and what this port may be called (2026-11-14)
 
 **Spec.** `plans/ocaml-finalisation.md` §F9.3. Work on `f9-3-final`, based on
-`ocaml-port@cb122aa`. The instrument for the checklist is F0.1's matrix
+`ocaml-port@f3bb102`. The instrument for the checklist is F0.1's matrix
 (`test/differential/matrix/`), re-read at every `dune runtest` by
 `test_differential_matrix.ml`; the checklist below is that matrix plus the gate,
 read against the tree rather than against memory.
@@ -2890,8 +2890,8 @@ status flips and the hermetic fetch-arm pins too. No keyed or billed name was ru
 @doc`, each exit code read from dune itself: `INSTALL_EXIT=0`, `RUNTEST_EXIT=0`,
 `DOC_EXIT=0`. 81 alcotest suites, 2244 cases, plus the pinned-rule diffs that are
 not suites (`bin/smoke`, the four `--check` report pins, the CLI usage pins, the
-corpus bench). The run quoted is at `aaa4678`, the last commit of this wave that
-changes anything the gate reads; `5b783bb` — this section, prose only — re-runs
+corpus bench). The run quoted is at `b3d4d30`, the last commit of this wave that
+changes anything the gate reads; `ff00e70` — this section, prose only — re-runs
 identically. No step contacted a provider: the only network in the gate is
 loopback.
 
@@ -2949,18 +2949,18 @@ SSRF guard before a socket opens) — and `test_http_transport.ml`'s
 argument the runner's missing stdio mode forces this tree to supply.
 
 **5 — live runs.** Six authorised keyless selectors, one per invocation, at
-`4b6b443` (the only uncommitted delta at run time was prose in `live/README.md`
+`806df05` (the only uncommitted delta at run time was prose in `live/README.md`
 and `live/cases.mli` and a helper rename in `Checks`; the assertion bodies were
-the committed ones in `573ffcc`). None was rate-limited, so none is inconclusive.
+the committed ones in `18bf011`). None was rate-limited, so none is inconclusive.
 
 | date | case | commit | result |
 |---|---|---|---|
-| 2026-11-14 | `fetch:metadata` | `4b6b443` | passed, 3/3 — the metadata endpoint is refused before a request leaves; no endpoint dialed |
-| 2026-11-14 | `fetch:local` | `4b6b443` | passed, 5/5 — keyless read and extraction of one public page |
-| 2026-11-14 | `freeserp` | `4b6b443` | passed, 6/6 — keyless; second recorded run |
-| 2026-11-14 | `anysearch` | `4b6b443` | passed, 6/6 — keyless; second recorded run |
-| 2026-11-14 | `exa:free` | `4b6b443` | passed, 3/3 — keyless anonymous MCP endpoint |
-| 2026-11-14 | `parallel:free` | `4b6b443` | passed, 3/3 — keyless anonymous MCP endpoint |
+| 2026-11-14 | `fetch:metadata` | `806df05` | passed, 3/3 — the metadata endpoint is refused before a request leaves; no endpoint dialed |
+| 2026-11-14 | `fetch:local` | `806df05` | passed, 5/5 — keyless read and extraction of one public page |
+| 2026-11-14 | `freeserp` | `806df05` | passed, 6/6 — keyless; second recorded run |
+| 2026-11-14 | `anysearch` | `806df05` | passed, 6/6 — keyless; second recorded run |
+| 2026-11-14 | `exa:free` | `806df05` | passed, 3/3 — keyless anonymous MCP endpoint |
+| 2026-11-14 | `parallel:free` | `806df05` | passed, 3/3 — keyless anonymous MCP endpoint |
 
 The status flips landed with the record, as the rule requires: `ocaml_live_tested`
 is now true for the `exa:free` and `parallel:free` `Registry` rows, and
@@ -3007,7 +3007,7 @@ the refused reconnect and exit 0.
 
 **7 — the image.** §36's evidence stands: `git log` over `Containerfile.ocaml`,
 `Containerfile.ocaml.dockerignore`, `dune-project` and both `*.opam*` locks shows
-no change since `ccf6092` landed them, so the measured 16.5 MB stripped binary on
+no change since `b1b2a2c` landed them, so the measured 16.5 MB stripped binary on
 the 37 MB Alpine layer, the 0 CRITICAL/HIGH trivy result, and the container
 contract run (`id` 10001, `--help` exit 2, stdio `tools/list`, `GET /healthz`, a
 400 REST refusal, `docker stop` draining to exit 0, read-only rootfs, mounted
@@ -3073,7 +3073,7 @@ nothing was pushed.
   `tests/`, `docs/`, `tools/`, `pyproject.toml`, `uv.lock` — and touches protected
   paths (`.github/workflows/ocaml-tests.yml`, `AGENTS.md`, `Containerfile`,
   `README.md`, `examples/`). That payload does not describe this branch: at
-  `aaa4678` the branch still tracks 47 files under `src/`, 72 under `tests/`, 20
+  `b3d4d30` the branch still tracks 47 files under `src/`, 72 under `tests/`, 20
   under `docs/` and 5 under `tools/`, which is what the differential corpus
   regeneration and the `tests/repo` guards read. The review thread's verdict was
   REJECT for protected-path scope with no recorded approval. The CR store was not
@@ -3143,17 +3143,17 @@ landed it.
 
 | Finding | Disposition | Commit |
 |---|---|---|
-| R-001 `Cli_serve`'s two wrappers around one `Server.serve_http` call; half refuted as filed — no `run_stdio` ever existed | landed, plus D3 | `71110c3` |
-| R-002 quadratic append in `Caps.Registry.add` and `Server.of_registry` | landed | `b8e6704` |
-| R-003 fetch-fallback prices spelled in the factory, not on the row | landed — `default_cost` moved onto `Config.fetch_fallback` | `a56ccab` |
-| R-004 `Providers_build.go` rebuilt its accumulator per name, and shadowed the local reader's binder | landed | `d01a0ba` |
-| R-005 `Fetch_stack.build_fallback`'s three arms re-derived the gates, the grant prologue and the floor | landed, step A only | `818a605` |
-| R-006 the URL gate had three owners and one refusal sentence four spellings | landed — `Remote_target` owns validate → host → vet | `197a681` |
-| R-007 the two post-`produce` arms of `Providers_build.go` were identical but for one cons | landed with R-004 | `d01a0ba` |
-| R-008 `Extractors_stdlib`'s 274-pair `entity_table` scanned with `List.assoc_opt` | landed — keyed table, first-binding insertion, pinned byte-exact by `test/corpus_html` | `78f1f27` |
-| R-009 civil-date arithmetic copied six times | landed — `seekwright.time` is the third stdlib-only floor, and the wave found a real defect on the way: the adapters' `days_since_epoch` floored a negative count with `Int64.succ` where `pred` belongs, so a pre-epoch instant named the wrong day; `test_linkup` pins the fix | `828bd1c` |
-| R-010 `fallback_fixtures.ml` appended its request log while every consumer matched one element | landed | `9b61d9a` |
-| R-011 quadratic field insertion in `Usage.ensure`/`set` | **declined, measured** — 13 alternating pairs against a worktree at `9b61d9a`, a 356,142-line journal over 370 days: lists 6.97 s mean, the `Hashtbl` variant 6.87 s, paired −92 ms with a standard error of 86 ms. Inside the run-to-run spread, so the rewrite was reverted and the cost rule stated instead | `6e4ad90` |
+| R-001 `Cli_serve`'s two wrappers around one `Server.serve_http` call; half refuted as filed — no `run_stdio` ever existed | landed, plus D3 | `fb45a86` |
+| R-002 quadratic append in `Caps.Registry.add` and `Server.of_registry` | landed | `ceb27a9` |
+| R-003 fetch-fallback prices spelled in the factory, not on the row | landed — `default_cost` moved onto `Config.fetch_fallback` | `98fe444` |
+| R-004 `Providers_build.go` rebuilt its accumulator per name, and shadowed the local reader's binder | landed | `0549033` |
+| R-005 `Fetch_stack.build_fallback`'s three arms re-derived the gates, the grant prologue and the floor | landed, step A only | `3a11eac` |
+| R-006 the URL gate had three owners and one refusal sentence four spellings | landed — `Remote_target` owns validate → host → vet | `01cbb3a` |
+| R-007 the two post-`produce` arms of `Providers_build.go` were identical but for one cons | landed with R-004 | `0549033` |
+| R-008 `Extractors_stdlib`'s 274-pair `entity_table` scanned with `List.assoc_opt` | landed — keyed table, first-binding insertion, pinned byte-exact by `test/corpus_html` | `759a1fa` |
+| R-009 civil-date arithmetic copied six times | landed — `seekwright.time` is the third stdlib-only floor, and the wave found a real defect on the way: the adapters' `days_since_epoch` floored a negative count with `Int64.succ` where `pred` belongs, so a pre-epoch instant named the wrong day; `test_linkup` pins the fix | `b872411` |
+| R-010 `fallback_fixtures.ml` appended its request log while every consumer matched one element | landed | `15fed16` |
+| R-011 quadratic field insertion in `Usage.ensure`/`set` | **declined, measured** — 13 alternating pairs against a worktree at `15fed16`, a 356,142-line journal over 370 days: lists 6.97 s mean, the `Hashtbl` variant 6.87 s, paired −92 ms with a standard error of 86 ms. Inside the run-to-run spread, so the rewrite was reverted and the cost rule stated instead | `234b64a` |
 
 The three decisions taken while landing them:
 
@@ -3190,24 +3190,24 @@ where the row says so.
 
 | Step | What moved | Commit |
 |---|---|---|
-| D-G — formatting | ocamlformat pinned at 0.29.0 in `dune-project` and the tree reformatted, before any structural edit, so a later diff shows the change and not the reflow | `eec2e7a` |
-| S-005 | one percent-encoder and one codepoint walk on the `Provider`/`Seekwright_text` floor; `base64` moved next to the projection that prints it; `grouped` deleted; the `Seekwright_fetch.Utf8` re-export and its tautological case deleted | `f113f95` |
-| S-001 | the adapter skeleton (`Provider.request`, the shared outcome tail) and `take`; thirteen adapters off their own copies, and `Provider.take` replaced the fifteen hand-rolled list takes | `dd699df`, `c49aa93` |
-| S-002 | one adapter test harness (`adapter_support`) replacing the per-suite request-log and scripted-`Net` copies | `5b6abae` |
-| S-003 | one dispatch per verb across the stdio tools, the REST projection and the CLI, and the answer-pin pre-check answered for both surfaces (Q-002) | `bdd300f` |
-| S-004 | one key list per wire model; the tool schema reads the model's own list instead of re-typing it | `6a1fd9d` |
-| S-006 | one answer-field vocabulary shared by the `answer.ok` log line and `Usage.answer_line`, so the two sinks cannot drift | `2c0cdd0` |
-| S-007 | the civil-time residue after R-009: `Civil` owns the fraction-keeping clock split, and `Usage.iso_utc_full` / `iso_utc_seconds` are built on it; the two timestamp spellings are pinned to one instant | `4548740` |
-| S-008 | the page cache holds one `Seekwright_wire.Page` record and one sidecar codec, replacing four copies of the page shape | `ff7cf44` |
-| S-009 | `bin/main.ml`'s private cohttp-eio + TLS stack deleted: the client verbs dial through `Factory.grant_of_endpoint` over a `Policy_net.endpoint_of_uri` endpoint, with the response ceiling and the operation bound now grant properties | `b98a460` |
-| S-010 | the `'tag` erased from every `Fallback_*.config` (D2 lifted): `Remote_target.make_check` is a value the factory builds once per rung, and `Fallback.status_rule` / `status_error` / `send` / `send_json` own the tail the five readers shared | `423ee5b` |
+| D-G — formatting | ocamlformat pinned at 0.29.0 in `dune-project` and the tree reformatted, before any structural edit, so a later diff shows the change and not the reflow | `15c7dc0` |
+| S-005 | one percent-encoder and one codepoint walk on the `Provider`/`Seekwright_text` floor; `base64` moved next to the projection that prints it; `grouped` deleted; the `Seekwright_fetch.Utf8` re-export and its tautological case deleted | `071f395` |
+| S-001 | the adapter skeleton (`Provider.request`, the shared outcome tail) and `take`; thirteen adapters off their own copies, and `Provider.take` replaced the fifteen hand-rolled list takes | `9578729`, `50c8380` |
+| S-002 | one adapter test harness (`adapter_support`) replacing the per-suite request-log and scripted-`Net` copies | `935b8f5` |
+| S-003 | one dispatch per verb across the stdio tools, the REST projection and the CLI, and the answer-pin pre-check answered for both surfaces (Q-002) | `6ccb485` |
+| S-004 | one key list per wire model; the tool schema reads the model's own list instead of re-typing it | `db6ff3f` |
+| S-006 | one answer-field vocabulary shared by the `answer.ok` log line and `Usage.answer_line`, so the two sinks cannot drift | `cda30ff` |
+| S-007 | the civil-time residue after R-009: `Civil` owns the fraction-keeping clock split, and `Usage.iso_utc_full` / `iso_utc_seconds` are built on it; the two timestamp spellings are pinned to one instant | `ca1b6be` |
+| S-008 | the page cache holds one `Seekwright_wire.Page` record and one sidecar codec, replacing four copies of the page shape | `a902b3c` |
+| S-009 | `bin/main.ml`'s private cohttp-eio + TLS stack deleted: the client verbs dial through `Factory.grant_of_endpoint` over a `Policy_net.endpoint_of_uri` endpoint, with the response ceiling and the operation bound now grant properties | `821c4aa` |
+| S-010 | the `'tag` erased from every `Fallback_*.config` (D2 lifted): `Remote_target.make_check` is a value the factory builds once per rung, and `Fallback.status_rule` / `status_error` / `send` / `send_json` own the tail the five readers shared | `9dad899` |
 | D-A | `test/differential/drive.exe` and `ocaml-tools/oracle/README.md` deleted; the corpus claim renamed to "does this behaviour still hold"; `AGENTS.md`, `ocaml-docs/testing.md` and `test/differential/README.md` corrected to `test/differential/divergences.tsv` and the freeze | this change |
 | D-B — the parity matrix | `matrix/providers.tsv` and `matrix/config-fields.tsv` deleted with the validator's arms for them — `check_provider_names`, `closed_columns`, `check_closed` — the provider row set's only other consumer; the matrix keeps the behaviour and surface evidence pointers, the refused-key fact the config table carried is pinned by `ocaml-docs/configuration.md` and `test_config.ml`, and `Factory.Registry`'s `context_cap` / `context` / six `~context:` rows go with the table that read them | this change |
 | §3 — `Registry.row`'s `settings` index | the field, its eight row arguments and the cases that policed the index are gone; "which names take a `url`" is resolved from the rows' endpoints, with and without an override, instead of asserted from the list, and the per-provider key vocabulary stays where `surface.ml` derives it from `lib/config.ml` | this change |
 | §3 — the stdlib backend's own library | `seekwright.fetch.stdlib` is gone: the backend is `lib/fetch/extract_stdlib.ml` inside `seekwright.fetch`, its stanza and public name deleted, twelve `(libraries …)` entries and seven consumers renamed, and the two `behaviours.tsv` pointers, the module map (which still listed a `lib/fetch/utf8` that S-005 removed) and the skill's layout line corrected in the same commit | this change |
 | §3 — the extractor's double representation | `Extractor.S` and `Extractor.of_module` are gone: `extract_stdlib` exports the one `backend` record the fetcher holds, and the union `Extractor.supported_types` goes with them — the derived-phrase case spells the families it renders, and the pool suite's fake backends claim the family they actually read | this change |
 | D-G follow-through — the gate runs the formatter | `dune build @fmt` is clean over the tree — ocamlformat over the three sources it still disagreed with, dune's own formatter over every stanza — and `ci-ocaml.yml` runs it as the first step; `AGENTS.md`, `CONTRIBUTING.md`, `ocaml-docs/testing.md` and the `ocaml` skill now describe a four-target gate | this change |
-| §3 — adapter interfaces, first cut | the six `request_body` vals are gone from `lib/providers/`: no suite, tool or live case called a request builder, and the body a keyed name would send is pinned where it is already pinned — the scripted `Provider.Net` capture | `fd66405` |
+| §3 — adapter interfaces, first cut | the six `request_body` vals are gone from `lib/providers/`: no suite, tool or live case called a request builder, and the body a keyed name would send is pinned where it is already pinned — the scripted `Provider.Net` capture | `e92d040` |
 | §3 — the derived endpoint grant | twelve `policy_endpoint` vals are gone, with the 34 host/scheme/port assertions that restated them; each adapter suite keeps its endpoint literal and the "the adapter dials that host" check, now taken against its own `endpoint`, because the row→adapter→grant chain is pinned once in `test_provider_registry`'s `the_grant_is_the_endpoint_read_once` and `a_fixed_endpoint_is_the_adapters_own` | this change |
 | D-F's safe half — the constraint sentence | Parallel's REST-half notices go through `Provider.ignored_constraints`, which gained the mandatory `~drops_exclude_domains` bucket every adapter answers; the adapter's private sentence is gone and the differential case that pinned it is now a registered divergence | this change |
 | §3 — the price has one owner | the price is a function the row hands over: `Registry.price row pc : int -> float` reaches every adapter as `make ~cost_for` through `Registry.args`, `Provider.S` loses `cost_per_1k` and `cost_for`, and the fifteen adapters lose their own arithmetic and their `?(cost_per_1k = …)` defaults — `Serper.credit_over`, Exa's extra-results rung and Parallel's credit reading go with them. `--check` prints `Registry.rate`; `--check --live` and the caller's `cost_usd` read `price`, one reading of the same entry. The differential provider projection links `seekwright.factory` and builds each adapter with its row's `price`, exactly as the factory injects it, so a golden's `cost_usd` is the row's figure and no golden moved; the one corpus case that carries a stub `cost` key leaves it unread, because a stub has no price to report and its golden already printed `cost_usd= -`. `cost_of` is exported only so the registry suite can pin a row's published shape against a figure. 66 files, net −361 lines | this change |
@@ -3255,10 +3255,10 @@ one operator-facing promise got wider on purpose.
 
 | Cut | Disposition | Commit |
 |---|---|---|
-| C-002 `Config.fetch_fallback.billable` restated `default_cost` | landed — the field is gone; `validate_fetch_fallbacks` asks `row.default_cost <> None`, and the frozen-vocabulary case derives the priced subset from the registry instead of typing it twice | `8f7e0bf` |
-| C-001 `Usage` wrote the money pattern four times | landed — `money { total; priced }` with `add_money` and `money_json` own the "an unpriced figure is null, never `0.0`" rule; the JSON reader is `figure`; search money deliberately stays a plain float so a quiet day still renders `0.0` for the chart's axis | `69e96ab` |
-| C-003 a fetch rung carried a rate, not an amount | landed — `Fetch_stack.fallback_price` divides where the rate is known, the rung field is `cost_usd`, and `Engine.Fetch.rung_price` keeps only the name→rung lookup; the local `http` rung's price was dead and went | `5f300c1` |
-| C-004 the agent priced a model call twice, and its ceiling saw half the spend | landed, with a second check point the plan had not specified — below | `bf53064` |
+| C-002 `Config.fetch_fallback.billable` restated `default_cost` | landed — the field is gone; `validate_fetch_fallbacks` asks `row.default_cost <> None`, and the frozen-vocabulary case derives the priced subset from the registry instead of typing it twice | `3528355` |
+| C-001 `Usage` wrote the money pattern four times | landed — `money { total; priced }` with `add_money` and `money_json` own the "an unpriced figure is null, never `0.0`" rule; the JSON reader is `figure`; search money deliberately stays a plain float so a quiet day still renders `0.0` for the chart's axis | `0a57055` |
+| C-003 a fetch rung carried a rate, not an amount | landed — `Fetch_stack.fallback_price` divides where the rate is known, the rung field is `cost_usd`, and `Engine.Fetch.rung_price` keeps only the name→rung lookup; the local `http` rung's price was dead and went | `a68941a` |
+| C-004 the agent priced a model call twice, and its ceiling saw half the spend | landed, with a second check point the plan had not specified — below | `c0f1dee` |
 | C-005 `Registry.cost_of` public for one suite | declined, on the arithmetic the suite already pins | — |
 
 Two predictions were wrong and are recorded where they were made. C-001 and C-003 were

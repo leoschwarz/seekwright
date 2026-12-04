@@ -501,7 +501,7 @@ the ones `ci.yml` and `ci-ocaml.yml` already use, and
 `.github/workflows/`, so a new workflow's `uses:` lines must be 40-hex pins too.
 
 **Runtime assertions this host actually ran** (all against `seekwright-ocaml:dev`
-built at `254f122`, all passing): uid/gid 10001; `--help` → exit 2; stdio
+built at `5be77f3`, all passing): uid/gid 10001; `--help` → exit 2; stdio
 `initialize`/`tools/list`; `/healthz` 200; REST refusal 400; SIGTERM drain exit 0;
 `--read-only --tmpfs /tmp` serves; mounted config + volume pass `--check` and leave
 `usage.jsonl` and `cache/` (0700) on the volume; `ldd` names two libraries and the
