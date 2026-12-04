@@ -82,7 +82,7 @@ not the release. See `AGENTS.md`'s *Version and releases* for the one-owner rule
 | Runtime packages | `gmp` (zarith's C stub) and `ca-certificates` (the trust store `ca-certs` reads) — the names `ldd` printed in the build stage, and nothing else: `libgmp.so.10` plus musl, no `liburing` (the `uring` binding links statically) |
 | Binaries | `/usr/local/bin/seekwright` only. No `seekwright-live`, no sources, no tests, no compiler, no opam, no dune |
 | Binary size | **16,539,864 bytes** (15.8 MiB) after `strip`, from 28,705,688 bytes before it; `file` reports a stripped PIE, dynamically linked against `/lib/ld-musl-x86_64.so.1` and `libgmp.so.10` |
-| Image size | **37,293,789 bytes unpacked** (8.97 MB base + 1.7 MB apk + 16.6 MB binary layer), **9,961,989 bytes** as `docker save \| gzip -1` |
+| Image size | **37,293,789 bytes unpacked** at 0.1.1 (8.97 MB base + 1.7 MB apk + 16.6 MB binary layer), **9,961,989 bytes** as `docker save \| gzip -1`; 0.2.0's runtime stage adds the `apk upgrade` the scan gate needs, so re-measure with `docker image inspect -f '{{.Size}}'` rather than quoting these |
 | User | `seekwright`, uid and gid **10001**, group made explicitly: busybox `adduser -S` alone puts a system user in `nogroup` |
 | Working directory | `/var/lib/seekwright`, `0755`, owned `10001:10001` — the mount point for the two opt-in writers |
 | Environment | `SEEKWRIGHT_CONFIG=/etc/seekwright/config.toml`; `/etc/seekwright` itself is **not** in the image |

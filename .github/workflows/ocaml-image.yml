@@ -1,6 +1,6 @@
 name: CI (OCaml image)
 
-# The OCaml OCI image, built and scanned (F9.2, plans/ocaml-finalisation.md).
+# The OCaml OCI image, built and scanned; ocaml-docs/container.md is the page.
 # A separate workflow from ci-ocaml.yml on purpose: this one builds and scans the
 # image on every pull request, while that one's bundle job starts the services and
 # runs where artifact minutes are free. Nothing here contacts a provider — the

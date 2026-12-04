@@ -13,7 +13,7 @@ One rule, two forms:
   still type-checks.
 
 Everything else is prose. Prose has owners: the code itself (a name, a type, an
-assertion), the test, the `.mli`, `docs/`, or `plans/`. The implementation file
+assertion), the test, the `.mli`, or `docs/`. The implementation file
 is not one of them.
 
 This file is the operational form of `AGENTS.md`'s "a comment states a
@@ -84,7 +84,7 @@ sections are odoc navigation and are allowed; `.ml` banners are not.
 | Restates a name, signature or obvious branch | delete |
 | Section banners in `.ml` | delete |
 | Python/oracle narration | the differential test or `docs/` |
-| Design history, alternatives, review IDs, plan phases | `plans/` or git |
+| Design history, alternatives, review IDs, plan phases | git, or the page that owns the fact |
 | Caller contract: units, errors, allowed values | `.mli`, once |
 | A paragraph of rationale | `docs/`; code gets at most a one-line pointer |
 
