@@ -76,7 +76,7 @@ let config () =
   | Ok config -> config
   | Error message -> A.failf "the fixture config was refused: %s" message
 
-let app () : Server.app =
+let app ?api_key () : Server.app =
   let config = config () in
   let search =
     Engine.Search.create config
@@ -97,6 +97,7 @@ let app () : Server.app =
     started_at = 40.0;
     mono_now = (fun () -> 42.5);
     allowed_hosts = [];
+    api_key;
     health = None;
   }
 
@@ -341,6 +342,41 @@ let a_trickled_head_and_a_chunked_body_are_read () =
   A.(check string) "the chunked request is answered" "HTTP/1.1 200 OK" (status_of response);
   A.(check bool) "the tool list is in the body" true (contains ~haystack:response ~needle:"search")
 
+let bearer_auth_guards_mcp_on_the_wire () =
+  (* The custom routes are covered in [test_p8_server.ml]. This is the other
+     dispatch path: [serve_connection] checks the replayed head before it hands
+     the connection to mcp-kit, so an unauthenticated POST never reaches the
+     tool registry and /healthz stays the probe's unauthenticated route. *)
+  let app = app ~api_key:"secret" () in
+  let body = {|{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}|} in
+  let request ?authorization () =
+    Printf.sprintf
+      "POST /mcp HTTP/1.1\r\n\
+       Host: localhost\r\n\
+       content-type: application/json\r\n\
+       content-length: %d\r\n\
+       %s\r\n\
+       %s"
+      (String.length body)
+      (match authorization with None -> "" | Some value -> "authorization: " ^ value ^ "\r\n")
+      body
+  in
+  with_connection ~app ~clock:(fun env -> Eio.Stdenv.mono_clock env) @@ fun sw env port ->
+  let missing = one_shot ~sw env port (request ()) in
+  A.(check string)
+    "a missing token is refused before dispatch" "HTTP/1.1 401 Unauthorized" (status_of missing);
+  A.(check bool)
+    "the refusal carries the challenge" true
+    (contains ~haystack:missing ~needle:"www-authenticate: Bearer");
+  A.(check bool)
+    "and the tool list never ran" false
+    (contains ~haystack:missing ~needle:"\"tools\"");
+  let accepted = one_shot ~sw env port (request ~authorization:"Bearer secret" ()) in
+  A.(check string) "the configured token reaches mcp-kit" "HTTP/1.1 200 OK" (status_of accepted);
+  A.(check bool) "the tool list is in the body" true (contains ~haystack:accepted ~needle:"search");
+  let healthz = one_shot ~sw env port healthz_request in
+  A.(check string) "healthz needs no token" "HTTP/1.1 200 OK" (status_of healthz)
+
 let an_unterminated_head_meets_the_injected_timeout () =
   (* The client connects and never sends a head. The fake clock's
      [sleep_until] returns immediately, so the timeout fires at once and the
@@ -429,6 +465,8 @@ let () =
             an_ordinary_request_survives_a_refusal;
           A.test_case "a trickled head and a chunked body are read" `Quick
             a_trickled_head_and_a_chunked_body_are_read;
+          A.test_case "bearer auth guards /mcp on the wire" `Quick
+            bearer_auth_guards_mcp_on_the_wire;
           A.test_case "an unterminated head meets the injected timeout" `Quick
             an_unterminated_head_meets_the_injected_timeout;
           A.test_case "an over-cap keep-alive head is refused" `Quick

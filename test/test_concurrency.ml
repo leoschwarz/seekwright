@@ -385,6 +385,7 @@ let build_rig ~env ~sw ~provider_port ~journal =
       started_at = 0.0;
       mono_now = clock;
       allowed_hosts = [];
+      api_key = None;
       health = Some health;
     }
   in

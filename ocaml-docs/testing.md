@@ -10,7 +10,7 @@ dune runtest --force       # every suite and every pinned diff
 dune build @doc            # odoc, because a broken cross-reference is a defect
 ```
 
-`dune runtest` is the interesting one: it runs 77 alcotest modules under `test/`
+`dune runtest` is the interesting one: it runs 78 alcotest modules under `test/`
 **and** the diff rules that pin whole outputs — the surface manifest, the stdio
 transcript, the prose copies, the check reports. A green run means both.
 
@@ -113,6 +113,7 @@ That use is spent; what tier two does now is refuse silent behaviour change.
 | SSRF guardrail, grant unforgeability, no raw operation | 1 + 3 | `Policy_net`, abstract `Authority._ t`, fourteen `should_not_compile` diagnostics, loopback listeners. Python is not the reference here |
 | the special-token escape pass | 1 | a tokenizer invariant; idempotence and reversibility are property-tested |
 | byte and codepoint ceilings, request/response heads | 1 | cost and DoS properties, pinned by `test_http_head`, `test_extract_pool` |
+| optional HTTP bearer auth | 1 | constant-time comparison and header parsing in `test_auth`; enabled/disabled, `401` and `/healthz` exemptions in `test_p8_server` and `test_http_head` |
 | four keyless provider names, `fetch:local`, `fetch:metadata` | **3** | `freeserp`, `anysearch`, `exa:free`, `parallel:free` — the only names this port has dialled, recorded in `ocaml-docs/live-tests.md` |
 | the page-cache on-disk format | 2, as an external requirement | worth pinning against Python-computed digests only because an in-place migration mounts a directory the other binary wrote |
 | routing verdicts and every refusal sentence a caller reads | 2 | 21 behaviour rows rest on `unit; differential-golden`. The surface freeze pins the **names**, never the wording — after the freeze the sentences become this port's own contract, with the corpus as their regression net |

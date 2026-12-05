@@ -67,9 +67,28 @@ from `[providers.algolia]`, and `searxng` reads `url` from `[providers.searxng]`
 — the environment is never a source for those two (see
 `ocaml-docs/live-tests.md`, which is the only place they appear as fixtures).
 
-Nothing else is read from the environment except two operational variables:
-`SEEKWRIGHT_CONFIG` (the path above) and `SSL_CERT_FILE`, which the `ca-certs`
-library honours when locating a trust store (see `ocaml-docs/egress.md`).
+Nothing else is read from the environment except three operational variables:
+`SEEKWRIGHT_CONFIG` (the path above), `SEEKWRIGHT_API_KEY` (the optional HTTP
+bearer token below) and `SSL_CERT_FILE`, which the `ca-certs` library honours
+when locating a trust store (see `ocaml-docs/egress.md`).
+
+## Optional HTTP bearer authentication
+
+`SEEKWRIGHT_API_KEY` is one optional, operator-wide shared token for the HTTP
+listener. It has no config-file key because it is a secret, and an empty value
+reads as unset.
+
+- Unset: the listener behaves exactly as before, unauthenticated. A `--http`
+  process logs the startup warning `http.auth_disabled` so the state is visible.
+- Set: every HTTP route — `/mcp`, the REST projection, the dashboard and its data
+  routes — requires `Authorization: Bearer <token>`. A missing, malformed or
+  different credential answers `401 Unauthorized` with `WWW-Authenticate: Bearer`.
+- `GET /healthz` is never authenticated, so a Kubernetes liveness or readiness
+  probe needs no token. It stays secret-free.
+
+The comparison is constant-time and the token never reaches a log line or an
+error message. This is authentication, not an account system: every client shares
+the one token, and there is no per-caller identity or quota.
 
 ## Providers are opt-in; the empty set is the keyless set
 

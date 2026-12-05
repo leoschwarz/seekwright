@@ -53,8 +53,10 @@ release* is a maintainer decision, not a branch one, and it carries the PDF
 exclusion with the label. "Full behavioural parity" is not a claim this tree may
 make while that exclusion stands.
 
-One operator serves one deployment, and the non-goals follow: **no auth or
-tenancy on the listener**, **no search cache and no stored corpus** (every
+One operator serves one deployment, and the non-goals follow: **no accounts,
+per-caller identity or tenancy on the listener** (one optional shared bearer
+token from `SEEKWRIGHT_API_KEY` may guard it, and `GET /healthz` stays outside
+that check for probes), **no search cache and no stored corpus** (every
 `search` reaches a provider — that is a decision, not a gap), and **no accounting
 ledger** (`Usage` is an in-memory aggregate plus an optional append-only journal
 for the dashboard, never a billing record). `[fetch] cache_dir` is an
@@ -227,6 +229,7 @@ capability layer's own contract, and `ocaml-docs/` is the operator's map.
 | `lib/router.ml` | the routing decisions, stdlib-only by machine check: which name serves, the free walk, the fallback rungs, the refusal sentences |
 | `lib/model.ml`, `lib/wire/` | the wire records and their `Yojson` encoders (the absent-field rule); `wire/page.ml` is the page and image record both halves of the fetch path speak |
 | `lib/text/` | package `seekwright.text`: `Utf8` — every length cap and offset in the tree counts codepoints, not bytes — and `Repr`, the quoting that keeps scraped text from fabricating a log record |
+| `lib/auth.ml` | the optional HTTP bearer token: constant-time comparison, header parsing, and the enabled/disabled decision |
 | `lib/sanitize.ml` | the U+200B escape pass on text that leaves the proxy: reversible, idempotent, byte-faithful |
 | `lib/config.ml` | TOML config and every key of the frozen surface; credentials from `SEEKWRIGHT_*` env only; an enabled name without its key is startup-fatal; the vocabulary lists (`known_providers`, `free_providers`, `keyless_providers`, `known_fetch_fallbacks`, `known_extractors`) |
 | `lib/provider.ml`, `lib/providers/` | package `seekwright.providers`: the adapter contract (`module type S`, `Provider.Net` as the HTTP seam, the constraint report, the caps) and sixteen adapters over eighteen names; `mcp_client.ml` is the narrow streamable-HTTP MCP client `exa:free` and `parallel:free` use |
@@ -315,9 +318,11 @@ capability layer's own contract, and `ocaml-docs/` is the operator's map.
   filter is dispatch: a `provider` argument is checked against the effective set
   and refused with a sentence naming what this build carries. Adding a provider
   therefore re-pins the schema even in a deployment that never enables it.
-- **`/healthz` is outside the Host allowlist and stays secret-free.** It is
-  exempt on purpose, so a kubelet probe whose `Host` is the pod IP works; every
-  other route answers 421 for a name missing from `--allowed-host`. It answers
+- **`/healthz` is outside the Host allowlist, the bearer-token check and the
+  secret surface.** It is exempt on purpose, so a kubelet probe whose `Host` is
+  the pod IP and which holds no token works; every other route answers 421 for a
+  name missing from `--allowed-host`, and 401 when `SEEKWRIGHT_API_KEY` is set
+  and the request does not carry `Authorization: Bearer <token>`. It answers
   `status`, the built providers' names, `default_provider` and `uptime_s` and
   reads no journal. `test_p8_server.ml` is the suite.
 - **Embedded prose has a golden, not a twin.** Every string in `lib/prompts.ml`

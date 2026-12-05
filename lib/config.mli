@@ -235,6 +235,10 @@ val api_key : name -> string option
 val agent_api_key : unit -> string option
 (** The model endpoint's key ([SEEKWRIGHT_AGENT_API_KEY] or [OPENAI_API_KEY]). *)
 
+val server_api_key : unit -> string option
+(** The HTTP listener's optional bearer token ([SEEKWRIGHT_API_KEY]); an empty value reads as
+    absent, which disables authentication. *)
+
 val missing_api_keys : t -> name list
 (** Enabled providers whose key is absent. *)
 

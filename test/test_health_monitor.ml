@@ -68,6 +68,7 @@ let app ?(health = None) config =
     started_at = 0.0;
     mono_now = clock;
     allowed_hosts = [ "localhost" ];
+    api_key = None;
     health;
   }
 

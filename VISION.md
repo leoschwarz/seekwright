@@ -65,16 +65,20 @@ Highest first. When two collide, the earlier line wins.
 4. **Honest cost beats convenient spending.** No call bills at a price the caller did not
    choose. An unnamed search uses names that cannot bill; a router that picks by cost,
    quality or task is allowed only once it can state the price it picked.
-5. **One-operator operability beats multi-user features.** No auth, tenancy, cache or
-   stored corpus, even when that costs a shared deployment.
+5. **One-operator operability beats multi-user features.** No accounts, per-caller
+   identity or quotas, no tenancy, cache or stored corpus, even when that costs a shared
+   deployment. One optional shared bearer token may guard the listener; that is
+   authentication without becoming an account system.
 6. **Measurement beats judgement for a default — and a caller's explicit value beats both.**
    A default is the server's best reasoned answer, configurable by the operator and
    overridable per call.
 
 ## Non-goals
 
-- **No accounts or authentication on the listener.** Forbids sign-in, tokens, OAuth,
-  per-caller identity and per-caller quotas; one deployment serves one operator's keys.
+- **No accounts on the listener.** Forbids sign-in, OAuth, per-caller identity and
+  per-caller quotas; one deployment serves one operator's keys. One shared bearer token
+  (`SEEKWRIGHT_API_KEY`) may guard the listener as an operator-wide access check, and
+  `GET /healthz` stays outside it for probes.
 - **No cache and no stored corpus.** Forbids a result cache, a replayed index and a
   news/corpus operation; every search reaches a provider. The `fetch` page cache does
   not reverse this: it is opt-in (`fetch.cache_dir`), short-TTL storage of one fetched
@@ -102,3 +106,7 @@ Highest first. When two collide, the earlier line wins.
   work was the planning directory, the frozen surface is a printed golden, and the first run is a built
   image rather than a package-manager checkout. No goal, precedence line or non-goal
   changed; the artifact did.
+- **2026-12-05** — the listener gained one optional shared bearer token
+  (`SEEKWRIGHT_API_KEY`). The non-goal still forbids accounts, per-caller identity and
+  quotas; a single operator-wide credential is not an account system, and `GET /healthz`
+  remains unauthenticated for probes.

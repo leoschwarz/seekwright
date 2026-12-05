@@ -6,8 +6,10 @@ description: Call a seekwright deployment the operator already runs: search the 
 # Using a seekwright deployment
 
 Three operations over plain JSON on a listener the operator already runs:
-`search`, `fetch`, `answer`. Nothing here installs, configures or authenticates
-anything — that half belongs to the `seekwright-deploy` skill.
+`search`, `fetch`, `answer`. Nothing here installs or configures the listener —
+that half belongs to the `seekwright-deploy` skill. If the deployment sets
+`SEEKWRIGHT_API_KEY`, every call except `/healthz` carries
+`Authorization: Bearer <token>`.
 
 ## Find the listener
 
@@ -29,7 +31,10 @@ up is the `seekwright-deploy` skill. Do not install anything here.
 ## The three calls
 
 All three are `POST`, `application/json` in and out, on the same listener as
-`/mcp`:
+`/mcp`. When the operator set `SEEKWRIGHT_API_KEY`, add
+`-H "Authorization: Bearer $SEEKWRIGHT_API_KEY"` to every call below; `/healthz`
+stays open. A `401` with `WWW-Authenticate: Bearer` means the header is missing,
+malformed or wrong.
 
 ```bash
 curl -s http://127.0.0.1:8000/api/v1/search \
@@ -79,6 +84,9 @@ free; an unnamed `fetch` takes the operator's route.
   the body: a failed `fetch` on a deployment that withholds the walk says so in the
   sentence and lists the names worth passing.
 - `503` is the process stopping. Back off; the request is not the problem.
+- `401` with `WWW-Authenticate: Bearer` means the listener has
+  `SEEKWRIGHT_API_KEY` set and the call lacked the matching
+  `Authorization: Bearer <token>` header.
 - `421` with the body `Invalid Host header` is the listener's DNS-rebinding
   protection, not a bug in the call: it is a **server-side** setting, so tell
   the operator which host name to add and let the `seekwright-deploy` skill name

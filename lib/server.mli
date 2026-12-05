@@ -10,7 +10,8 @@
     [GET /healthz], dashboard routes ([GET /dashboard], [GET /dashboard/data],
     [GET /dashboard/metrics]) and the REST projection ([POST /api/v1/search], [POST /api/v1/fetch],
     [POST /api/v1/answer]). Everything but [/healthz] sits behind the same Host allowlist as [/mcp]
-    ({!is_host_allowed}).
+    ({!is_host_allowed}). When the process was built with an API key, every route but [GET /healthz]
+    also requires [Authorization: Bearer <token>].
 
     {1 Concurrent sessions}
 
@@ -50,6 +51,9 @@ type app = {
   mono_now : unit -> float;
   allowed_hosts : string list;
       (** The operator's [--allowed-host] entries; loopback is always allowed. *)
+  api_key : string option;
+      (** The optional bearer token from [SEEKWRIGHT_API_KEY]. [None] leaves the HTTP listener
+          unauthenticated. *)
   health : health option;  (** [None] when the app was assembled without a board to tick. *)
 }
 (** The process-wide context: one per server, shared by every tool call and custom route. *)
@@ -90,6 +94,7 @@ val origin_allowlist : string list -> string list
 
 val handle_custom :
   ?stopping:(unit -> bool) ->
+  ?authorization:string ->
   app ->
   meth:string ->
   path:string ->
@@ -97,9 +102,9 @@ val handle_custom :
   origin:string option ->
   body:string ->
   response
-(** Route one custom-route request. [/healthz] is exempt from the Host allowlist. Unknown paths
-    answer 404; a known path with the wrong method answers 405. When [stopping] is true, returns 503
-    on service endpoints. *)
+(** Route one custom-route request. [/healthz] is exempt from the Host allowlist and from the
+    bearer-token check. Unknown paths answer 404; a known path with the wrong method answers 405.
+    When [stopping] is true, returns 503 on service endpoints. *)
 
 (** {1 Serving} *)
 

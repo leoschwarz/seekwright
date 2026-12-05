@@ -99,9 +99,10 @@ from a secret store needs no volume at all.
 # loopback HTTP on the host, keyless providers only — no secrets, no keys
 docker run --rm -p 127.0.0.1:8000:8000 seekwright-ocaml:dev --http --host 0.0.0.0
 
-# a keyed provider, and a journal
+# a keyed provider, a journal, and one shared bearer token
 docker run --rm -p 127.0.0.1:8000:8000 \
   -e SEEKWRIGHT_EXA_API_KEY \
+  -e SEEKWRIGHT_API_KEY \
   -v "$PWD/config:/etc/seekwright:ro" \
   -v seekwright-journal:/var/lib/seekwright \
   seekwright-ocaml:dev --http --host 0.0.0.0
@@ -111,13 +112,15 @@ docker run --rm -p 127.0.0.1:8000:8000 \
 is loopback, and inside a container that is the container's own loopback: without
 the flag the server starts, the image's `HEALTHCHECK` goes `healthy` (the probe
 runs in the container's network namespace, where it is reachable), and every
-request from the host through `-p` is refused. Bind address is the access control
-here — the listener has no auth — so the image does not decide it for you.
+request from the host through `-p` is refused. Bind address remains the default
+access control because `SEEKWRIGHT_API_KEY` is optional; setting it requires a
+bearer token on every route except `GET /healthz`, and a `--http` start without it
+logs `http.auth_disabled`. The image does not decide either for you.
 `--allowed-host` adds names to the Host allowlist when you publish the port under
 another name; a `421 Invalid Host header` means a name is missing there, not that
-the check should go away. `/healthz` is deliberately outside that allowlist so a
-kubelet probe with the pod IP in `Host` works, and it stays secret-free for that
-reason.
+the check should go away. `/healthz` is deliberately outside that allowlist and
+the bearer-token check so a kubelet probe with the pod IP in `Host` and no token
+works, and it stays secret-free for that reason.
 
 With no config file the image starts on the keyless three and says so on stderr:
 

@@ -109,6 +109,7 @@ let make_app ?(dashboard = false) scenario : Server.app =
     started_at = 0.0;
     mono_now = clock;
     allowed_hosts = [];
+    api_key = None;
     health = None;
   }
 
