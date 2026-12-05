@@ -157,6 +157,8 @@ let run_server ~env ~sw opts =
           exit 1
       | Ok (app, built) -> (
           startup_log log config built;
+          if opts.http && app.Server.api_key = None then
+            log Config.Log_warning "http.auth_disabled" [];
           if built.Factory.unsupported <> [] then
             log Config.Log_warning "startup.providers_unsupported"
               [ ("unsupported", `String (String.concat "," built.Factory.unsupported)) ];

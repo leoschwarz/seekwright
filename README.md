@@ -89,7 +89,10 @@ An enabled name whose key is missing is a startup error, so only add a keyed
 provider together with its `SEEKWRIGHT_*_API_KEY`. The keyless set — the names
 that answer anonymously with no account, no key and no card — is `exa:free`,
 `parallel:free` and `freeserp`; enabling nothing at all resolves to those three
-rather than nothing. `[fetch]` needs no key. Everything the server reads is in
+rather than nothing. `[fetch]` needs no key. Set `SEEKWRIGHT_API_KEY` to require
+one shared `Authorization: Bearer <token>` on every HTTP route except
+`GET /healthz`; unset keeps the listener unauthenticated and logs a startup
+warning in `--http` mode. Everything the server reads is in
 [`ocaml-docs/configuration.md`](ocaml-docs/configuration.md).
 
 Then serve, or ask it directly:

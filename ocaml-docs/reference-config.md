@@ -202,3 +202,7 @@ export SEEKWRIGHT_AGENT_API_KEY=...      # agent mode only: the `[agent]` model 
 # are keyless whole-web SERPs, and `searxng` is keyless but requires a `url` in
 # config. `anysearch` is explicit-only: it is enabled by name or not at all.
 ```
+
+The HTTP listener also reads optional `SEEKWRIGHT_API_KEY`; when set, every route
+except `GET /healthz` requires `Authorization: Bearer <token>`. It is not a
+provider credential and has no config-file key.

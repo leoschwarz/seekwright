@@ -235,6 +235,7 @@ type app = {
   started_at : float;
   mono_now : unit -> float;
   allowed_hosts : string list;
+  api_key : string option;
   health : health option;
 }
 
@@ -372,6 +373,9 @@ let host_gate app ~path ~host =
   | Some h -> is_host_allowed (host_allowlist app.allowed_hosts) h
   | None -> false
 
+(* Only the probe route is exempt from the bearer check, and only as a GET. *)
+let healthz_exempt ~meth ~path = meth = "GET" && path = "/healthz"
+
 type response = { status : int; headers : (string * string) list; body : string }
 
 let json_content = [ ("content-type", "application/json") ]
@@ -384,6 +388,13 @@ let json_response status json =
 let error_response status message = json_response status (`Assoc [ ("error", `String message) ])
 
 let text_response status body = { status; headers = text_content; body }
+
+let unauthorized_response () =
+  {
+    status = 401;
+    headers = [ ("content-type", "text/plain; charset=utf-8"); ("www-authenticate", "Bearer") ];
+    body = "Unauthorized";
+  }
 
 let max_body_size = 1_048_576
 
@@ -503,14 +514,18 @@ let bounded_response response =
   | Ok _ -> response
   | Error Http_head.Response_head_too_large -> { status = 500; headers = text_content; body = "" }
 
-let route_custom ?(stopping = fun () -> false) app ~meth ~path ~host ~origin ~body =
+let route_custom ?(stopping = fun () -> false) ?authorization app ~meth ~path ~host ~origin ~body =
   if String.length body > max_body_size then { status = 413; headers = text_content; body = "" }
   else
-    (* [/healthz] is outside the allowlist; everything else is guarded. *)
+    (* [/healthz] is outside the allowlist and the auth gate; everything else is guarded. *)
     let origin_ok =
       match origin with None -> true | Some o -> List.mem o (origin_allowlist app.allowed_hosts)
     in
     if not (host_gate app ~path ~host) then text_response 421 "Invalid Host header"
+    else if
+      (not (healthz_exempt ~meth ~path))
+      && not (Auth.authorized ~api_key:app.api_key ~authorization)
+    then unauthorized_response ()
     else if path <> "/healthz" && not origin_ok then text_response 403 "Invalid Origin header"
     else
       let is_stopping = stopping () in
@@ -528,8 +543,8 @@ let route_custom ?(stopping = fun () -> false) app ~meth ~path ~host ~origin ~bo
       | _, path when List.mem path (custom_paths app) -> text_response 405 "Method Not Allowed"
       | _ -> text_response 404 "Not Found"
 
-let handle_custom ?stopping app ~meth ~path ~host ~origin ~body =
-  bounded_response (route_custom ?stopping app ~meth ~path ~host ~origin ~body)
+let handle_custom ?stopping ?authorization app ~meth ~path ~host ~origin ~body =
+  bounded_response (route_custom ?stopping ?authorization app ~meth ~path ~host ~origin ~body)
 
 (* The replay source: the exact head bytes already consumed from the socket,
    then [rest] — a reader that still holds whatever the head parser read ahead
@@ -569,7 +584,10 @@ let custom_handler ?stopping app =
         let headers = Http.Request.headers req in
         let host = Http.Header.get headers "host" in
         let origin = Http.Header.get headers "origin" in
-        let response = handle_custom ?stopping app ~meth ~path ~host ~origin ~body:raw in
+        let authorization = Http.Header.get headers "authorization" in
+        let response =
+          handle_custom ?stopping ?authorization app ~meth ~path ~host ~origin ~body:raw
+        in
         Cohttp_eio.Server.respond_string
           ~headers:(Http.Header.of_list response.headers)
           ~status:(Http.Status.of_int response.status)
@@ -651,6 +669,15 @@ let write_text flow status sentence =
   Eio.Buf_write.with_flow flow @@ fun oc ->
   Eio.Buf_write.string oc (http_text_response status sentence)
 
+let write_response flow response =
+  Eio.Buf_write.with_flow flow @@ fun oc ->
+  match
+    Http_head.response_head ~status:response.status ~headers:response.headers
+      ~body_length:(String.length response.body) ()
+  with
+  | Ok head -> Eio.Buf_write.string oc (head ^ response.body)
+  | Error Http_head.Response_head_too_large -> Eio.Buf_write.string oc (http_text_response 500 "")
+
 (* Discard whatever the peer still sends, up to the head timeout. *)
 let drain flow =
   let buffer = Cstruct.create 4096 in
@@ -674,6 +701,13 @@ let drain flow =
    unbounded drain. *)
 let refuse ~clock flow status sentence =
   write_text flow status sentence;
+  ignore
+    (Eio.Time.Timeout.run (Eio.Time.Timeout.seconds clock request_head_timeout_seconds) (fun () ->
+         drain flow;
+         Ok ()))
+
+let refuse_response ~clock flow response =
+  write_response flow response;
   ignore
     (Eio.Time.Timeout.run (Eio.Time.Timeout.seconds clock request_head_timeout_seconds) (fun () ->
          drain flow;
@@ -711,7 +745,17 @@ let serve_connection ?stopping ~clock ~log ~app ~server ~flow ~peer () =
       let headers = headers_of_lines head.Http_head.header_lines in
       let path = path_of_request_line head.Http_head.request_line in
       let host = Http.Header.get headers "host" in
+      let authorization = Http.Header.get headers "authorization" in
+      let meth =
+        match String.split_on_char ' ' head.Http_head.request_line with
+        | meth :: _ -> meth
+        | [] -> ""
+      in
       if not (host_gate app ~path ~host) then refuse ~clock flow 421 "Invalid Host header"
+      else if
+        (not (healthz_exempt ~meth ~path))
+        && not (Auth.authorized ~api_key:app.api_key ~authorization)
+      then refuse_response ~clock flow (unauthorized_response ())
       else
         let replay : Eio.Flow.source_ty Eio.Resource.t =
           (Eio.Resource.T

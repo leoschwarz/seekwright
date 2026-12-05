@@ -274,6 +274,7 @@ let make_app ~(enabled : string list) ?default ?permitted (built : string list) 
     started_at = clock () -. 2.;
     mono_now = clock;
     allowed_hosts = [];
+    api_key = None;
     health = None;
   }
 

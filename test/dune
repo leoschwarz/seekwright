@@ -14,6 +14,13 @@
  (name test_event)
  (libraries mcp-caps alcotest))
 
+; The listener's optional bearer token: the constant-time comparison, the
+; header shape and the one environment variable, with no socket opened.
+
+(test
+ (name test_auth)
+ (libraries seekwright alcotest unix))
+
 ; P1: the routing core, the first differential proof. The suite needs no
 ; transport and no loop — the router is pure — and lib/dune gives the library
 ; no [libraries], so this is the whole dependency story.

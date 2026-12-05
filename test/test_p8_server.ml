@@ -142,6 +142,7 @@ let make_app ?(stubs = [ stub () ]) ?(fetch = true) ?(agent = false) ?(dashboard
     started_at = 40.0;
     mono_now = (fun () -> 42.5);
     allowed_hosts = [];
+    api_key = None;
     health = None;
   }
 
@@ -388,6 +389,62 @@ let healthz_is_secret_free_and_exempt _ =
       ~body:""
   in
   check_int "the probe is not refused" 200 probed.Server.status
+
+let auth_disabled_preserves_the_unauthenticated_listener _ =
+  let app = default_app () in
+  let response =
+    Server.handle_custom app ~meth:"POST" ~path:"/api/v1/search" ~host:(Some "localhost")
+      ~origin:None ~body:{|{"query":"ocaml effects"}|}
+  in
+  check_int "the route still answers" 200 response.Server.status
+
+let bearer_auth_gates_every_route_but_healthz _ =
+  let app = { (default_app ()) with Server.api_key = Some "secret" } in
+  let call ?authorization ~meth ~path ~body () =
+    Server.handle_custom app ~meth ~path ~host:(Some "localhost") ~origin:None ?authorization ~body
+  in
+  let healthz = call ~meth:"GET" ~path:"/healthz" ~body:"" () in
+  check_int "healthz is exempt" 200 healthz.Server.status;
+  List.iter
+    (fun (meth, path, body) ->
+      let response = call ~meth ~path ~body () in
+      check_int (path ^ " requires a token") 401 response.Server.status;
+      check_string "the refusal asks for Bearer" "Bearer"
+        (Option.value ~default:"" (List.assoc_opt "www-authenticate" response.Server.headers));
+      check_string "and says so in the body" "Unauthorized" response.Server.body)
+    [
+      ("POST", "/api/v1/search", {|{"query":"ocaml effects"}|});
+      ("GET", "/dashboard", "");
+      ("GET", "/dashboard/data", "");
+      ("GET", "/dashboard/metrics", "");
+      ("POST", "/mcp", "");
+    ];
+  let malformed =
+    call ~authorization:"secret" ~meth:"POST" ~path:"/api/v1/search"
+      ~body:{|{"query":"ocaml effects"}|} ()
+  in
+  check_int "a non-bearer header is refused" 401 malformed.Server.status;
+  let wrong =
+    call ~authorization:"Bearer another" ~meth:"POST" ~path:"/api/v1/search"
+      ~body:{|{"query":"ocaml effects"}|} ()
+  in
+  check_int "a wrong token is refused" 401 wrong.Server.status;
+  let accepted =
+    call ~authorization:"Bearer secret" ~meth:"POST" ~path:"/api/v1/search"
+      ~body:{|{"query":"ocaml effects"}|} ()
+  in
+  check_int "the configured token is accepted" 200 accepted.Server.status;
+  let dashboard_app =
+    { (make_app ~dashboard:true [ "serper" ]) with Server.api_key = Some "secret" }
+  in
+  let dashboard =
+    Server.handle_custom dashboard_app ~meth:"GET" ~path:"/dashboard" ~host:(Some "localhost")
+      ~origin:None ~authorization:"Bearer secret" ~body:""
+  in
+  check_int "the dashboard accepts it" 200 dashboard.Server.status;
+  let mcp = call ~authorization:"Bearer secret" ~meth:"POST" ~path:"/mcp" ~body:"" () in
+  check_int "an authenticated /mcp reaches the custom router's 404, not the auth gate" 404
+    mcp.Server.status
 
 let guarded_routes_refuse_a_foreign_host _ =
   let app = default_app () in
@@ -761,6 +818,10 @@ let () =
       ( "custom routes",
         [
           A.test_case "healthz is secret-free and exempt" `Quick healthz_is_secret_free_and_exempt;
+          A.test_case "auth disabled preserves the listener" `Quick
+            auth_disabled_preserves_the_unauthenticated_listener;
+          A.test_case "bearer auth gates every route but healthz" `Quick
+            bearer_auth_gates_every_route_but_healthz;
           A.test_case "api search round trip" `Quick api_search_round_trip;
           A.test_case "the api search status table" `Quick api_search_status_table;
           A.test_case "fetch and answer statuses" `Quick api_fetch_and_answer_statuses;

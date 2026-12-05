@@ -99,6 +99,7 @@ let build_app ~sw
                 started_at = mono_now ();
                 mono_now;
                 allowed_hosts;
+                api_key = Config.server_api_key ();
                 health =
                   Some
                     {

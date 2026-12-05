@@ -54,6 +54,13 @@ the process still enforces is `Policy_net`'s address vetting,
 `permitted_providers`, the `[fetch] enabled` gate, and `Fetcher.validate_url`'s
 http(s)-only scheme with its refusal of credentials in the URL.
 
+Both roles may also carry `SEEKWRIGHT_API_KEY`, the optional operator-wide bearer
+token. When set, every route on that role except `GET /healthz` requires
+`Authorization: Bearer <token>`; when unset, the role is unauthenticated and a
+`--http` process logs `http.auth_disabled`. The token is shared by every client —
+it does not create per-caller identity or a quota — so put it in the role's secret
+environment, never in the TOML block above.
+
 One trap the compose lane found: the `ghcr.io` packages the publishing workflow
 creates are private until the repository's package visibility is set to Public.
 The workflow's own smoke passes because it pulls with the token it pushed with,

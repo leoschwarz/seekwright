@@ -381,6 +381,8 @@ let api_key name = env (api_key_env_var name)
 
 let agent_api_key () = env "SEEKWRIGHT_AGENT_API_KEY"
 
+let server_api_key () = env "SEEKWRIGHT_API_KEY"
+
 let missing_api_keys config =
   List.filter
     (fun name -> List.mem name providers_requiring_key && api_key name = None)

@@ -20,6 +20,11 @@
     ../lib/model.cmi \
     ../lib/engine.cmi \
     ../lib/config.cmi
+../lib/auth.cmo : \
+    ../lib/auth.cmi
+../lib/auth.cmx : \
+    ../lib/auth.cmi
+../lib/auth.cmi :
 ../lib/config.cmo : \
     ../lib/version.cmi \
     ../lib/config.cmi
@@ -130,6 +135,7 @@
     ../lib/engine.cmi \
     ../lib/dashboard_html.cmi \
     ../lib/config.cmi \
+    ../lib/auth.cmi \
     ../lib/agent.cmi \
     ../lib/server.cmi
 ../lib/server.cmx : \
@@ -145,6 +151,7 @@
     ../lib/engine.cmx \
     ../lib/dashboard_html.cmx \
     ../lib/config.cmx \
+    ../lib/auth.cmx \
     ../lib/agent.cmx \
     ../lib/server.cmi
 ../lib/server.cmi : \

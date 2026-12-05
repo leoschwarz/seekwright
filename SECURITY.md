@@ -47,9 +47,12 @@ is built to hold:
   `test/log_guard/source_discipline.ml` walks the sources so the rule holds at
   every call site rather than only at the ones that were reviewed, and
   `test/log_guard/field_sets.ml` pins the field set of the two decision lines.
-- `/healthz` reports provider *names* and uptime and nothing else — not which
-  keys are present, not the config path, not the bind address — and it is
-  reachable without authentication by design.
+- When `SEEKWRIGHT_API_KEY` is set, every HTTP route except `GET /healthz`
+  requires `Authorization: Bearer <token>`. The token is compared in constant
+  time, never logged, and an absent, malformed or wrong credential is a `401`
+  with `WWW-Authenticate: Bearer`. `/healthz` reports provider *names* and uptime
+  and nothing else — not which keys are present, not the config path, not the
+  bind address — and stays unauthenticated by design for probes.
 
 **A way around the fetch guardrails.** `fetch` takes a URL chosen by a
 suggestible caller and returns text chosen by a hostile page, so both halves are
@@ -101,13 +104,14 @@ These are documented non-features, not oversights. Each is stated with its
 reason where it is enforced, and a report about one is answered by that
 statement rather than by a patch.
 
-- **The HTTP listener has no authentication.** Every call it serves is billed, so
-  the bind address is the entire access control story — hence the `127.0.0.1`
-  default. Publishing it on a routable address is a decision to trust everyone
-  who can reach it. Multi-user hosting needs **auth** first, and auth is not
-  shipped work; a spend ceiling is a separate question and not the gate —
-  [`VISION.md`](VISION.md)'s non-goals decline the accounts-and-accounting service
-  and say why.
+- **The HTTP listener is unauthenticated unless `SEEKWRIGHT_API_KEY` is set.**
+  Every call it serves is billed, so the bind address is still the default access
+  control story — hence the `127.0.0.1` default, and startup warns when HTTP mode
+  runs without a token. Setting the variable adds one operator-wide bearer token,
+  not accounts, per-caller identity or per-caller quotas; every client shares it,
+  and `GET /healthz` stays open for probes. A spend ceiling is a separate question
+  and not the gate — [`VISION.md`](VISION.md)'s non-goals decline the
+  accounts-and-accounting service and say why.
 - **Prompt injection through fetched text.** Whoever controls a page controls
   what lands in your model's context. Nothing in this proxy can make fetched text
   safe to follow as instructions; the tool description says so.
