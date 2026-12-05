@@ -1608,7 +1608,7 @@ let test_the_frozen_vocabularies () =
             (fun (row : Config.fetch_fallback) -> row.default_cost <> None)
             Config.known_fetch_fallbacks));
     check string "the install's user agent"
-      "seekwright/0.2.0 (+https://github.com/leoschwarz/seekwright)" Config.default_user_agent)
+      "seekwright/0.2.0-rc1 (+https://github.com/leoschwarz/seekwright)" Config.default_user_agent)
 
 (* The keyless set is what the loader writes in when the file enabled nothing,
    so the two sites that report it — the startup line and [--check] — have one
