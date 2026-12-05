@@ -1,6 +1,6 @@
 name: CI (OCaml)
 
-# The port's gate (F0.2, plans/ocaml-finalisation.md), in two jobs: `gate` is the
+# The port's gate, in two jobs: `gate` is the
 # source tree and needs no container engine, `compose` is the two-role bundle
 # built from that same tree. It names ocaml-port as well as main so the branch the
 # port lands on is gated before the merge. Nothing here bills: the live suites are
@@ -40,7 +40,8 @@ jobs:
 
       # zarith, pulled in by tls -> mirage-crypto-pk, links -lgmp. The opam
       # switch does not install system packages for the runner, so this is the
-      # one apt step; plans/infra-setup.md records the same fact for the host.
+      # one apt step; .agents/skills/ocaml/SKILL.md records the same fact for
+      # a developer host.
       - name: install libgmp-dev
         run: sudo apt-get update && sudo apt-get install -y libgmp-dev
 
@@ -58,9 +59,14 @@ jobs:
           # change, and a cache keyed on it would claim a reproducibility it
           # does not have. The restore-keys prefix lets a manifest bump reuse
           # the compiler while `opam install --deps-only` re-resolves packages.
-          key: opam-${{ runner.os }}-${{ env.OCAML_COMPILER }}-${{ hashFiles('dune-project', '*.opam') }}
+          # `v2` is a salt, not decoration. A switch saved by a job that failed
+          # partway is self-consistent enough that `opam install --deps-only`
+          # reports nothing to do while `_opam/bin` holds no build tools, which
+          # surfaces four steps later as `dune: command not found`. Moving the
+          # salt abandons such a cache instead of restoring it into a green run.
+          key: opam-v2-${{ runner.os }}-${{ env.OCAML_COMPILER }}-${{ hashFiles('dune-project', '*.opam') }}
           restore-keys: |
-            opam-${{ runner.os }}-${{ env.OCAML_COMPILER }}-
+            opam-v2-${{ runner.os }}-${{ env.OCAML_COMPILER }}-
 
       - uses: ocaml/setup-ocaml@ff66428f72b64472e749b22e0ad4dded4b2ddca6
         with:
@@ -72,28 +78,40 @@ jobs:
       # --with-test supplies alcotest/eio_main; --with-doc supplies odoc, which
       # `dune build @doc` needs. Both package manifests in the root are covered.
       - name: install opam dependencies
-        run: opam install . --deps-only --with-test --with-doc -y
+        # The version probe is the point of the second line: `opam install` is
+        # happy to report nothing to do against a switch whose metadata is
+        # intact, and without this the next step is a bare `command not found`
+        # that says nothing about which of the two is wrong.
+        run: |
+          opam install . --deps-only --with-test --with-doc -y
+          opam exec -- dune --version
+
+      # ocamlformat is a dev tool, not a package dependency, so `--deps-only`
+      # never installs it (CONTRIBUTING.md records the same for a developer
+      # host). The version is pinned to `.ocamlformat`'s line: dune refuses a
+      # formatter whose output disagrees with the pin.
+      - name: install the pinned ocamlformat
+        run: opam install ocamlformat.0.29.0 -y
 
       # The whole tree is formatted with the ocamlformat version pinned in
       # [dune-project], and dune's own formatter over the stanzas. A step rather than a
       # commit hook, so a formatter bump lands as one reformat commit.
       - name: check the formatting
-        run: dune build @fmt
+        run: opam exec -- dune build @fmt
 
-      # The ordinary gate from AGENTS.md and plans/ocaml-finalisation.md §3,
-      # command for command.
+      # The ordinary gate from AGENTS.md, command for command.
       - name: build @install
-        run: dune build @install
+        run: opam exec -- dune build @install
 
       # This is also the golden-diff lane: test/should_not_compile diffs each
       # must-not-compile program, ocaml-tools/ diffs the rendered surface manifest
       # and the embedded prompt copy against their goldens, and the egress lists
       # Squid reads are diffed against a fresh rendering of the registry rows.
       - name: run tests
-        run: dune runtest --force
+        run: opam exec -- dune runtest --force
 
       - name: build @doc
-        run: dune build @doc
+        run: opam exec -- dune build @doc
 
   # The bundle, not the source tree: `deploy/compose/compose.yaml` is the two-role
   # deployment an operator starts, and this is the only place it is started. Runs

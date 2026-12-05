@@ -144,7 +144,14 @@ LABEL org.opencontainers.image.title="seekwright (ocaml-port)" \
 # makes the `--chown=seekwright:seekwright` below resolve, and what lets an
 # operator mount a volume as 10001:10001. The uid is the same 10001 the Python
 # image ships, so one bind mount serves either artifact.
-RUN apk add --no-cache gmp ca-certificates \
+# The release rootfs's baked packages lag the repository: Alpine rebuilds it on
+# its own schedule, so `alpine:3.22` ships a busybox and an openssl the v3.22
+# repository has already superseded. The scan gate reads the package database and
+# refuses a finding that has a fixed version, which is a statement about this
+# tree's dependencies rather than about the date the base was built — so take the
+# repository's patch versions instead of the image's.
+RUN apk upgrade --no-cache \
+    && apk add --no-cache gmp ca-certificates \
     && addgroup -S -g 10001 seekwright \
     && adduser -S -D -u 10001 -G seekwright seekwright \
     && install -d -m 0755 -o seekwright -g seekwright /var/lib/seekwright

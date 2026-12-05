@@ -5,16 +5,15 @@ description: Load this skill for any OCaml work on the ocaml-port branch — the
 
 # OCaml on the ocaml-port branch
 
-Verified toolchain and API facts for this branch. The plans are the authority for
-*what* to build; this file records only what a build already proved. Milestone
-history (which phase landed, what the suite counted, what the runner scored) lives
-in `plans/seekwright-ocaml-port.md` and `plans/capability-gated-mcp-server.md` —
-see "How to append" at the end.
+Verified toolchain and API facts for this branch. This file records only what a
+build already proved: what the server is built to do is `VISION.md` and the
+module map in `AGENTS.md`, and the capability layer's own contract is
+`lib/caps/README.md`. See "How to append" at the end.
 
 One implementation lives here: the dune workspace (`lib/`, `bin/`, `test/`,
 `live/`, `ocaml-tools/`, `examples/`). Dune ignores the directories without
-`dune` files — `plans/`, `ocaml-docs/`, `deploy/` — which is why a rule that
-reads one of them has to name it in `(deps …)`.
+`dune` files — `ocaml-docs/`, `deploy/` — which is why a rule that reads one of
+them has to name it in `(deps …)`.
 
 ## Environment (verified 2026-11-10, Debian 13, vps-01)
 
@@ -36,7 +35,8 @@ reads one of them has to name it in `(deps …)`.
   — wrong names pass small builds and fail linking a zarith target. A local
   `~/.local/lib` holding a `libgmp.so` symlink is an alternative `LIBRARY_PATH`
   for linking. CI installs `libgmp-dev` and needs none of this.
-- Full setup, the Node 22 install and the CI lane: `plans/infra-setup.md`.
+- The CI lane's own steps are the full setup: `.github/workflows/ci-ocaml.yml`,
+  and `test/conformance/README.md` for the Node 22 runner.
 
 ## Installed opam packages
 
@@ -88,7 +88,7 @@ Verified against `opam list` on 2026-11-13 (switch `default`):
   `Tool.make_with_progress` and `Tool.make_interactive` exist too. The earlier
   skill's "`Tool.Output` has no rich content" claim is **wrong** — what is
   missing on this port is the mcp-caps `Tool.Output` adapter, not mcp-kit
-  (`plans/ocaml-finalisation.md` §1).
+  (`lib/caps/README.md`).
 - Results: `Ok (Tool.text …)` succeeds, `Ok (Tool.error_text …)` is a tool
   failure (`isError: true`), and the handler's `Error` channel is for
   JSON-RPC-level problems. A result that does not match the advertised
@@ -114,7 +114,7 @@ Verified against `opam list` on 2026-11-13 (switch `default`):
   mcp-kit's: it folds `add_tool`, validates each schema and refuses a name
   outside 1–128 bytes of `[A-Za-z0-9-_.:]` (which covers `backend:flavour`).
 
-## Workspace layout (plans/project-structure.md)
+## Workspace layout
 
 - Root dune workspace, packages `mcp-caps` and `seekwright`. Generated `*.opam`
   files are committed, never hand-edited.
@@ -144,8 +144,8 @@ Verified against `opam list` on 2026-11-13 (switch `default`):
   spacing options that preserve the tree's blank lines) and checked by
   `dune build @fmt`, which runs dune's own formatter over the stanzas as well.
 - The twenty-point review checklist and its examples live in
-  `plans/reviews/2026-11-12-style-review.md` §3; the correctness findings in
-  `plans/reviews/2026-11-12-quality-review.md`. Use those, not a copy here.
+  `AGENTS.md`'s "Code style and conventions", which carries the rules and the
+  reasons. Use that, not a copy here.
 
 ## Verified gotchas
 
@@ -334,9 +334,9 @@ Each entry cost a build; one or two lines, dated. Group by the tool that bit.
   boolean are each a `type_error` naming the key. pydantic coerced all of them —
   the twelve spellings and `" 400 "`, `"+7"`, `"1_000"`, `"500.0"`, `"nan"`,
   `"inf"` were measured off pydantic 2.14, not guessed — and this port stopped
-  matching that grammar: D-E in `plans/duplication-and-simplification-plan.md`,
-  with the refusals pinned in `test_config.ml`'s "the scalar types" group and in
-  eight `explicit-divergence` config goldens. (measured 2026-11-11, declined
+  matching that grammar, with the refusals pinned in `test_config.ml`'s "the
+  scalar types" group and in eight `explicit-divergence` config goldens.
+  (measured 2026-11-11, declined
   2026-11-17)
 
 ### Eio 1.6
@@ -533,7 +533,7 @@ Each entry cost a build; one or two lines, dated. Group by the tool that bit.
   find its declaration reports `unknown tool:`/`unknown prompt:` even when the
   behaviour is fine. An ordinary three-tool server therefore scores **8/37**
   without doing anything; the port's scores live in
-  `plans/seekwright-ocaml-port.md` §7 and §16. (2026-11-11, 2026-11-13)
+  `test/conformance/README.md` and `ocaml-docs/testing.md`. (2026-11-11, 2026-11-13)
 - `Compare_common.exact` treats a repeated ID as a duplicate even when both sides
   repeat it; runner check IDs repeat, so compare counters — `multiset_diff` is the
   arm that tolerates a repeat. (2026-11-13, retargeted 2026-11-21)
@@ -567,9 +567,9 @@ Each entry cost a build; one or two lines, dated. Group by the tool that bit.
 - One dated line (or two) per newly verified fact, in the matching subsection.
   State the constraint, not the story.
 - If a fact is **milestone-sized** — a phase landed, a suite count moved, a
-  conformance number changed — it goes where that phase is owned:
-  `plans/seekwright-ocaml-port.md` §4 (P1–P8) or §9–§22 (F-phases);
-  `plans/capability-gated-mcp-server.md` §5–§9 for the caps layer. This file
+  conformance number changed — it goes to the page that owns the fact:
+  `ocaml-docs/testing.md` for the gate and the suites, `test/conformance/README.md`
+  for a runner number, `lib/caps/README.md` for the capability layer. This file
   gets at most a pointer.
 - If a line no longer changes a decision, delete it. A reference that only grows
   stops being read.
