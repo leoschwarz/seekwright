@@ -161,7 +161,11 @@ stdio half is pinned in-tree by `test/conformance/dune`.
 
 `mcp-kit` is pinned exactly at `0.2.0` in `dune-project` — it is pre-1.0 and it
 owns the wire contract, so recheck the public interfaces and the conformance
-evidence before any bump. OCaml >= 5.1, dune >= 3.11. The library links
+evidence before any bump. The source is the `v0.2.0` tree plus commit
+`beee206a0c1e21ebc99334fd214ac75baa0b7a88`, whose only change is that legacy
+`initialize` echoes the client's revision from the supported set instead of
+always answering `2025-11-25`; that pin lives in `*.opam.template` because dune
+generates the opam manifests. OCaml >= 5.1, dune >= 3.11. The library links
 `cohttp-eio`, `http`, `ipaddr`, `domain-name`, `tls`, `tls-eio`, `ca-certs` and
 `mirage-crypto-rng` for its outbound `Net` grant, and deliberately not
 `mirage-crypto-rng.unix` (it pulls stdlib `unix`): installing a random generator

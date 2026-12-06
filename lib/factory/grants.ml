@@ -39,8 +39,38 @@ let grant_of_endpoint ~sw ~net ~mono_clock ~timeout_seconds
   | Ok decision -> Ok (grant_of_decision ~mono_clock ~timeout_seconds ?audit decision)
   | Error error -> Error (Caps.Error.render error)
 
+(* The probe grant is the union of the built rows' destinations, and two rows
+   may name one destination: [exa] and [exa:free] share [mcp.exa.ai]. A duplicate
+   is a startup mistake in an operator's endpoint list, so [with_endpoints]
+   refuses it — but this union is not an operator list, and refusing it would
+   leave every probe with the "no endpoints configured" net. Keep the first
+   spelling of each destination, with the same host and default-port rules the
+   grant applies. *)
+let distinct_endpoints (endpoints : Policy.endpoint list) : Policy.endpoint list =
+  let key (endpoint : Policy.endpoint) =
+    let host = String.lowercase_ascii endpoint.host in
+    let host =
+      let length = String.length host in
+      if length > 1 && host.[length - 1] = '.' then String.sub host 0 (length - 1) else host
+    in
+    let port =
+      match endpoint.port with
+      | Some port -> port
+      | None -> if endpoint.scheme = `Https then 443 else 80
+    in
+    (endpoint.scheme, host, port)
+  in
+  let rec keep seen kept = function
+    | [] -> List.rev kept
+    | endpoint :: rest ->
+        let candidate = key endpoint in
+        if List.mem candidate seen then keep seen kept rest
+        else keep (candidate :: seen) (endpoint :: kept) rest
+  in
+  keep [] [] endpoints
+
 let probe_net ~sw ~net ~mono_clock ~timeout_seconds ?audit endpoints =
-  match endpoints with
+  match distinct_endpoints endpoints with
   | [] ->
       {
         Provider.Net.request =

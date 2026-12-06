@@ -1,6 +1,6 @@
 opam-version: "2.0"
 name: "mcp-caps"
-version: "0.2.0-rc1"
+version: "0.2.0-rc2"
 synopsis: "Capability-gated tool registration for OCaml MCP servers"
 description:
   "A small layer over mcp-kit: tools declare the authority their operations need, registration supplies an abstract grant of exactly that type, and policy constructors own filesystem and network confinement."
@@ -118,3 +118,13 @@ maintainer: "Leonardo Schwarz <mail@leoschwarz.com>"
 authors: "Leonardo Schwarz <mail@leoschwarz.com>"
 homepage: "https://github.com/leoschwarz/seekwright"
 bug-reports: "https://github.com/leoschwarz/seekwright/issues"
+pin-depends: [
+  [
+    "mcp-kit.0.2.0"
+    "git+https://gitlab.com/nomadic-labs/ai-harness/ocaml-mcp.git#beee206a0c1e21ebc99334fd214ac75baa0b7a88"
+  ]
+  [
+    "mcp-kit-cohttp-eio.0.2.0"
+    "git+https://gitlab.com/nomadic-labs/ai-harness/ocaml-mcp.git#beee206a0c1e21ebc99334fd214ac75baa0b7a88"
+  ]
+]

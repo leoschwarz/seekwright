@@ -42,7 +42,10 @@ them has to name it in `(deps …)`.
 
 Verified against `opam list` on 2026-11-13 (switch `default`):
 
-`mcp-kit` 0.2.0 (+ `mcp-kit-eio`, `mcp-kit-cohttp-eio`, `mcp-kit-ppx` 0.2.0),
+`mcp-kit` 0.2.0 (+ `mcp-kit-eio`, `mcp-kit-cohttp-eio`, `mcp-kit-ppx` 0.2.0;
+`mcp-kit` and `mcp-kit-cohttp-eio` are pinned in this tree to commit
+`beee206a0c1e21ebc99334fd214ac75baa0b7a88`, v0.2.0 plus legacy `initialize`
+revision negotiation — the source pin is in `*.opam.template`),
 `eio`/`eio_main`/`eio_linux`/`eio_posix` 1.6, `cohttp`/`cohttp-eio`/`http` 6.3.0,
 `yojson` 3.0.0, `uri` 4.4.0, `toml` 7.1.0, `alcotest` 1.9.1, `logs` 0.10.0,
 `tls`/`tls-eio` 2.1.5, `ca-certs` 1.0.3, `x509` 1.2.0, `mirage-crypto*` 2.4.1,
