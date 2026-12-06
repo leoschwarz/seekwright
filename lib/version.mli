@@ -1,7 +1,7 @@
 (** The package version, generated from [dune-project]. *)
 
 val package : string
-(** The release version from [dune-project], e.g. ["0.2.0-rc2"]. *)
+(** The release version from [dune-project], e.g. ["0.2.0-rc3"]. *)
 
 val project_url : string
 (** The project URL the User-Agent names for contact. *)

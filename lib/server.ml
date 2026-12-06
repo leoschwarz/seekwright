@@ -603,6 +603,147 @@ let path_of_request_line line =
       | None -> resource)
   | _ -> "/"
 
+(* Modern MCP requests select themselves with the [_meta] envelope and the
+   [Mcp-Method] routing header. [MCP-Protocol-Version] alone is the legacy
+   Streamable HTTP session header, which a 2025-06-18 client sends on every
+   request after initialize. mcp-kit 0.2.0 reads the header as the modern-mode
+   switch and then requires [_meta], so a legacy [tools/list] that carries it is
+   refused with -32602 before dispatch. A malformed body keeps the header: the
+   adapter answers it with its own 400 rather than as a legacy parse error. *)
+let has_modern_envelope req raw =
+  Http.Header.get (Http.Request.headers req) "mcp-method" <> None
+  ||
+  match Yojson.Safe.from_string raw with
+  | `Assoc fields -> (
+      match List.assoc_opt "method" fields with
+      | Some (`String "server/discover") -> true
+      | _ -> (
+          match List.assoc_opt "params" fields with
+          | Some (`Assoc params) -> (
+              match List.assoc_opt "_meta" params with
+              | Some (`Assoc meta) ->
+                  List.exists
+                    (fun (key, _) -> String.starts_with ~prefix:"io.modelcontextprotocol/" key)
+                    meta
+              | Some _ -> true
+              | None -> false)
+          | _ -> false))
+  | _ -> false
+  | exception Yojson.Json_error _ -> true
+
+let strip_legacy_protocol_version req raw =
+  let headers = Http.Request.headers req in
+  if has_modern_envelope req raw || Http.Header.get headers "mcp-protocol-version" = None then req
+  else { req with Http.Request.headers = Http.Header.remove headers "mcp-protocol-version" }
+
+(* [Mcp_kit_cohttp_eio.handler] closes over its callback, so a request reaches
+   it by being serialized back onto a one-request source. The inner adapter
+   parses that request and writes one response; the source's EOF ends its
+   keep-alive loop, and the outer listener keeps looping, which is what makes
+   the header rewrite apply to every request on a connection rather than only
+   the first. A decoded body is re-framed with its content length, so a chunked
+   upload reaches the adapter as an ordinary body. *)
+let serialize_request req body =
+  let headers =
+    Http.Header.remove (Http.Request.headers req) "transfer-encoding" |> fun headers ->
+    Http.Header.remove headers "content-length" |> fun headers ->
+    Http.Header.add headers "content-length" (string_of_int (String.length body))
+  in
+  Printf.sprintf "%s %s %s\r\n%s\r\n%s"
+    (Http.Method.to_string (Http.Request.meth req))
+    (Http.Request.resource req)
+    (Http.Version.to_string (Http.Request.version req))
+    (String.concat "" (Http.Header.to_lines headers))
+    body
+
+(* The captured response is wire bytes, but [Cohttp_eio.Server.writer] is
+   abstract. Splitting at the head terminator keeps the body's own framing —
+   including a chunked SSE frame stream — exactly as the adapter wrote it. *)
+let split_response_head wire =
+  let n = String.length wire in
+  let rec loop at =
+    if at + 3 >= n then None
+    else if wire.[at] = '\r' && wire.[at + 1] = '\n' && wire.[at + 2] = '\r' && wire.[at + 3] = '\n'
+    then Some (String.sub wire 0 at, String.sub wire (at + 4) (n - at - 4))
+    else loop (at + 1)
+  in
+  loop 0
+
+let response_of_wire wire =
+  match split_response_head wire with
+  | None -> None
+  | Some (head, body) -> (
+      let lines =
+        String.split_on_char '\n' head
+        |> List.map (fun line ->
+            if String.length line > 0 && line.[String.length line - 1] = '\r' then
+              String.sub line 0 (String.length line - 1)
+            else line)
+      in
+      match lines with
+      | status_line :: header_lines -> (
+          match String.split_on_char ' ' status_line with
+          | version :: code :: _ -> (
+              match int_of_string_opt code with
+              | None -> None
+              | Some code ->
+                  let headers =
+                    List.filter_map
+                      (fun line ->
+                        match String.index_opt line ':' with
+                        | None -> None
+                        | Some at ->
+                            Some
+                              ( String.trim (String.sub line 0 at),
+                                String.trim (String.sub line (at + 1) (String.length line - at - 1))
+                              ))
+                      header_lines
+                  in
+                  Some
+                    ( Http.Version.of_string version,
+                      Http.Status.of_int code,
+                      Http.Header.of_list headers,
+                      body ))
+          | _ -> None)
+      | [] -> None)
+
+let mcp_handler ~allowed_origins server =
+  let inner = Mcp_kit_cohttp_eio.handler ~max_body_size ~allowed_origins server in
+  Cohttp_eio.Server.make_response_action
+    ~callback:(fun conn req body ->
+      match Eio.Buf_read.take_all (Eio.Buf_read.of_flow body ~max_size:(max_body_size + 1)) with
+      | exception Eio.Buf_read.Buffer_limit_exceeded ->
+          `Response (Cohttp_eio.Server.respond_string ~status:`Request_entity_too_large ~body:"" ())
+      | raw -> (
+          if String.length raw > max_body_size then
+            `Response
+              (Cohttp_eio.Server.respond_string ~status:`Request_entity_too_large ~body:"" ())
+          else
+            let req = strip_legacy_protocol_version req raw in
+            let serialized = serialize_request req raw in
+            let source = Eio.Flow.string_source serialized in
+            let reader = Eio.Buf_read.of_flow ~max_size:(String.length serialized + 1) source in
+            let captured = Buffer.create 512 in
+            let rejected =
+              try
+                Eio.Buf_write.with_flow (Eio.Flow.buffer_sink captured) (fun oc ->
+                    Cohttp_eio.Server.callback inner (fst conn) reader oc);
+                false
+              with Mcp_kit_cohttp_eio.Rejected_origin -> true
+            in
+            match response_of_wire (Buffer.contents captured) with
+            | Some (version, status, headers, body) ->
+                `Expert
+                  ( Http.Response.make ~version ~status ~headers (),
+                    fun _ic oc ->
+                      Eio.Buf_write.string oc body;
+                      Eio.Buf_write.flush oc;
+                      if rejected then raise Mcp_kit_cohttp_eio.Rejected_origin )
+            | None ->
+                `Response
+                  (Cohttp_eio.Server.respond_string ~status:`Internal_server_error ~body:"" ())))
+    ()
+
 type serve_error = Bind_address_unresolved | Listener_unavailable
 
 (* The two startup failures are values with a constant classification, not an
@@ -766,9 +907,7 @@ let serve_connection ?stopping ~clock ~log ~app ~server ~flow ~peer () =
         let replay_reader = Http_head.request_reader replay in
         let handler =
           if path = "/mcp" then
-            Mcp_kit_cohttp_eio.handler ~max_body_size
-              ~allowed_origins:(origin_allowlist app.allowed_hosts)
-              server
+            mcp_handler ~allowed_origins:(origin_allowlist app.allowed_hosts) server
           else custom_handler ?stopping app
         in
         match

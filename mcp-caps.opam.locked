@@ -1,6 +1,6 @@
 opam-version: "2.0"
 name: "mcp-caps"
-version: "0.2.0-rc2"
+version: "0.2.0-rc3"
 synopsis: "Capability-gated tool registration for OCaml MCP servers"
 description:
   "A small layer over mcp-kit: tools declare the authority their operations need, registration supplies an abstract grant of exactly that type, and policy constructors own filesystem and network confinement."
