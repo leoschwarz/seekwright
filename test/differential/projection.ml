@@ -183,6 +183,10 @@ let provider_line ((name, entry) : string * Config.provider_config) =
 
 let list_value = function None -> "-" | Some items -> String.concat "," items
 
+(* [<default>], not the value: it tracks the release version, which test_metadata pins. *)
+let render_user_agent value =
+  if value = Config.default_user_agent then "<default>" else Canon.escape_text value
+
 let config_lines (config : Config.t) =
   let strings = String.concat "," in
   [
@@ -214,7 +218,7 @@ let config_lines (config : Config.t) =
         string_of_int config.fetch.max_redirects;
         flag config.fetch.allow_private_addresses;
         flag config.fetch.allow_images;
-        Canon.escape_text config.fetch.user_agent;
+        render_user_agent config.fetch.user_agent;
         list_value config.fetch.fallback;
         flag config.fetch.auto_fallback;
         config.fetch.primary;
