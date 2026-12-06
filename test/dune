@@ -174,7 +174,9 @@
  (deps
   ../dune-project
   ../mcp-caps.opam
+  ../mcp-caps.opam.locked
   ../seekwright.opam
+  ../seekwright.opam.locked
   ../LICENSE
   ../bin/smoke.expected))
 

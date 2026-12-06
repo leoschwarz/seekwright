@@ -26,6 +26,26 @@ let stalling_server env ~sw ~run =
   | `Tcp (_, port) -> run ~port
   | `Unix _ -> A.fail "the fixture listener is not a TCP socket"
 
+(* The probe-net regression needs a destination that answers, because the bug
+   was that the grant was never built: every request failed before a socket
+   opened. The response is canned; the probe ignores its body. *)
+let answering_server env ~sw ~run =
+  let socket = Eio.Net.listen ~backlog:8 ~sw env#net (`Tcp (Eio.Net.Ipaddr.V4.loopback, 0)) in
+  Eio.Fiber.fork ~sw (fun () ->
+      let rec accept () =
+        let flow, _peer = Eio.Net.accept ~sw socket in
+        Fun.protect
+          ~finally:(fun () -> Eio.Flow.close flow)
+          (fun () ->
+            Eio.Flow.copy_string "HTTP/1.1 200 OK\r\ncontent-length: 0\r\nconnection: close\r\n\r\n"
+              flow);
+        accept ()
+      in
+      accept ());
+  match Eio.Net.listening_addr socket with
+  | `Tcp (_, port) -> run ~port
+  | `Unix _ -> A.fail "the fixture listener is not a TCP socket"
+
 let timed f =
   let started = Unix.gettimeofday () in
   let value = f () in
@@ -110,6 +130,47 @@ let test_a_probe_net_honours_its_bound () =
         raise Done)
   with Done -> ()
 
+(* A deployment may enable two rows that share a destination ([exa] and
+   [exa:free] both name [mcp.exa.ai]). The probe grant is a union of row
+   destinations, not an operator endpoint list, so a duplicate must not turn the
+   whole net into "no endpoints configured" — which is how three reachable
+   providers were reported unreachable while their search path worked. *)
+let test_a_probe_net_survives_a_shared_destination () =
+  Eio_main.run @@ fun env ->
+  try
+    Eio.Switch.run (fun sw ->
+        answering_server env ~sw ~run:(fun ~port ->
+            let config =
+              match
+                Config.resolve
+                  ~providers:
+                    [ ("freeserp", { Config.default_provider_config with Config.enabled = true }) ]
+                  ()
+              with
+              | Ok config -> config
+              | Error message -> A.failf "the fixture config was refused: %s" message
+            in
+            let url = Printf.sprintf "http://127.0.0.1:%d/probe" port in
+            let table =
+              [
+                ( "freeserp",
+                  {
+                    Health.endpoint = Health.probe_endpoint_const url;
+                    headers = (fun _config _key -> []);
+                  } );
+              ]
+            in
+            let net =
+              Factory.probe_net ~sw ~net:env#net ~mono_clock:env#mono_clock ~timeout_seconds:1.0
+                [ endpoint port; endpoint port ]
+            in
+            let outcome = Health.probe ~net ~table config "freeserp" in
+            A.(
+              check string "the shared destination is still reachable" "reachable_no_key"
+                (Health.show_outcome outcome)));
+        raise Done)
+  with Done -> ()
+
 (* The wiring is one expression per key; this guards against the read being
    dropped while the behavioural case above still passes for providers. The scan
    covers every implementation of the factory library, and each key is asserted
@@ -154,5 +215,10 @@ let () =
             test_a_probe_net_honours_its_bound;
           A.test_case "every bounded grant reads its config key" `Quick
             test_every_bounded_grant_reads_its_config_key;
+        ] );
+      ( "the probe grant",
+        [
+          A.test_case "a destination shared by two rows still gets a grant" `Quick
+            test_a_probe_net_survives_a_shared_destination;
         ] );
     ]

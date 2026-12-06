@@ -243,6 +243,34 @@ let initialized = {|{"jsonrpc":"2.0","method":"notifications/initialized","param
 
 let tools_list = {|{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}|}
 
+let initialize_body version =
+  Printf.sprintf
+    {|{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":%S,"capabilities":{},"clientInfo":{"name":"m2","version":"0"}}}|}
+    version
+
+let json_field (json : Yojson.Safe.t) name =
+  match json with
+  | `Assoc fields -> ( match List.assoc_opt name fields with Some value -> value | None -> `Null)
+  | _ -> `Null
+
+let result_field (json : Yojson.Safe.t) name = json_field (json_field json "result") name
+
+let answered_version (json : Yojson.Safe.t) =
+  match result_field json "protocolVersion" with `String version -> version | _ -> ""
+
+let string_field (json : Yojson.Safe.t) name =
+  match json_field json name with `String text -> text | _ -> ""
+
+let http_exchange s body =
+  Eio.Switch.run (fun sw ->
+      let response, response_body = post ~sw s.client ~headers:(json_headers []) ~body s.uri in
+      read_response response response_body)
+
+let result_text json =
+  match result_field json "content" with
+  | `List (`Assoc block :: _) -> string_field (`Assoc block) "text"
+  | _ -> ""
+
 let call name arguments =
   Printf.sprintf
     {|{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":%S,"arguments":%s}}|} name
@@ -263,6 +291,84 @@ let modern_headers method_ name =
       ("mcp-method", method_);
       ("mcp-name", name);
     ]
+
+(* The initialize answer echoes the revision the client asked for when the
+   server supports it, and falls back to the highest legacy revision it does
+   support otherwise. These are the two round-trips the fleet's gateway needs:
+   2025-06-18 for the Python SDK it runs, 2025-11-25 for this tree's own client. *)
+let initialize_echoes_2025_06_18 () =
+  with_server ~root:root_a (fun s ->
+      let status, text = http_exchange s (initialize_body "2025-06-18") in
+      Alcotest.(check int) "initialize answers 200" 200 status;
+      let response = Yojson.Safe.from_string text in
+      Alcotest.(check string)
+        "the requested revision is echoed" "2025-06-18" (answered_version response);
+      Alcotest.(check bool)
+        "the additive fields are still there" true
+        (result_field response "resultType" <> `Null))
+
+let initialize_echoes_2025_11_25 () =
+  with_server ~root:root_a (fun s ->
+      let status, text = http_exchange s (initialize_body "2025-11-25") in
+      Alcotest.(check int) "initialize answers 200" 200 status;
+      let response = Yojson.Safe.from_string text in
+      Alcotest.(check string)
+        "the requested revision is echoed" "2025-11-25" (answered_version response))
+
+let initialize_falls_back_for_an_unsupported_revision () =
+  with_server ~root:root_a (fun s ->
+      let status, text = http_exchange s (initialize_body "2026-07-28") in
+      Alcotest.(check int) "initialize answers 200" 200 status;
+      let response = Yojson.Safe.from_string text in
+      Alcotest.(check string)
+        "an unsupported revision is not echoed; the legacy fallback answers" "2025-11-25"
+        (answered_version response))
+
+(* The reason the fields cannot be dropped for a 2025-06-18 client: the newer
+   path reads them, and an older client ignores what it does not know. *)
+let additive_fields_survive_2025_06_18 () =
+  with_server ~root:root_a (fun s ->
+      let _, initialization = http_exchange s (initialize_body "2025-06-18") in
+      let initialized = Yojson.Safe.from_string initialization in
+      Alcotest.(check string)
+        "initialize keeps resultType" "complete"
+        (match result_field initialized "resultType" with `String value -> value | _ -> "");
+      let _, listed = http_exchange s tools_list in
+      let listing = Yojson.Safe.from_string listed in
+      Alcotest.(check bool)
+        "tools/list keeps ttlMs" true
+        (match result_field listing "ttlMs" with `Int _ -> true | _ -> false);
+      Alcotest.(check string)
+        "tools/list keeps cacheScope" "private"
+        (match result_field listing "cacheScope" with `String scope -> scope | _ -> ""))
+
+let an_older_revision_session_completes () =
+  (* initialize -> notifications/initialized -> tools/list -> tools/call. The
+     call is [ping] because the regression is a hang in the session, and a
+     loopback test must not dial a provider or a public page. *)
+  with_server ~root:root_a (fun s ->
+      let status, text = http_exchange s (initialize_body "2025-06-18") in
+      Alcotest.(check int) "initialize" 200 status;
+      Alcotest.(check string)
+        "the session starts on the client's revision" "2025-06-18"
+        (answered_version (Yojson.Safe.from_string text));
+      let status, text = http_exchange s initialized in
+      Alcotest.(check int) "initialized notification is 204" 204 status;
+      Alcotest.(check string) "and carries no body" "" text;
+      let status, text = http_exchange s tools_list in
+      Alcotest.(check int) "tools/list" 200 status;
+      Alcotest.(check bool)
+        "the tools are listed" true
+        (contains ~haystack:text ~needle:"\"read_source\"");
+      Alcotest.(check bool)
+        "with the additive cache fields" true
+        (contains ~haystack:text ~needle:"\"ttlMs\""
+        && contains ~haystack:text ~needle:"\"cacheScope\"");
+      let status, text = http_exchange s (call "ping" "{}") in
+      Alcotest.(check int) "tools/call returns" 200 status;
+      Alcotest.(check string)
+        "and the call answered" "pong"
+        (result_text (Yojson.Safe.from_string text)))
 
 let transcript =
   [
@@ -617,6 +723,17 @@ let concurrent_clients_do_not_mix_answers () =
 let () =
   Alcotest.run "mcp-caps/http"
     [
+      ( "protocol negotiation",
+        [
+          Alcotest.test_case "initialize echoes 2025-06-18" `Quick initialize_echoes_2025_06_18;
+          Alcotest.test_case "initialize echoes 2025-11-25" `Quick initialize_echoes_2025_11_25;
+          Alcotest.test_case "an unsupported revision falls back, not echoes" `Quick
+            initialize_falls_back_for_an_unsupported_revision;
+          Alcotest.test_case "the additive fields survive 2025-06-18" `Quick
+            additive_fields_survive_2025_06_18;
+          Alcotest.test_case "an older-revision session completes" `Quick
+            an_older_revision_session_completes;
+        ] );
       ( "parity",
         [
           Alcotest.test_case "the same transcript answers the same way over stdio and HTTP" `Quick

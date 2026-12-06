@@ -129,6 +129,27 @@ let test_the_dependency_floors_agree () =
   Test_support.excludes "the old compiler floor is gone" "(>= 5.1)" project;
   Test_support.includes "the pin is in the owner" "(= 0.2.0)" project
 
+(* The opam version pin chooses a package version; only pin-depends chooses the
+   source commit. Both generated manifests and both committed locks must carry
+   the same commit, or CI and the image can resolve different mcp-kit trees. *)
+let test_the_mcp_kit_source_pin_reaches_every_manifest () =
+  let commit = "beee206a0c1e21ebc99334fd214ac75baa0b7a88" in
+  List.iter
+    (fun file ->
+      let manifest = read file in
+      Test_support.includes (file ^ " pins the mcp-kit source") "\"mcp-kit.0.2.0\"" manifest;
+      Test_support.includes
+        (file ^ " pins the cohttp-eio source")
+        "\"mcp-kit-cohttp-eio.0.2.0\"" manifest;
+      Test_support.includes (file ^ " names the fixing commit") commit manifest;
+      Test_support.includes (file ^ " carries pin-depends") "pin-depends" manifest)
+    [
+      "../mcp-caps.opam";
+      "../mcp-caps.opam.locked";
+      "../seekwright.opam";
+      "../seekwright.opam.locked";
+    ]
+
 let test_the_mcp_identity_is_separate () =
   Alcotest.(check string) "the protocol value is unchanged" "0.1.0" Version.mcp_server;
   Alcotest.(check bool)
@@ -161,7 +182,12 @@ let () =
           Alcotest.test_case "project URL agrees" `Quick test_the_project_url_agrees;
         ] );
       ("licence", [ Alcotest.test_case "Apache-2.0" `Quick test_the_licence_is_apache_2_0 ]);
-      ("dependencies", [ Alcotest.test_case "floors agree" `Quick test_the_dependency_floors_agree ]);
+      ( "dependencies",
+        [
+          Alcotest.test_case "floors agree" `Quick test_the_dependency_floors_agree;
+          Alcotest.test_case "the source pin reaches every manifest" `Quick
+            test_the_mcp_kit_source_pin_reaches_every_manifest;
+        ] );
       ( "mcp",
         [ Alcotest.test_case "serverInfo is separate" `Quick test_the_mcp_identity_is_separate ] );
       ("resources", [ Alcotest.test_case "embedded" `Quick test_the_embedded_resources_are_present ]);

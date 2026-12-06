@@ -1,6 +1,6 @@
 opam-version: "2.0"
 name: "seekwright"
-version: "0.2.0-rc1"
+version: "0.2.0-rc2"
 synopsis:
   "An MCP server fronting web-search providers behind one tool surface"
 license: "Apache-2.0"
@@ -56,7 +56,7 @@ depends: [
   "logs" {= "0.10.0"}
   "lwt-dllist" {= "1.1.0"}
   "macaddr" {= "5.6.2"}
-  "mcp-caps" {= "0.2.0-rc1"}
+  "mcp-caps" {= "0.2.0-rc2"}
   "mcp-kit" {= "0.2.0"}
   "mcp-kit-cohttp-eio" {= "0.2.0"}
   "menhir" {= "20260209"}
@@ -127,3 +127,13 @@ maintainer: "Leonardo Schwarz <mail@leoschwarz.com>"
 authors: "Leonardo Schwarz <mail@leoschwarz.com>"
 homepage: "https://github.com/leoschwarz/seekwright"
 bug-reports: "https://github.com/leoschwarz/seekwright/issues"
+pin-depends: [
+  [
+    "mcp-kit.0.2.0"
+    "git+https://gitlab.com/nomadic-labs/ai-harness/ocaml-mcp.git#beee206a0c1e21ebc99334fd214ac75baa0b7a88"
+  ]
+  [
+    "mcp-kit-cohttp-eio.0.2.0"
+    "git+https://gitlab.com/nomadic-labs/ai-harness/ocaml-mcp.git#beee206a0c1e21ebc99334fd214ac75baa0b7a88"
+  ]
+]

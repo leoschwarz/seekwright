@@ -7,7 +7,7 @@
 ; release or image label that cannot read a dune file. Do not spell the number
 ; anywhere else — the metadata suite reads this line and compares it with the
 ; two libraries' constants.
-(version 0.2.0-rc1)
+(version 0.2.0-rc2)
 
 (generate_opam_files true)
 
@@ -38,7 +38,10 @@
    (>= 5.3.0))
   ; mcp-kit is pinned exactly: it is pre-1.0 and owns the wire contract
   ; (lib/caps/README.md). The stdio adapter is the
-  ; mcp-kit.stdio findlib library inside this same package.
+  ; mcp-kit.stdio findlib library inside this same package. The source commit is
+  ; in [_opam.template]: v0.2.0 answers every initialize with 2025-11-25, and
+  ; beee206 (its only change) echoes the client's revision from the supported
+  ; set.
   (mcp-kit
    (= 0.2.0))
   (eio
@@ -130,7 +133,8 @@
   ; exactly, as in mcp-caps, because they share an API generation; [eio_main] is
   ; a real dependency now (bin/ runs the loop the grants are opened on), and
   ; [mirage-crypto-rng] is what bin/ installs a generator from — the library
-  ; itself only detects its absence.
+  ; itself only detects its absence. The source commit is in [_opam.template],
+  ; as in mcp-caps.
   (mcp-kit
    (= 0.2.0))
   (mcp-kit-cohttp-eio
