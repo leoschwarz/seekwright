@@ -75,6 +75,10 @@ url-refused= invalid port: 99999 is not a port in 1-65535
   re-encoded by the test driver — and every other area is a JSON spec. The
   runner derives the input path from `area`/`case`, so a golden without its
   input is a failure, not an orphan.
+- Identity is normalized, not pinned: the `config` projection renders the
+  default `fetch.user_agent` as `<default>` and escapes any other value, so a
+  release-version bump never moves a golden. `test_metadata` and `test_config`
+  pin the exact default string.
 
 ## What the runner requires
 

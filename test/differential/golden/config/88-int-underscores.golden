@@ -32,7 +32,7 @@ free_only=true
 missing_keys=
 missing_agent=
 policy,1000,2000,10.000000
-fetch,true,stdlib,15.000000,8388608,40000,200,6000,3,false,false,seekwright/0.2.0-rc1 (+https://github.com/leoschwarz/seekwright),-,false,http,-,-,-,60.000000,-,268435456,33554432,300.000000
+fetch,true,stdlib,15.000000,8388608,40000,200,6000,3,false,false,<default>,-,false,http,-,-,-,60.000000,-,268435456,33554432,300.000000
 search,-,-,60.000000,3,120.000000
 agent,false,-,-,90.000000,30.000000,24000,500,2500,0.250000,-,-
 logging,INFO,text,WARNING,false,false,false
