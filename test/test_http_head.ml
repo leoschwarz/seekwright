@@ -128,6 +128,22 @@ let many_headers count =
 
 let healthz_request = "GET /healthz HTTP/1.1\r\nHost: localhost\r\n\r\n"
 
+let post_mcp ?(headers = []) body =
+  let header_lines =
+    List.map (fun (name, value) -> Printf.sprintf "%s: %s\r\n" name value) headers
+  in
+  Printf.sprintf
+    "POST /mcp HTTP/1.1\r\n\
+     Host: localhost\r\n\
+     content-type: application/json\r\n\
+     content-length: %d\r\n\
+     %s\r\n\
+     %s"
+    (String.length body) (String.concat "" header_lines) body
+
+let legacy_tools_list = {|{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}|}
+let legacy_initialized = {|{"jsonrpc":"2.0","method":"notifications/initialized","params":{}}|}
+
 let read_head ?(limit = Http_head.request_head_limit) text =
   let source = Eio.Flow.string_source text in
   let reader = Http_head.request_reader ~limit source in
@@ -342,6 +358,94 @@ let a_trickled_head_and_a_chunked_body_are_read () =
   A.(check string) "the chunked request is answered" "HTTP/1.1 200 OK" (status_of response);
   A.(check bool) "the tool list is in the body" true (contains ~haystack:response ~needle:"search")
 
+let a_legacy_protocol_header_is_accepted () =
+  (* The header names the session revision, not the modern request mode. A
+     2025-06-18 client sends it on every POST after initialize, so the tool
+     list must still be answered; the name is matched case-insensitively. *)
+  with_connection ~app:(app ()) ~clock:(fun env -> Eio.Stdenv.mono_clock env) @@ fun sw env port ->
+  List.iter
+    (fun (name, version) ->
+      let response =
+        one_shot ~sw env port (post_mcp ~headers:[ (name, version) ] legacy_tools_list)
+      in
+      A.(check string) (name ^ ": " ^ version) "HTTP/1.1 200 OK" (status_of response);
+      A.(check bool)
+        ("the tools are listed after " ^ name ^ ": " ^ version)
+        true
+        (contains ~haystack:response ~needle:"search"))
+    [
+      ("mcp-protocol-version", "2024-11-05");
+      ("mcp-protocol-version", "2025-03-26");
+      ("mcp-protocol-version", "2025-06-18");
+      ("Mcp-Protocol-Version", "2025-11-25");
+    ]
+
+let an_absent_protocol_header_is_accepted () =
+  with_connection ~app:(app ()) ~clock:(fun env -> Eio.Stdenv.mono_clock env) @@ fun sw env port ->
+  let response = one_shot ~sw env port (post_mcp legacy_tools_list) in
+  A.(check string) "the default revision answers" "HTTP/1.1 200 OK" (status_of response);
+  A.(check bool) "and lists the tools" true (contains ~haystack:response ~needle:"search")
+
+let a_legacy_notification_and_list_share_one_connection () =
+  (* The reported sequence: the initialized notification that carries the
+     header, then [tools/list] on the same keep-alive connection. The rewrite
+     has to apply to both requests, not only the first. *)
+  with_connection ~app:(app ()) ~clock:(fun env -> Eio.Stdenv.mono_clock env) @@ fun sw env port ->
+  let flow = connect ~sw env port in
+  let reader = Eio.Buf_read.of_flow flow ~max_size:1_000_000 in
+  let headers = [ ("mcp-protocol-version", "2025-06-18") ] in
+  send flow (post_mcp ~headers legacy_initialized);
+  let status, _, _ = read_response reader in
+  A.(check string) "the notification is accepted" "HTTP/1.1 204 No Content" status;
+  send flow (post_mcp ~headers legacy_tools_list);
+  let status, _, body = read_response reader in
+  A.(check string) "tools/list on the same connection" "HTTP/1.1 200 OK" status;
+  A.(check bool) "and lists the tools" true (contains ~haystack:body ~needle:"search");
+  Eio.Flow.close flow
+
+let a_modern_request_still_selects_the_modern_envelope () =
+  let body =
+    {|{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}}}}|}
+  in
+  let headers =
+    [
+      ("accept", "application/json, text/event-stream");
+      ("mcp-protocol-version", "2026-07-28");
+      ("mcp-method", "tools/list");
+    ]
+  in
+  with_connection ~app:(app ()) ~clock:(fun env -> Eio.Stdenv.mono_clock env) @@ fun sw env port ->
+  let response = one_shot ~sw env port (post_mcp ~headers body) in
+  A.(check string) "the modern request is still admitted" "HTTP/1.1 200 OK" (status_of response);
+  A.(check bool) "and answered by the registry" true (contains ~haystack:response ~needle:"search")
+
+let a_modern_header_without_the_envelope_is_still_refused () =
+  (* The rewrite is for a header without modern routing metadata. When the
+     [Mcp-Method] header is present the request claims the modern envelope, so
+     the adapter's own missing-metadata refusal is preserved. *)
+  let headers =
+    [
+      ("accept", "application/json, text/event-stream");
+      ("mcp-protocol-version", "2026-07-28");
+      ("mcp-method", "tools/list");
+    ]
+  in
+  with_connection ~app:(app ()) ~clock:(fun env -> Eio.Stdenv.mono_clock env) @@ fun sw env port ->
+  let response = one_shot ~sw env port (post_mcp ~headers legacy_tools_list) in
+  A.(check string) "400 from the adapter" "HTTP/1.1 400 Bad Request" (status_of response);
+  A.(check bool) "with the adapter's -32602" true (contains ~haystack:response ~needle:"-32602")
+
+let an_unlisted_origin_is_refused_on_mcp () =
+  (* Origin validation stays the adapter's: the wrapper must deliver its 403
+     before the adapter's [Rejected_origin] closes the connection. *)
+  with_connection ~app:(app ()) ~clock:(fun env -> Eio.Stdenv.mono_clock env) @@ fun sw env port ->
+  let response =
+    one_shot ~sw env port
+      (post_mcp ~headers:[ ("origin", "http://not-allowed.example") ] legacy_tools_list)
+  in
+  A.(check string) "403 for an unlisted Origin" "HTTP/1.1 403 Forbidden" (status_of response);
+  A.(check bool) "and no tool list" false (contains ~haystack:response ~needle:"search")
+
 let bearer_auth_guards_mcp_on_the_wire () =
   (* The custom routes are covered in [test_p8_server.ml]. This is the other
      dispatch path: [serve_connection] checks the replayed head before it hands
@@ -465,6 +569,18 @@ let () =
             an_ordinary_request_survives_a_refusal;
           A.test_case "a trickled head and a chunked body are read" `Quick
             a_trickled_head_and_a_chunked_body_are_read;
+          A.test_case "a legacy protocol header is accepted" `Quick
+            a_legacy_protocol_header_is_accepted;
+          A.test_case "an absent protocol header is accepted" `Quick
+            an_absent_protocol_header_is_accepted;
+          A.test_case "a legacy notification and list share a connection" `Quick
+            a_legacy_notification_and_list_share_one_connection;
+          A.test_case "a modern request still selects the modern envelope" `Quick
+            a_modern_request_still_selects_the_modern_envelope;
+          A.test_case "a modern header without the envelope is still refused" `Quick
+            a_modern_header_without_the_envelope_is_still_refused;
+          A.test_case "an unlisted Origin is refused on /mcp" `Quick
+            an_unlisted_origin_is_refused_on_mcp;
           A.test_case "bearer auth guards /mcp on the wire" `Quick
             bearer_auth_guards_mcp_on_the_wire;
           A.test_case "an unterminated head meets the injected timeout" `Quick
