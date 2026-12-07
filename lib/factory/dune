@@ -4,7 +4,7 @@
 ; own library — [seekwright.factory], wrapped as [Seekwright_factory] — for the
 ; same reason [lib/providers/] is one: the adapters depend on [seekwright], so a
 ; factory inside that library could not name them without closing a cycle
-; (AGENTS.md, the module map).
+; (ocaml-docs/architecture.md).
 
 (library
  (name seekwright_factory)
@@ -12,9 +12,8 @@
  ; The facade's signature is derived from [Providers_build], [Verdict],
  ; [Fetch_stack] and [App] by [include], so those four must stay nameable: a
  ; public signature that names a [private_modules] member installs a dangling
- ; path, and the probe that fixed it, are in AGENTS.md's module map. Naming them adds
- ; nothing to the
- ; surface — each of their interface names is already re-exported by [Factory].
+ ; path. Naming them adds nothing to the surface — each of their interface names
+ ; is already re-exported by [Factory].
  ; [grants] is the one seal: its [grant_of_decision] and
  ; [fs_grant_of_written_root] build a grant from a confinement decision, and a
  ; consumer that could reach them could build one outside the funnel. The seal

@@ -5,11 +5,12 @@ environment variables. There is no other configuration channel: no command-line
 config, no runtime reload, no per-call credential.
 
 The frozen list of every key, in its table, is printed by
-`ocaml-tools/surface.ml` and pinned by `ocaml-tools/surface.expected`: **49
-section keys over 6 tables, 12 per-provider keys, 9 top-level keys**. That
-golden is this port's own: a `runtest` rule re-renders it from the library and diffs the
-result against that file, so a key that moves in the code without moving the manifest
-fails the build. This page explains what the keys *do*; the golden is what they *are*.
+`ocaml-tools/surface.ml` and pinned by `ocaml-tools/surface.expected`: **51
+section keys over 6 tables, 12 per-provider keys**. That golden is this port's
+own: a `runtest` rule re-renders it from the library and diffs the result
+against that file, so a key that moves in the code without moving the manifest
+fails the build. This page explains what the keys *do*; the golden is what they
+*are*.
 
 ## Where the file lives
 
@@ -59,9 +60,9 @@ round-trip.)
 
 ## Credentials, and only credentials, come from the environment
 
-`SEEKWRIGHT_<BACKEND>_API_KEY`, named for the **backend** segment:
-`SEEKWRIGHT_EXA_API_KEY` serves both `exa` and `exa:free`, because `:` is not
-legal in a POSIX variable name. Agent mode reads
+`SEEKWRIGHT_<BACKEND>_API_KEY`, named for the **backend** segment: for example,
+`SEEKWRIGHT_EXA_API_KEY` serves keyed `exa`, because `:` is not legal in a POSIX
+variable name. Keyless names such as `exa:free` never read a key. Agent mode reads
 `SEEKWRIGHT_AGENT_API_KEY`. `algolia` additionally reads `app_id` and `index`
 from `[providers.algolia]`, and `searxng` reads `url` from `[providers.searxng]`
 — the environment is never a source for those two (see

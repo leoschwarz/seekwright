@@ -346,6 +346,11 @@ let test_the_article_survives_and_its_chrome_does_not () =
   A.check A.bool "ampersand present" true (contains ~haystack:r.E.text ~needle:"&");
   A.check (A.option A.string) "title" (Some "The Title") r.E.title
 
+let test_a_false_cdata_close_does_not_end_the_element () =
+  let body = "<script>var x = \"</scriptfoo>\";<b>not visible</b></script>" in
+  A.check A.bool "script content stays raw" false
+    (contains ~haystack:(extract body (Some "text/html")).E.text ~needle:"not visible")
+
 let test_a_list_reads_as_items () =
   let body = "<html><body><ul><li>One</li><li>Two</li></ul></body></html>" in
   A.check A.string "items" "- One\n- Two" (extract body (Some "text/html")).E.text
@@ -543,6 +548,8 @@ let () =
           A.test_case "missing content type is sniffed" `Quick test_missing_content_type_is_sniffed;
           A.test_case "a js shell yields empty text" `Quick
             test_javascript_shell_yields_empty_text_not_an_error;
+          A.test_case "a false cdata close does not end the element" `Quick
+            test_a_false_cdata_close_does_not_end_the_element;
           A.test_case "a pdf is a refusal naming the type" `Quick
             test_a_pdf_is_a_refusal_naming_the_type;
           A.test_case "untagged markup is text" `Quick

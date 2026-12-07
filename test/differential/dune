@@ -103,7 +103,6 @@
   (glob_files golden/*/*.golden)
   (glob_files ../../lib/*.ml)
   (glob_files ../../lib/fetch/*.ml)
-  (glob_files ../../lib/fetch/extractors/*.ml)
   (glob_files ../../lib/factory/*.ml)
   (glob_files ../../lib/providers/*.ml)
   (glob_files ../../lib/text/*.ml)

@@ -29,9 +29,9 @@ module Search : sig
     unit ->
     t
   (** [create config providers ~clock ~now ()]. [providers] is kept in dispatch order: it decides
-      the zero-results notice's "other enabled providers" list and the routing table's provider set.
-      [?health] absent is a fresh board; the server passes the shared one so the engine and the
-      health monitor agree on who is up. *)
+      the zero-results notice's provider list and the routing table's provider set. [?health] absent
+      is a fresh board; the server passes the shared one so the engine and the health monitor agree
+      on who is up. *)
 
   val providers : t -> Config.name list
   (** The registry's names, in dispatch order. *)

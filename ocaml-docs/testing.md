@@ -10,9 +10,10 @@ dune runtest --force       # every suite and every pinned diff
 dune build @doc            # odoc, because a broken cross-reference is a defect
 ```
 
-`dune runtest` is the interesting one: it runs 78 alcotest modules under `test/`
-**and** the diff rules that pin whole outputs — the surface manifest, the stdio
-transcript, the prose copies, the check reports. A green run means both.
+`dune runtest` is the interesting one: it runs 81 alcotest modules under `test/`
+(78 in `test/dune`, 3 in `test/differential/dune`) **and** the diff rules that pin
+whole outputs — the surface manifest, the stdio transcript, the prose copies,
+the check reports. A green run means both.
 
 ## What the gate pins, beyond unit tests
 
@@ -96,7 +97,7 @@ the baseline was taken from, which this branch does not carry.
 | three | does it work against the world? | a vendor that still answers, a tokenizer that accepts the bytes, an address that stays closed | `keyless-live`, `keyed-live`, `local-live-fixture`, the capability types and `test/should_not_compile/`, loopback suites |
 
 Tier two is an **equivalence** claim, not a correctness claim: a golden pins that the
-port agrees with a recorded answer, and 91 of the 413 goldens pin an answer the port
+port agrees with a recorded answer, and 93 of the 413 goldens pin an answer the port
 deliberately disagrees with. It cannot say whether the routing ladder is the right
 policy, whether `answer` produces a good report, or whether a vendor still answers the
 way a fixture says it did. Its real productivity was during the port: every registered
@@ -116,26 +117,24 @@ That use is spent; what tier two does now is refuse silent behaviour change.
 | optional HTTP bearer auth | 1 | constant-time comparison and header parsing in `test_auth`; enabled/disabled, `401` and `/healthz` exemptions in `test_p8_server` and `test_http_head` |
 | four keyless provider names, `fetch:local`, `fetch:metadata` | **3** | `freeserp`, `anysearch`, `exa:free`, `parallel:free` — the only names this port has dialled, recorded in `ocaml-docs/live-tests.md` |
 | the page-cache on-disk format | 2, as an external requirement | worth pinning against Python-computed digests only because an in-place migration mounts a directory the other binary wrote |
-| routing verdicts and every refusal sentence a caller reads | 2 | 21 behaviour rows rest on `unit; differential-golden`. The surface freeze pins the **names**, never the wording — after the freeze the sentences become this port's own contract, with the corpus as their regression net |
+| routing verdicts and every refusal sentence a caller reads | 2 | Six behaviour rows carry `unit; differential-golden` exactly, and two provider rows carry it with scripted transports. The surface freeze pins the **names**, never the wording — after the freeze the sentences become this port's own contract, with the corpus as their regression net |
 | adapter request bodies and verdicts for the eleven keyed names | 2 + fixture | scripted transports plus `differential-golden(provider)`. **No keyed provider has ever been dialled by this port**; `--check` says "untested" in as many words |
 | config parsing, wire-model field rules, text semantics, engine ladders | 2 | `unit` plus a corpus area. Three of the text claims are registered divergences, not agreements: the malformed-sequence step, the lone-CR split, the non-printable `repr` |
 | health board, usage journal, agent mode, log field sets | **1 only** | `unit`, plus `log_guard` for the log rules. Neither tree has field evidence here |
 | the dashboard, the REST projection, the client verbs | 1 + loopback | `test_p8_server`, `test_cli_client`; no socket-level `/healthz` assertion inside `runtest`, and no CLI verb ever run against a live server |
 
 Row-level source: `test/differential/matrix/*.tsv`, which the validator re-reads at
-every `runtest` — 21 behaviour rows, 63 config-key rows, 17 provider rows, 16 surface
-items. Counted at `6fd6f33`: 413 goldens (322 agreement, 91 registered divergence);
-provider live status 4 `keyless-live`, 6 `keyed-live` and 1 `keyed-live-fixture`
-(**the oracle's** live record, not this port's), 4 `untested-in-repo`, 1
-`local-live-fixture`.
+every `runtest` — 23 behaviour rows, 16 surface items. Counted on
+`pre-release-quality-audit`: 413 goldens (320 agreement, 93 registered
+divergence); provider live status 4 `keyless-live`, 6 `keyed-live` and 1
+`keyed-live-fixture` (**the oracle's** live record, not this port's), 4
+`untested-in-repo`, 1 `local-live-fixture`.
 
 ### What tier two cannot be asked to do
 
 - It cannot validate a feature neither tree ran in production. `answer`, the dashboard,
-  the usage journal and the health board were ported to **match**, not to satisfy
-  `VISION.md` — *"No rewrite of behavior: every milestone must match the Python oracle,
-  not improve on it"* was the port's rule. Treat their greenness as "unchanged", never
-  as "right".
+  the usage journal and the health board were ported to **match**, not to satisfy. Treat
+  their greenness as "unchanged", never as "right".
 - It cannot close a divergence after the freeze. Closing one requires re-generating the
   golden and re-writing its row in `test/differential/divergences.tsv`; both need an
   implementation that is no longer in the tree.
@@ -182,6 +181,18 @@ three-backend table in `test/corpus_html/metrics.md` is the one the benchmark's
 Python half printed before this tree was retired: recorded evidence, not a gate
 step the branch can rerun. This is where the PDF refusal and the boilerplate
 numbers in [`divergences.md`](divergences.md) come from.
+
+The corpus bar is a wall-clock ceiling, so it is load-sensitive. A single miss
+on a busy host is reported, not hidden, and the bar is not to be moved to make a
+run green.
+
+## Drain has two suites
+
+The drain has one owner and two suites. `test/test_drain.ml` drives the stopping
+state in-process (both `Drained` and `Grace_expired`); `test/test_binary_drain.ml`
+sends a real SIGTERM to `bin/main.exe` over a raw loopback socket and pins the
+503 sentence, the refused reconnect and exit 0. Anything that lengthens shutdown
+has to satisfy both.
 
 ## Live runs are outside the gate
 

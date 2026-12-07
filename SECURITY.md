@@ -153,6 +153,5 @@ packaging mirror, as the current state: the artifact is published by
 `ghcr.io` and nothing else. That package is private until the repository's
 package visibility is set to Public, so a pull may need `docker login ghcr.io`.
 
-The README's 0.x warning applies on top of that: config keys, the provider set
-and log fields may change between 0.x releases without a deprecation cycle, and
-each change lands in the reference page that owns the fact.
+There is no deprecation cycle for 0.x releases; see [CONTRIBUTING.md](CONTRIBUTING.md)
+for what stays stable across releases.

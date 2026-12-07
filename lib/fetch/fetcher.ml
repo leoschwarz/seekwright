@@ -373,14 +373,7 @@ let parse_timeout_refusal kind seconds =
            to allow a longer parse"
           what (Printf.sprintf "%g" seconds)))
 
-(* Turning a body into text, on the pool when the fetcher has one and inline
-   only when it does not. The pool is the public fetch path's isolation:
-   the download cap bounds the input, and this is the half that bounds the
-   *time* the backend then spends on it, off the loop's own domain. [Extraction_failed] arrives here
-   both ways — raised on the loop, or carried back across the pool's socket
-   as [Backend] — and takes the same sentence either way, because a parse
-   that failed and a parse that ran too long are both "cannot extract text"
-   to the REST projection and both non-retryable with the same bytes. *)
+(* [Backend] is a content refusal; [Worker] is an exchange failure and stays retryable. *)
 let extract_body (t : t) ~kind body content_type =
   match t.workers with
   | None -> (
@@ -395,7 +388,8 @@ let extract_body (t : t) ~kind body content_type =
       | Error Extract_pool.Timed_out ->
           Error (parse_timeout_refusal kind (Option.value ~default:0. t.parse_timeout_seconds))
       | Error Extract_pool.Pool_closed -> Error (Failed "the extraction worker pool is closed")
-      | Error (Extract_pool.Backend message | Extract_pool.Worker message) ->
+      | Error (Extract_pool.Worker message) -> Error (Failed message)
+      | Error (Extract_pool.Backend message) ->
           Error (Refusal (Blocked ("cannot extract text: " ^ message))))
 
 let rec fetch ?(chain_timeout = Eio.Time.Timeout.none) (t : t) (url : string) ~offset ~max_chars :

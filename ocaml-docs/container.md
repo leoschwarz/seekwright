@@ -69,11 +69,15 @@ rewritten, and the rewrite is guarded:
 headers include `linux/swab.h`, which musl does not ship, so that one missing
 package fails the dependency build. None of it reaches the runtime layer.
 
-**Version labels are checked, not trusted.** `SEEKWRIGHT_VERSION` must equal
-`dune-project`'s `(version …)`; the build stage compares them and fails if the
-`--build-arg` disagrees with the tree it is reading. `Version.mcp_server`
-(`0.1.0`) is deliberately never the label: that is the MCP `serverInfo` identity,
-not the release. See `AGENTS.md`'s *Version and releases* for the one-owner rule.
+**Version labels are checked, not trusted.** `dune-project`'s `(version …)` is
+the one version owner: `lib/version.ml` is generated from it, and
+`dune build version.txt` renders it for a step that cannot read a dune file.
+`SEEKWRIGHT_VERSION` must equal that line; the build stage compares them and
+fails if the `--build-arg` disagrees with the tree it is reading. Never spell
+the number anywhere else; a bump lands on `dune-project` plus the regenerated
+`.opam` files, which are committed and never hand-edited.
+`Version.mcp_server` (`0.1.0`) is deliberately never the label: that is the MCP
+`serverInfo` identity, not the release.
 
 ## What the image contains
 
@@ -118,7 +122,9 @@ bearer token on every route except `GET /healthz`, and a `--http` start without 
 logs `http.auth_disabled`. The image does not decide either for you.
 `--allowed-host` adds names to the Host allowlist when you publish the port under
 another name; a `421 Invalid Host header` means a name is missing there, not that
-the check should go away. `/healthz` is deliberately outside that allowlist and
+the check should go away. Because `mcp-kit`'s adapter owns `Origin` but not
+`Host`, the allowlist is re-applied per request on a keep-alive `/mcp`
+connection. `/healthz` is deliberately outside that allowlist and
 the bearer-token check so a kubelet probe with the pod IP in `Host` and no token
 works, and it stays secret-free for that reason.
 
@@ -245,7 +251,7 @@ contract about the running image:
 | --- | --- |
 | `id -u` and `id -g` are 10001 | `USER` and the explicit group took effect |
 | `--help` prints `seekwright: unknown flag --help` and exits 2 | the usage stance survives packaging; there is no help screen to drift |
-| stdio `initialize` then `tools/list` names `search`, `fetch` and `answer` | the three tools are registered in the shipped binary, with the 17-name provider enum in their schemas |
+| stdio `initialize` then `tools/list` names `search`, `fetch` and `answer` | the three tools are registered in the shipped binary, with the 18-name provider enum in their schemas |
 | `GET /healthz` answers 200 with `status`, `providers` and `uptime_s` | the HTTP path and its health route work in the runtime layer |
 | `POST /api/v1/search` with an unknown provider answers 400 naming it | the REST projection is wired and its refusal lists this build's names |
 | `docker stop` exits 0 after `INFO http.stopping` | SIGTERM drains rather than cutting |
@@ -265,8 +271,9 @@ guarantees equals `dune-project`'s version, and by
 the journal is append-only JSONL and the cache is disposable, so an older binary
 can read both. A `--check` against the candidate config before the swap is the
 whole rehearsal: it exits non-zero on anything this build cannot honour, including
-a provider whose key is missing and a cache root it cannot create. One caveat on
-that rehearsal: a deployment whose only enabled names are MCP-only free providers
-exits 1 from `--check` for having no probe to run, which is not a reason the
-server would not start — see `ocaml-docs/configuration.md`, "Flags, combination
+a provider whose key is missing and a cache root it cannot create. A deployment
+whose only enabled names are MCP-only free providers still exits **0**: those
+names are carried but have no connectivity probe, and an unprobed name is not a
+failed check. Exit 1 means the config names something this binary cannot honour
+or a probe failed — see `ocaml-docs/configuration.md`, "Flags, combination
 guards, exit codes".

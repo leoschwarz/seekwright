@@ -1,6 +1,5 @@
 module Civil = Seekwright_time.Civil
 
-module Caps = Mcp_caps
 module Model = Seekwright.Model
 module Provider = Seekwright.Provider
 module Mcp = Mcp_client

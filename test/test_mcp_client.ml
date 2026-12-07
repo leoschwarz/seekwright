@@ -146,6 +146,11 @@ let handle ~state ~clock ~path ~http_method ~headers ~body_json =
       | Some "initialize", Some id -> (
           match path with
           | "/handshake-500" -> json ~status:500 {|{"error":"no handshake today"}|}
+          | "/handshake-401" ->
+              json ~status:401 (Printf.sprintf {|{"message":"invalid API key: %s"}|} probe_key)
+          | "/handshake-403" -> json ~status:403 {|{"message":"forbidden"}|}
+          | "/handshake-402" -> json ~status:402 {|{"message":"payment required"}|}
+          | "/handshake-429" -> json ~status:429 {|{"message":"too many requests"}|}
           | "/handshake-garbage" -> json ~status:200 "<html>not a json-rpc message</html>"
           | "/handshake-rpc-error" -> answer_json (rpc_error ~id ~code:(-32_600) "bad initialize")
           | "/stall-init" ->
@@ -192,6 +197,12 @@ let handle ~state ~clock ~path ~http_method ~headers ~body_json =
                 reply
                   (text_content ~is_error:true
                      "web_search_exa error (429): rate limit exceeded for this key")
+            | "/iserror-quotas" ->
+                reply (text_content ~is_error:true "all quotas exhausted for this account")
+            | "/iserror-rates" ->
+                reply (text_content ~is_error:true "request rates exceeded for this key")
+            | "/iserror-generated" ->
+                reply (text_content ~is_error:true "the tool could not generate an answer")
             | "/iserror-key" ->
                 reply
                   (text_content ~is_error:true
@@ -394,6 +405,28 @@ let test_a_refused_handshake_is_reported_and_not_stored () =
       A.check A.int "two handshakes" 2 (count_rpc state "initialize");
       A.check A.int "no tool calls" 0 (count_rpc state "tools/call"))
 
+let test_a_handshake_auth_status_is_the_auth_row () =
+  with_client ~path:"/handshake-401" (fun client state ->
+      expect_failure ~message:"authentication rejected (check API key)" ~retryable:false
+        ~forbidden:[ probe_key ] "auth handshake" (Mcp.connect client);
+      A.check A.int "one handshake" 1 (count_rpc state "initialize");
+      A.check A.int "no tool calls" 0 (count_rpc state "tools/call"));
+  with_client ~path:"/handshake-403" (fun client state ->
+      expect_failure ~message:"authentication rejected (check API key)" ~retryable:false
+        "403 handshake" (Mcp.connect client);
+      A.check A.int "one handshake" 1 (count_rpc state "initialize");
+      A.check A.int "no tool calls" 0 (count_rpc state "tools/call"))
+
+let test_a_handshake_quota_status_is_the_quota_row () =
+  List.iter
+    (fun path ->
+      with_client ~path (fun client state ->
+          expect_failure ~kind:Provider.Quota ~message:"quota exhausted" ~retryable:false
+            ("quota handshake " ^ path) (Mcp.connect client);
+          A.check A.int "one handshake" 1 (count_rpc state "initialize");
+          A.check A.int "no tool calls" 0 (count_rpc state "tools/call")))
+    [ "/handshake-402"; "/handshake-429" ]
+
 let test_a_garbage_handshake_body_is_a_handshake_failure () =
   with_client ~path:"/handshake-garbage" (fun client state ->
       expect_failure ~message:"MCP handshake failed" "garbage" (Mcp.connect client);
@@ -408,8 +441,18 @@ let test_a_handshake_timeout_names_its_own_sentence () =
       expect_failure ~message:"MCP handshake timed out" "handshake timeout" (Mcp.connect client))
 
 let test_a_quota_shaped_tool_error_is_the_quota_row () =
-  with_client ~path:"/iserror-quota" (fun client state ->
-      expect_failure ~kind:Provider.Quota ~message:"rate limited" ~retryable:false "quota"
+  List.iter
+    (fun path ->
+      with_client ~path (fun client state ->
+          expect_failure ~kind:Provider.Quota ~message:"rate limited" ~retryable:false
+            ("quota " ^ path)
+            (Mcp.call_tool client ~name:"web_search_exa" ~arguments:(`Assoc []));
+          A.check A.int "a valid tool error is not retried" 1 (count_rpc state "tools/call")))
+    [ "/iserror-quota"; "/iserror-quotas"; "/iserror-rates" ]
+
+let test_a_word_that_contains_rate_is_not_a_quota () =
+  with_client ~path:"/iserror-generated" (fun client state ->
+      expect_failure ~message:"upstream MCP tool reported an error" ~retryable:true "generated"
         (Mcp.call_tool client ~name:"web_search_exa" ~arguments:(`Assoc []));
       A.check A.int "a valid tool error is not retried" 1 (count_rpc state "tools/call"))
 
@@ -531,6 +574,10 @@ let () =
         [
           A.test_case "a refused handshake is reported and not stored" `Quick
             test_a_refused_handshake_is_reported_and_not_stored;
+          A.test_case "a handshake auth status is the auth row" `Quick
+            test_a_handshake_auth_status_is_the_auth_row;
+          A.test_case "a handshake quota status is the quota row" `Quick
+            test_a_handshake_quota_status_is_the_quota_row;
           A.test_case "a garbage body is a handshake failure" `Quick
             test_a_garbage_handshake_body_is_a_handshake_failure;
           A.test_case "an rpc error is a handshake failure" `Quick
@@ -542,6 +589,8 @@ let () =
         [
           A.test_case "a quota-shaped tool error is the quota row" `Quick
             test_a_quota_shaped_tool_error_is_the_quota_row;
+          A.test_case "a word that contains rate is not a quota" `Quick
+            test_a_word_that_contains_rate_is_not_a_quota;
           A.test_case "an Exa invalid key is a tool error without its text" `Quick
             test_an_exa_invalid_key_is_a_tool_error_without_the_upstream_text;
           A.test_case "any other tool error is one fixed sentence" `Quick

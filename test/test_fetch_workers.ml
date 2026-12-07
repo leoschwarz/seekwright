@@ -1,6 +1,7 @@
 (* The fetch path with its extraction off the loop: the parse that holds the
-   loop open, the overrunning parse refused with the deadline sentence, and the
-   chain budget answering when no parse deadline is set.
+   loop open, the overrunning parse refused with the deadline sentence, the
+   chain budget answering when no parse deadline is set, and an oversized
+   worker answer failing the fetch via [~max_result_bytes].
    Same loopback fixture and [Policy.with_endpoints] grant as
    [test_fetch_http.ml], with the pool from [test_extract_pool.ml] wired into
    the fetcher exactly as the factory wires it ([~workers] beside
@@ -74,11 +75,13 @@ let fixture _conn _request _body =
    built into the fetcher and closed as the factory does. [~parse_timeout] is
    handed to [Fetcher.make] beside [~workers]; the case that sets no parse
    deadline is the chain-budget position, where the whole-request bound is
-   the only one.
+   the only one. [~max_result_bytes] caps the worker-to-parent IPC payload so an
+   oversized extraction result surfaces as a worker exchange failure.
 
    The pool is closed with the grinder released first: [close] waits for
    running jobs, and a case that refused a 5s grind must not wait it out. *)
-let with_worker_fetch ?parse_timeout ?(busy = false) ?(grind = 0.5) ?(workers = 1) f =
+let with_worker_fetch ?parse_timeout ?(busy = false) ?(grind = 0.5) ?(workers = 1) ?max_result_bytes
+    f =
   Eio_main.run (fun env ->
       Eio.Switch.run (fun sw ->
           let socket =
@@ -112,7 +115,8 @@ let with_worker_fetch ?parse_timeout ?(busy = false) ?(grind = 0.5) ?(workers = 
               | Ok decision -> (
                   match
                     K.make ~workers ~net:env#net ~mono_clock:(Eio.Stdenv.mono_clock env)
-                      ~dir:(Filename.get_temp_dir_name ()) ~extractor:(grinder_backend g) ()
+                      ~dir:(Filename.get_temp_dir_name ()) ~extractor:(grinder_backend g)
+                      ?max_result_bytes ()
                   with
                   | Error message -> A.failf "extract pool: %s" message
                   | Ok pool ->
@@ -222,6 +226,19 @@ let test_an_in_time_parse_returns_the_page () =
       | Ok page -> A.(check string "page text" "extracted" page.F.text)
       | Error e -> A.failf "fetch: %s" (render e))
 
+(* [~max_result_bytes:1] forces any extracted payload over the worker-to-parent
+   IPC ceiling without building a multi-megabyte document, pinning that a
+   worker exchange failure surfaces as [Failed] rather than a partial page. *)
+let test_a_worker_exchange_failure_is_a_fetch_failure () =
+  with_worker_fetch ~grind:0.0 ~max_result_bytes:1 (fun fetcher port _g _clock _mono ->
+      match F.fetch fetcher (doc_url port) ~offset:0 ~max_chars:None with
+      | Error (F.Failed message) ->
+          A.(check string)
+            "the worker exchange failure" "the extraction result exceeded the response ceiling"
+            message
+      | Error e -> A.failf "expected a fetch failure, got: %s" (render e)
+      | Ok _ -> A.failf "an oversized worker answer came back as a page")
+
 let () =
   A.run "fetch_workers"
     [
@@ -235,5 +252,7 @@ let () =
             test_a_chain_budget_cuts_an_unbounded_parse;
           A.test_case "an in-time parse returns the page" `Quick
             test_an_in_time_parse_returns_the_page;
+          A.test_case "a worker exchange failure is a fetch failure" `Quick
+            test_a_worker_exchange_failure_is_a_fetch_failure;
         ] );
     ]

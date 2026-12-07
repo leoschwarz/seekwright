@@ -1,6 +1,7 @@
 ; Civil-date arithmetic, in one stdlib-only library: [seekwright.time], wrapped
-; as [Seekwright_time], the third floor under the two big libraries beside
-; [seekwright.text] and [seekwright.wire].
+; as [Seekwright_time], the third stdlib-only library beside [seekwright.text]
+; and [seekwright.wire], linked by [seekwright], its adapters and the CLI but
+; not by [seekwright.fetch].
 ;
 ; It exists because the same Hinnant day-count had six copies here — [lib/usage.ml],
 ; four provider adapters, and [lib/cli/cli_metrics.ml] with the arithmetic inlined

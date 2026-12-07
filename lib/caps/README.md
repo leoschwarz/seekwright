@@ -29,15 +29,17 @@ and widening those operations is visible at registration.** `Authority._ t` is
 abstract with no exposed constructor, its phantom kind (`fs`, `net`) is what
 `Registry.add ~grant` matches a tool's `'caps` against, and each kind has one
 public producer of the confinement decision behind it: `Policy.with_root` for
-`Fs`, `Policy.with_endpoints` / `Policy.with_public_web` for `Net`. `test/should_not_compile/` holds thirteen fixtures whose compiler diagnostics are
-pinned, so "register without a grant", "register with the wrong kind",
-"pattern-match a grant open", "build the confinement record yourself", "register
-the decision instead of the grant", "return an `Mcp_kit.Tool.result`", "call the
-raw filesystem or network operation" and "write the bounds record an operation
-takes" are type errors on this compiler, not conventions. One of them,
-`grant_path.ml`, is the positive half: the intended grant path still type-checks
-for a consumer of the installed package, so those twelve refusals close the
-bypass without breaking the seam.
+`Fs`, `Policy.with_endpoints` / `Policy.with_public_web` for `Net`.
+`test/should_not_compile/` holds thirteen negative fixtures and one positive
+fixture whose compiler diagnostics are pinned, so "register without a grant",
+"register with the wrong kind", "pattern-match a grant open", "build the
+confinement record yourself", "register the decision instead of the grant",
+"return an `Mcp_kit.Tool.result`", "call the raw filesystem or network
+operation" and "write the bounds record an operation takes" are type errors on
+this compiler, not conventions. The positive fixture, `grant_path.ml`, is the
+seam half: the intended grant path still type-checks for a consumer of the
+installed package, so those thirteen refusals close the bypass without breaking
+it.
 
 The low-level layer is sealed two ways, because its records are not equally
 shareable:

@@ -183,17 +183,15 @@ let has_no_slash token = not (String.contains token '/')
 
 (* Where a path-like token lives, given how the tables spell their pointers.
    Every pointer names a module this tree owns, so the rules are the port's
-   layout: [lib/], [bin/] and [test/] keep their own prefix, [fetch/], [factory/]
-   and [providers/] are the [lib/] subtrees the tables name without it,
-   [extractors/] is the backend directory under [lib/fetch/], and a bare name is
-   a [test_] suite or a [lib/] module. The [../../] is the sandbox's: a
-   [dune runtest] runs in the stanza's build directory, so the repository root is
-   two levels up. *)
+   layout: [lib/], [bin/] and [test/] keep their own prefix, [fetch/],
+   [factory/] and [providers/] are the [lib/] subtrees the tables name without
+   it, and a bare name is a [test_] suite or a [lib/] module. The [../../] is
+   the sandbox's: a [dune runtest] runs in the stanza's build directory, so the
+   repository root is two levels up. *)
 let resolve token =
   if starts "lib/" token || starts "bin/" token || starts "test/" token then Some ("../../" ^ token)
   else if starts "fetch/" token || starts "factory/" token || starts "providers/" token then
     Some ("../../lib/" ^ token)
-  else if starts "extractors/" token then Some ("../../lib/fetch/" ^ token)
   else if has_no_slash token then
     if starts "test_" token then Some ("../../test/" ^ token) else Some ("../../lib/" ^ token)
   else None
