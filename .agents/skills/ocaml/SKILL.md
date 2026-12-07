@@ -6,8 +6,8 @@ description: Load this skill for any OCaml work on the ocaml-port branch — the
 # OCaml on the ocaml-port branch
 
 Verified toolchain and API facts for this branch. This file records only what a
-build already proved: what the server is built to do is `VISION.md` and the
-module map in `AGENTS.md`, and the capability layer's own contract is
+build already proved: what the server is built to do is `VISION.md`, the module
+map is `ocaml-docs/architecture.md`, and the capability layer's own contract is
 `lib/caps/README.md`. See "How to append" at the end.
 
 One implementation lives here: the dune workspace (`lib/`, `bin/`, `test/`,
@@ -140,15 +140,14 @@ revision negotiation — the source pin is in `*.opam.template`),
 
 - Plans are living documents: when code settles differently, update the plan in
   the same commit.
-- Commits: one lowercase line, area first (`plans: …`, `caps: …`, `skills: …`).
+- Commits: one lowercase line, area first (`engine: …`, `caps: …`, `skills: …`).
 - Gate before reporting done: `eval $(opam env --switch=default) && dune build
   @fmt @install && dune runtest --force && dune build @doc`.
 - Formatting is pinned by `.ocamlformat` (ocamlformat 0.29.0, `margin = 100`,
   spacing options that preserve the tree's blank lines) and checked by
   `dune build @fmt`, which runs dune's own formatter over the stanzas as well.
-- The twenty-point review checklist and its examples live in
-  `AGENTS.md`'s "Code style and conventions", which carries the rules and the
-  reasons. Use that, not a copy here.
+- The review checklist lives in `CONTRIBUTING.md`'s "Conventions", which carries
+  the rules and the reasons. Use that, not a copy here.
 
 ## Verified gotchas
 

@@ -160,14 +160,16 @@ module Search = struct
             Health.record_success t.health ~reason:"search succeeded" name ();
             Ok outcome)
 
-  let compose_notice t (outcome : Provider.outcome) (name : Config.name) : string option =
+  let compose_notice (candidates : Config.name list) (outcome : Provider.outcome)
+      (name : Config.name) : string option =
     if outcome.Provider.results <> [] || outcome.answer <> None then outcome.notice
     else begin
-      let others = List.filter (fun other -> other <> name) (providers t) in
+      let others = List.filter (fun other -> other <> name) candidates in
       let detail =
         "No results from " ^ name ^ "."
-        ^ (if others <> [] then " Other enabled providers: " ^ String.concat ", " others ^ "."
-           else " " ^ name ^ " is the only enabled provider.")
+        ^ (if others <> [] then
+             " Other providers this search could have tried: " ^ String.concat ", " others ^ "."
+           else " No other provider was in scope for this search.")
         ^ zero_results_advice
       in
       match outcome.notice with
@@ -381,7 +383,10 @@ module Search = struct
           match served with
           | Error refused -> Error refused
           | Ok (outcome, fell_back) ->
-              let notice = compose_notice t outcome outcome.Provider.provider in
+              let candidates =
+                if walking_free then Router.free_walk table else table.Router.effective
+              in
+              let notice = compose_notice candidates outcome outcome.Provider.provider in
               (* Escaped once: the log, the content events and the agent read this object. *)
               let escaped, sanitized =
                 Model.sanitize_provider_result (Provider.to_provider_result outcome)

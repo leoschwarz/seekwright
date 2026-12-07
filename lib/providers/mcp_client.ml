@@ -227,15 +227,26 @@ let read_reply t ~id response =
   let values = List.concat_map (function `List items -> items | value -> [ value ]) values in
   match reply_of ~id values with Some reply -> Ok reply | None -> Error Malformed
 
-let contains_substring ~haystack ~needle =
+let is_word_char c = match c with 'a' .. 'z' | 'A' .. 'Z' | '0' .. '9' | '_' -> true | _ -> false
+
+let contains_word ?(allow_plural = false) ~haystack ~needle () =
   let haystack_length = String.length haystack in
   let needle_length = String.length needle in
+  let at_end_boundary j = j = haystack_length || not (is_word_char haystack.[j]) in
   let rec from i =
     if i + needle_length > haystack_length then false
-    else if String.sub haystack i needle_length = needle then true
+    else if
+      String.sub haystack i needle_length = needle
+      && (i = 0 || not (is_word_char haystack.[i - 1]))
+      && (at_end_boundary (i + needle_length)
+         || allow_plural
+            && i + needle_length < haystack_length
+            && haystack.[i + needle_length] = 's'
+            && at_end_boundary (i + needle_length + 1))
+    then true
     else from (i + 1)
   in
-  needle_length = 0 || from 0
+  needle_length > 0 && from 0
 
 let text_of_result result =
   match Provider.Json.field "content" result with
@@ -256,18 +267,21 @@ let tool_result t result =
   if Provider.Json.is_true_field "isError" result then begin
     let text = String.lowercase_ascii (text_of_result result) in
     if
-      contains_substring ~haystack:text ~needle:"rate"
-      || contains_substring ~haystack:text ~needle:"quota"
-      || contains_substring ~haystack:text ~needle:"429"
+      contains_word ~allow_plural:true ~haystack:text ~needle:"rate" ()
+      || contains_word ~allow_plural:true ~haystack:text ~needle:"quota" ()
+      || contains_word ~haystack:text ~needle:"429" ()
     then Error (Provider.quota_exhausted ~provider:t.provider ~message:rate_limited ())
     else Error (Provider.provider_error ~provider:t.provider tool_reported_error)
   end
   else Ok { text = text_of_result result }
 
+let status_class status = match status with 401 | 403 -> `Auth | 402 | 429 -> `Quota | _ -> `Other
+
 let status_error t status =
-  if status = 401 || status = 403 then Provider.auth_error ~provider:t.provider
-  else if status = 402 || status = 429 then Provider.quota_exhausted ~provider:t.provider ()
-  else Provider.http_status_error ~provider:t.provider status
+  match status_class status with
+  | `Auth -> Provider.auth_error ~provider:t.provider
+  | `Quota -> Provider.quota_exhausted ~provider:t.provider ()
+  | `Other -> Provider.http_status_error ~provider:t.provider status
 
 let is_success status = status >= 200 && status < 300
 
@@ -297,7 +311,8 @@ let connect t =
         | Error failure ->
             Error (handshake_error t ~timed_out:(Caps.Error.kind failure = Caps.Error.Timeout))
         | Ok response -> (
-            if response.status <> 200 then Error (handshake_error t ~timed_out:false)
+            if status_class response.status <> `Other then Error (status_error t response.status)
+            else if response.status <> 200 then Error (handshake_error t ~timed_out:false)
             else
               match read_reply t ~id response with
               | Error _ | Ok `Rpc_error -> Error (handshake_error t ~timed_out:false)

@@ -8,9 +8,9 @@ lands in the `ocaml-docs/` page that owns the fact, beside the reasoning it
 rests on.
 
 Bug reports, provider adapters, documentation corrections and small behaviour
-fixes are all welcome. [`AGENTS.md`](AGENTS.md) is the source of truth for how
-this repository is written; this file is the shorter path to the same
-conventions, plus the commands CI runs.
+fixes are all welcome. This file owns the contribution workflow and the review
+checklist; [`AGENTS.md`](AGENTS.md) is only the bootstrap that points at the
+owners of each fact.
 
 ## Where to send what
 
@@ -139,11 +139,19 @@ Where a test belongs:
 
 ## Conventions
 
-The whole list is in [`AGENTS.md`](AGENTS.md); the comment rules are
-[`.agents/skills/comment-discipline/SKILL.md`](.agents/skills/comment-discipline/SKILL.md)
-and the toolchain facts are
-[`.agents/skills/ocaml/SKILL.md`](.agents/skills/ocaml/SKILL.md). The ones that
-catch people:
+The review checklist is this section; the comment rules (including provenance
+comments) are
+[`.agents/skills/comment-discipline/SKILL.md`](.agents/skills/comment-discipline/SKILL.md),
+the toolchain facts are
+[`.agents/skills/ocaml/SKILL.md`](.agents/skills/ocaml/SKILL.md), library
+direction is in [`ocaml-docs/architecture.md`](ocaml-docs/architecture.md), and
+the gate pins are in [`ocaml-docs/testing.md`](ocaml-docs/testing.md).
+
+- **Commit messages** are one lowercase line, area first (`engine: …`,
+  `docs: …`, `test: …`), with a body only when the subject line would drop a
+  constraint a reader of the diff needs.
+
+The selection below covers the conventions that most often catch people:
 
 - **Every interface is an `.mli`.** A module's surface is what its signature
   says; a helper that has no place in it stays private.
@@ -162,6 +170,10 @@ catch people:
   `search.answer`, `fetch.content`), never extra fields on `search.ok` or
   `fetch.ok` — `max_results` is chosen by the calling model and must not decide
   how long a log line gets.
+- **Log and journal field names are part of the contract.**
+  `test/log_guard/field_sets.ml` pins the field set of the two decision lines,
+  and the usage journal's field set is frozen and pinned — a new field is a
+  reviewed change that moves the pin, never a silent addition.
 - **An unhonourable constraint must be reported, not dropped.** An adapter that
   cannot apply a filter the caller passed names it in the result's `notice`;
   silence there is a silently dropped filter.
@@ -171,21 +183,15 @@ catch people:
 ## Documentation
 
 Docs live with the reason for a thing, not next to it, and
-[`ocaml-docs/`](ocaml-docs/) is the whole tree: `configuration.md` and
-A docs change gets the same review as a code change: `test/test_config.ml` loads
+[`ocaml-docs/`](ocaml-docs/) is the whole tree. A docs change gets the same
+review as a code change: `test/test_config.ml` loads
 `ocaml-docs/reference-config.md`'s TOML example and Secrets block, and the role
 tables of `ocaml-docs/deploying.md`, through the real loader — so a page cannot
-offer a key or a table the parser refuses. The key counts themselves are frozen:
-`ocaml-tools/surface.expected` pins 49 section keys over 6 tables and 12
-per-provider keys, and the frozen-vocabulary cases near the end of
-`test_config.ml` write the known names out rather than recomputing them, so a
-widened set fails there before it reaches a reviewer.
-authorised it (a draft pull request).
-
-A docs change gets the same review as a code change: `test/test_config.ml` loads
-the configuration reference's example through the real loader and pins the
-key/section vocabulary of every page against the parser's own tables, so those
-pages cannot drift from what the code accepts.
+offer a key or a table the parser refuses. The frozen counts live in
+`ocaml-tools/surface.expected`, not in prose; `ocaml-docs/configuration.md`
+names the keys and `ocaml-docs/testing.md` names the pins. A decision that is
+not in code yet is a draft pull request; once it is in code, the page that owns
+the fact states it.
 
 ## Adding a provider
 

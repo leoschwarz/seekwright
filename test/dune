@@ -306,7 +306,7 @@
   test_support))
 
 ; F4.1: the provider registry. The suite reads the table itself for all
-; seventeen names — price, floor, endpoint, probe, credential — so
+; eighteen names — price, floor, endpoint, probe, credential — so
 ; the row is what is under test, not the adapter beside it. Grants are
 ; constructed and never dialled, and [unix] is only the environment variable a
 ; keyless row must prove it ignores.
@@ -616,7 +616,9 @@
   eio
   eio_main
   unix
-  yojson))
+  yojson)
+ (deps
+  (glob_files ../lib/usage.ml)))
 
 ; P5: the search engine. The stub providers are [Provider.S] modules closing over
 ; mutable state, the log is an injected sink, and one case drives a real adapter

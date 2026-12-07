@@ -961,12 +961,12 @@ let a_zero_results_notice_names_the_other_providers () =
   in
   let notice = Option.value ~default:"" r.Model.notice in
   includes "the fact" "No results from serper." notice;
-  includes "the alternatives" "Other enabled providers: linkup." notice;
+  includes "the alternatives" "Other providers this search could have tried: linkup." notice;
   includes "the advice" "rephrase" notice
 
 let a_solo_provider_zero_results_says_it_is_alone () =
   let r = served (make_engine [ rig ~results:(`List []) () ]) (query "asdkjhasdkjh") in
-  includes "the fact" "serper is the only enabled provider."
+  includes "the fact" "No other provider was in scope for this search."
     (Option.value ~default:"" r.Model.notice)
 
 let an_answered_zero_result_gets_no_notice () =
@@ -1004,7 +1004,38 @@ let a_fallback_serving_zero_results_names_the_fallback () =
   let notice = Option.value ~default:"" r.Model.notice in
   includes "the walk is named first" "serper failed (upstream 503); served by linkup instead" notice;
   includes "the diagnostic names the fallback" "; No results from linkup." notice;
-  includes "the alternatives name the default" "Other enabled providers: serper." notice
+  includes "the alternatives name the default"
+    "Other providers this search could have tried: serper." notice
+
+let a_permitted_zero_results_notice_names_only_the_permitted_provider () =
+  let r =
+    served
+      (make_engine ~permitted:[ "serper" ]
+         [ rig ~name:"serper" ~results:(`List []) (); rig ~name:"linkup" () ])
+      ~provider:"serper" (query "asdkjhasdkjh")
+  in
+  let notice = Option.value ~default:"" r.Model.notice in
+  includes "the fact" "No results from serper." notice;
+  includes "the permitted set is the candidate set"
+    "No other provider was in scope for this search." notice;
+  excludes "the permitted-out provider is not named" "linkup" notice
+
+let a_free_zero_results_notice_names_only_the_free_walk () =
+  let r =
+    served
+      (make_engine ~default:"serper"
+         [
+           rig ~name:"exa:free" ~results:(`List []) ();
+           rig ~name:"tinyfish" ();
+           rig ~name:"serper" ();
+         ])
+      ~mode:Router.Free (query "asdkjhasdkjh")
+  in
+  let notice = Option.value ~default:"" r.Model.notice in
+  includes "the fact" "No results from exa:free." notice;
+  includes "the free walk is the candidate set"
+    "Other providers this search could have tried: tinyfish." notice;
+  excludes "the paid provider is not named" "serper" notice
 
 let a_search_records_cost_and_latency () =
   let board = make_engine [ rig () ] in
@@ -1470,6 +1501,10 @@ let zero_results_cases =
       an_adapter_notice_is_joined_with_the_zero_notice;
     A.test_case "a fallback serving zero results names the fallback" `Quick
       a_fallback_serving_zero_results_names_the_fallback;
+    A.test_case "a permitted zero-results notice names only the permitted provider" `Quick
+      a_permitted_zero_results_notice_names_only_the_permitted_provider;
+    A.test_case "a free zero-results notice names only the free walk" `Quick
+      a_free_zero_results_notice_names_only_the_free_walk;
   ]
 
 let observability_cases =

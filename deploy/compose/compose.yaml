@@ -15,14 +15,14 @@ services:
     # The published image: the version tag is the pin, :latest moves with it.
     # `docker compose pull` fetches it; `up --build` builds the same image from
     # this checkout instead.
-    image: ghcr.io/leoschwarz/seekwright:${SEEKWRIGHT_TAG:-0.2.0-rc1}
+    image: ghcr.io/leoschwarz/seekwright:${SEEKWRIGHT_TAG:-0.2.0-rc3}
     build:
       context: ../..
       dockerfile: Containerfile.ocaml
       # The build stage refuses a version that is not dune-project's (version), so
       # a SEEKWRIGHT_TAG override has to name a release, not `latest`.
       args:
-        SEEKWRIGHT_VERSION: "${SEEKWRIGHT_TAG:-0.2.0-rc1}"
+        SEEKWRIGHT_VERSION: "${SEEKWRIGHT_TAG:-0.2.0-rc3}"
     command: ["--http", "--host", "0.0.0.0", "--allowed-host", "${SEEKWRIGHT_PUBLISH:-127.0.0.1}:8000"]
     restart: unless-stopped
     volumes:
@@ -41,7 +41,7 @@ services:
     # The same image name as `search`, no build block of its own: the build above
     # tags it, so `up --build` compiles once and both services start from it.
     # No env_file here by design — the fetch role dispatches no provider.
-    image: ghcr.io/leoschwarz/seekwright:${SEEKWRIGHT_TAG:-0.2.0-rc1}
+    image: ghcr.io/leoschwarz/seekwright:${SEEKWRIGHT_TAG:-0.2.0-rc3}
     command: ["--http", "--host", "0.0.0.0", "--allowed-host", "${SEEKWRIGHT_PUBLISH:-127.0.0.1}:8001"]
     restart: unless-stopped
     volumes:

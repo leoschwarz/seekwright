@@ -76,7 +76,7 @@ let config () =
   | Ok config -> config
   | Error message -> A.failf "the fixture config was refused: %s" message
 
-let app ?api_key () : Server.app =
+let app ?api_key ?(allowed_hosts = []) () : Server.app =
   let config = config () in
   let search =
     Engine.Search.create config
@@ -96,7 +96,7 @@ let app ?api_key () : Server.app =
     agent = None;
     started_at = 40.0;
     mono_now = (fun () -> 42.5);
-    allowed_hosts = [];
+    allowed_hosts;
     api_key;
     health = None;
   }
@@ -128,17 +128,17 @@ let many_headers count =
 
 let healthz_request = "GET /healthz HTTP/1.1\r\nHost: localhost\r\n\r\n"
 
-let post_mcp ?(headers = []) body =
+let post_mcp ?(headers = []) ?(host = "localhost") ?authorization body =
   let header_lines =
-    List.map (fun (name, value) -> Printf.sprintf "%s: %s\r\n" name value) headers
+    Printf.sprintf "Host: %s\r\n" host
+    :: List.map (fun (name, value) -> Printf.sprintf "%s: %s\r\n" name value) headers
+    @
+    match authorization with
+    | None -> []
+    | Some value -> [ Printf.sprintf "authorization: %s\r\n" value ]
   in
   Printf.sprintf
-    "POST /mcp HTTP/1.1\r\n\
-     Host: localhost\r\n\
-     content-type: application/json\r\n\
-     content-length: %d\r\n\
-     %s\r\n\
-     %s"
+    "POST /mcp HTTP/1.1\r\ncontent-type: application/json\r\ncontent-length: %d\r\n%s\r\n%s"
     (String.length body) (String.concat "" header_lines) body
 
 let legacy_tools_list = {|{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{}}|}
@@ -250,7 +250,7 @@ let fake_clock () =
 
 (* One listener per case: [Eio.Net.run_server] accepts, and each accepted
    connection is handed to the one driver under test — nothing else wraps it. *)
-let with_connection ~app ~clock f =
+let with_connection ?stopping ~app ~clock f =
   Eio_main.run @@ fun env ->
   Eio.Switch.run @@ fun sw ->
   let net = Eio.Stdenv.net env in
@@ -268,7 +268,9 @@ let with_connection ~app ~clock f =
         ~on_error:(fun _ -> ())
         socket
         (fun flow peer ->
-          Server.serve_connection ~clock ~log:(fun _ _ _ -> ()) ~app ~server ~flow ~peer ()));
+          Server.serve_connection ?stopping ~clock
+            ~log:(fun _ _ _ -> ())
+            ~app ~server ~flow ~peer ()));
   Fun.protect ~finally:(fun () -> Eio.Promise.resolve resolve_stop ()) (fun () -> f sw env port)
 
 let connect ~sw env port =
@@ -481,6 +483,44 @@ let bearer_auth_guards_mcp_on_the_wire () =
   let healthz = one_shot ~sw env port healthz_request in
   A.(check string) "healthz needs no token" "HTTP/1.1 200 OK" (status_of healthz)
 
+let every_keep_alive_mcp_request_is_guarded () =
+  let app = app ~api_key:"secret" ~allowed_hosts:[ "localhost" ] () in
+  with_connection ~app ~clock:(fun env -> Eio.Stdenv.mono_clock env) @@ fun sw env port ->
+  let flow = connect ~sw env port in
+  let reader = Eio.Buf_read.of_flow flow ~max_size:1_000_000 in
+  send flow (post_mcp ~authorization:"Bearer secret" legacy_tools_list);
+  let status, _, _ = read_response reader in
+  A.(check string) "the first authorized request is served" "HTTP/1.1 200 OK" status;
+  send flow (post_mcp legacy_tools_list);
+  let status, _, body = read_response reader in
+  A.(check string) "a later request without a token is refused" "HTTP/1.1 401 Unauthorized" status;
+  A.(check bool) "and the tool list never ran" false (contains ~haystack:body ~needle:"search");
+  send flow (post_mcp ~host:"evil.example" legacy_tools_list);
+  let status, _, body = read_response reader in
+  A.(check string) "a later unlisted Host is refused" "HTTP/1.1 421 Status 421" status;
+  A.(check bool)
+    "with the Host refusal" true
+    (contains ~haystack:body ~needle:"Invalid Host header");
+  Eio.Flow.close flow
+
+let mcp_work_is_refused_during_the_drain () =
+  let stopping = ref false in
+  let app = app ~api_key:"secret" () in
+  with_connection ~stopping:(fun () -> !stopping) ~app ~clock:(fun env -> Eio.Stdenv.mono_clock env)
+  @@ fun sw env port ->
+  let flow = connect ~sw env port in
+  let reader = Eio.Buf_read.of_flow flow ~max_size:1_000_000 in
+  send flow (post_mcp ~authorization:"Bearer secret" legacy_tools_list);
+  let status, _, _ = read_response reader in
+  A.(check string) "work before the stop is served" "HTTP/1.1 200 OK" status;
+  stopping := true;
+  send flow (post_mcp ~authorization:"Bearer secret" legacy_tools_list);
+  let status, _, body = read_response reader in
+  A.(check string)
+    "fresh MCP work during the drain is refused" "HTTP/1.1 503 Service Unavailable" status;
+  A.(check bool) "with the stopping body" true (contains ~haystack:body ~needle:"stopping");
+  Eio.Flow.close flow
+
 let an_unterminated_head_meets_the_injected_timeout () =
   (* The client connects and never sends a head. The fake clock's
      [sleep_until] returns immediately, so the timeout fires at once and the
@@ -583,6 +623,10 @@ let () =
             an_unlisted_origin_is_refused_on_mcp;
           A.test_case "bearer auth guards /mcp on the wire" `Quick
             bearer_auth_guards_mcp_on_the_wire;
+          A.test_case "every keep-alive MCP request is guarded" `Quick
+            every_keep_alive_mcp_request_is_guarded;
+          A.test_case "MCP work is refused during the drain" `Quick
+            mcp_work_is_refused_during_the_drain;
           A.test_case "an unterminated head meets the injected timeout" `Quick
             an_unterminated_head_meets_the_injected_timeout;
           A.test_case "an over-cap keep-alive head is refused" `Quick

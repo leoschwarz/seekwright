@@ -345,6 +345,16 @@ let json_readers_drop_the_wrong_shape () =
   (* [true] is not a number: Python's [isinstance(value, bool)] arm. *)
   check_opt_number "a bool is not a number" None (Provider.Json.number_field "flag" record);
   check_opt_number "a string is not a number" None (Provider.Json.number_field "title" record);
+  (* Direct-reader probe for the [Intlit] arm: Yojson parses [1e400] as [Float infinity], so the
+     overflowing-[Intlit] branch is only reachable via a constructed AST node. *)
+  check_opt_number "an infinite Intlit AST node is not a number" None
+    (Provider.Json.number (`Intlit "1e400"));
+  check_opt_number "a parsed 1e400 float is not a number" None
+    (Provider.Json.number_field "score" (Yojson.Safe.from_string {|{"score": 1e400}|}));
+  check_opt_number "an infinite float is not a number" None
+    (Provider.Json.number (`Float (Float.of_string "inf")));
+  check_opt_number "a NaN float is not a number" None
+    (Provider.Json.number (`Float (Float.of_string "nan")));
   check_bool "a missing key reads as null, so readers chain" true
     (Provider.Json.field "absent" record = `Null);
   check_bool "present and true" true (Provider.Json.is_true_field "flag" record);

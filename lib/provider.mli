@@ -133,11 +133,12 @@ module Json : sig
   val is_true_field : string -> Yojson.Safe.t -> bool
   (** The payload readers an adapter's parse writes with. A provider documents a field as a string
       and nothing enforces it, so every reader here answers [None] for "absent {i or} not that
-      shape" — the same rule as Python's [isinstance] guards, and for the same reason: shape drift
-      drops a field, it does not raise out of the engine's provider-error handling. [number] refuses
-      a [Bool], as Python's [isinstance(value, bool)] arm does: a JSON [true] is not the number a
-      [score] claims to be. [field] answers [Null] for a missing key or a non-object, which is what
-      makes those readers chain instead of threading an option. *)
+      shape": shape drift drops a field rather than raising out of the engine's provider-error
+      handling. [number] refuses [Bool] (a JSON [true] is not a score) and refuses non-finite floats
+      ([inf], [-inf], [nan]); Python's [isinstance(value, (int, float))] guard accepted them, but no
+      corpus case feeds one, so this strictness carries no golden and is pinned by
+      `test_provider.ml`'s direct-reader cases. [field] answers [Null] for a missing key or a
+      non-object, which is what makes those readers chain instead of threading an option. *)
 end
 
 (** {1 Reaching the endpoint} *)

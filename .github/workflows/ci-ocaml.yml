@@ -99,7 +99,7 @@ jobs:
       - name: check the formatting
         run: opam exec -- dune build @fmt
 
-      # The ordinary gate from AGENTS.md, command for command.
+      # The ordinary gate from ocaml-docs/testing.md, command for command.
       - name: build @install
         run: opam exec -- dune build @install
 

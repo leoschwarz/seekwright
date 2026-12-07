@@ -2,7 +2,7 @@
    per name, and every other fact about a name — its price, its timeout floor,
    its endpoint, its probe, where its key rides — sat somewhere else, so the
    only way to check those facts was to read a builder. Now they are one row per
-   name, and this suite asks all seventeen rows the same questions.
+   name, and this suite asks all eighteen rows the same questions.
 
    Nothing here opens a provider socket: the rows are read as data, and the
    construction cases build grants without dialling them, as [test_routing_sets]
@@ -78,7 +78,7 @@ let show_endpoint (endpoint : Caps.Policy.endpoint) =
     endpoint.Caps.Policy.host
     (match endpoint.Caps.Policy.port with Some port -> ":" ^ string_of_int port | None -> "")
 
-let the_rows_are_the_frozen_seventeen () =
+let the_rows_are_the_eighteen () =
   A.(
     check (list string) "row names == known_providers"
       (List.sort String.compare Config.known_providers)
@@ -954,7 +954,7 @@ let a_config_correction_reaches_the_quoted_figure () =
       (Registry.price (row_of "anysearch") (entry_of "anysearch") 5))
 
 (* Permission narrowing is a routing decision, not a construction one: the table
-   holds the same seventeen rows whatever [permitted_providers] says, and a built
+   holds the same eighteen rows whatever [permitted_providers] says, and a built
    but unpermitted name is still built so the router can refuse it by name at call
    time ([test_router] pins that sentence). Pinned here because a row that
    filtered itself by permission would turn a runtime refusal into a startup
@@ -997,7 +997,7 @@ let () =
     [
       ( "table",
         [
-          A.test_case "the rows are the frozen seventeen" `Quick the_rows_are_the_frozen_seventeen;
+          A.test_case "the rows are the frozen eighteen" `Quick the_rows_are_the_eighteen;
           A.test_case "every name has a row, built or deferred" `Quick
             every_name_has_a_row_built_or_deferred;
         ] );

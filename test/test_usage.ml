@@ -473,6 +473,36 @@ let since_is_the_earliest_timestamp () =
   search ~ms:1 ~cost:0.0 ~results:0 rec_;
   A.(check bool) "the first line sets it" true (not (is_null (get "since" (Usage.snapshot rec_))))
 
+let since_uses_the_instant_not_the_spelling () =
+  with_journal
+    ~content:
+      (journal
+         [
+           search_line "2026-01-01T08:00:00+00:00";
+           search_line ~provider:"earlier-instant-later-spelling" "2026-01-01T00:00:00+09:00";
+         ])
+    "since_instants"
+  @@ fun _file open_rec ->
+  let snap = Usage.snapshot (open_rec ()) in
+  A.(check string)
+    "the earlier instant wins, not the earlier spelling" "2025-12-31T15:00:00+00:00"
+    (str (get "since" snap))
+
+let since_reads_a_compact_utc_offset () =
+  with_journal
+    ~content:
+      (journal
+         [
+           search_line "2026-01-01T02:00:00+0530";
+           search_line ~provider:"later-instant-utc" "2026-01-01T00:00:00+00:00";
+         ])
+    "since_compact_offset"
+  @@ fun _file open_rec ->
+  let snap = Usage.snapshot (open_rec ()) in
+  A.(check string)
+    "the compact offset is four digits, not a dropped hour" "2025-12-31T20:30:00+00:00"
+    (str (get "since" snap))
+
 let endpoints snap = get "endpoints" snap
 let one_endpoint snap =
   match items (get "providers" (endpoints snap)) with
@@ -862,6 +892,76 @@ let append_failure_is_logged_once_then_the_writer_gives_up () =
   A.(check int) "and the aggregates kept counting" 2 (int (get "searches" (get "totals" snap)));
   Unix.chmod file 0o644
 
+let a_cancelled_append_rethrows_without_disabling_the_journal () =
+  let lines = ref [] in
+  with_journal "cancelled_append" @@ fun file _open_rec ->
+  Eio_main.run @@ fun env ->
+  (* There is no public seam that can force [Cancelled] out of a journal
+     append, so the test raises one from [open_out] itself: armed after
+     [Usage.create] returns, the cancellation lands on the append and nowhere
+     else. The wrapper bypasses any public wrapping API and builds on Eio's
+     internal [Eio.Resource.T] / [handler] representation — an Eio upgrade
+     that reshapes it fails far from the behaviour under test. [split] and
+     [join] delegate to the process's own filesystem handle; every other
+     operation goes through the wrapper. *)
+  let armed = ref false in
+  let real_dir = fst (env#fs : Eio.Fs.dir_ty Eio.Path.t) in
+  let module Cancel_on_append_dir : Eio.Fs.Pi.DIR with type t = Eio.Fs.dir_ty Eio.Resource.t =
+  struct
+    type t = Eio.Fs.dir_ty Eio.Resource.t
+
+    let p d path = (d, path)
+    let open_in d ~sw ~follow path = Eio.Path.open_in ~sw ~follow (p d path)
+
+    let open_out d ~sw ~follow ~append ~create path =
+      if !armed then raise (Eio.Cancel.Cancelled (Failure "cancelled during append"))
+      else Eio.Path.open_out ~sw ~follow ~append ~create (p d path)
+
+    let mkdir d ~perm path = Eio.Path.mkdir ~perm (p d path)
+    let open_subtree d ~sw path = fst (Eio.Path.open_subtree ~sw (p d path))
+    let read_dir d path = Eio.Path.read_dir (p d path)
+    let with_dir_entries d path f = Eio.Path.with_dir_entries (p d path) f
+    let stat d ~follow path = Eio.Path.stat ~follow (p d path)
+    let unlink d path = Eio.Path.unlink (p d path)
+    let rmdir d path = Eio.Path.rmdir (p d path)
+    let rename d src dst_dir dst = Eio.Path.rename (p d src) (dst_dir, dst)
+    let read_link d path = Eio.Path.read_link (p d path)
+    let symlink ~link_to d path = Eio.Path.symlink ~link_to (p d path)
+    let chmod d ~follow ~perm path = Eio.Path.chmod ~follow ~perm (p d path)
+    let chown ~follow ?uid ?gid d path = Eio.Path.chown ~follow ?uid ?gid (p d path)
+    let pp f _d = Format.pp_print_string f "cancel_on_append_dir"
+    let native d path = Eio.Path.native (p d path)
+    let split path =
+      match Eio.Path.split (env#fs |> fst, path) with
+      | Some ((_, parent), name) -> Some (parent, name)
+      | None -> None
+    let join a b = snd Eio.Path.((env#fs |> fst, a) / b)
+  end
+  in
+  let wrapped_fs : Eio.Fs.dir_ty Eio.Path.t =
+    ( Eio.Resource.T
+        (real_dir, Eio.Resource.handler [ H (Eio.Fs.Pi.Dir, (module Cancel_on_append_dir)) ]),
+      file )
+  in
+  let rec_ =
+    match Usage.create ~now:clock ~log:(log_of lines) ~history_path:wrapped_fs () with
+    | Ok r -> r
+    | Error m -> A.failf "Usage.create: %s" m
+  in
+  armed := true;
+  let raised_cancelled =
+    try
+      search ~ms:5 rec_;
+      false
+    with Eio.Cancel.Cancelled _ -> true
+  in
+  A.(check bool) "cancellation propagates from append" true raised_cancelled;
+  A.(check int) "no journal_error logged" 0 (List.length (events lines "dashboard.journal_error"));
+  let snap = Usage.snapshot rec_ in
+  A.(check bool)
+    "the journal writer is not marked failed" false
+    (get "failed" (get "journal" snap) = `Bool true)
+
 let a_missing_parent_directory_names_the_path () =
   Eio_main.run @@ fun env ->
   match
@@ -933,7 +1033,7 @@ let the_journal_writes_its_keys_in_the_declared_order () =
     (plain_fetch @ [ "cost_usd"; "run"; "step" ])
     (key_list 3);
   A.(check (list string))
-    "the answer line writes all seventeen keys, always"
+    "the answer line writes all eighteen keys, always"
     [
       "ts";
       "tool";
@@ -1251,7 +1351,7 @@ let a_malformed_figure_is_absent_rather_than_a_zero () =
     ~content:
       (journal
          [
-           (* the same seventeen keys, with three figures that are not figures *)
+           (* the same eighteen keys, with three figures that are not figures *)
            `Assoc
              [
                ("ts", `String (ts now));
@@ -1419,6 +1519,8 @@ let tests =
           a_fresh_recorder_zero_fills_fourteen_days_oldest_first;
         check "today's calls land in today's bucket" todays_calls_land_in_todays_bucket;
         check "since is the earliest timestamp" since_is_the_earliest_timestamp;
+        check "since compares instants, not spellings" since_uses_the_instant_not_the_spelling;
+        check "since reads a compact UTC offset" since_reads_a_compact_utc_offset;
       ] );
     ( "endpoints",
       [
@@ -1464,6 +1566,8 @@ let tests =
         check "corrupt lines are skipped and counted" corrupt_lines_are_skipped_and_counted;
         check "an append failure is logged once, then the writer gives up"
           append_failure_is_logged_once_then_the_writer_gives_up;
+        check "a cancelled append rethrows without disabling the journal"
+          a_cancelled_append_rethrows_without_disabling_the_journal;
         check "a missing parent directory names the path" a_missing_parent_directory_names_the_path;
         check "an unwritable path is a startup error" an_unwritable_path_is_a_startup_error;
         check "the journal writes its keys in the declared order"

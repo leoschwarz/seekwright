@@ -396,6 +396,13 @@ let unauthorized_response () =
     body = "Unauthorized";
   }
 
+let request_guard app ~meth ~path ~host ~authorization : response option =
+  if not (host_gate app ~path ~host) then Some (text_response 421 "Invalid Host header")
+  else if
+    (not (healthz_exempt ~meth ~path)) && not (Auth.authorized ~api_key:app.api_key ~authorization)
+  then Some (unauthorized_response ())
+  else None
+
 let max_body_size = 1_048_576
 
 let parse_json_body body =
@@ -521,27 +528,25 @@ let route_custom ?(stopping = fun () -> false) ?authorization app ~meth ~path ~h
     let origin_ok =
       match origin with None -> true | Some o -> List.mem o (origin_allowlist app.allowed_hosts)
     in
-    if not (host_gate app ~path ~host) then text_response 421 "Invalid Host header"
-    else if
-      (not (healthz_exempt ~meth ~path))
-      && not (Auth.authorized ~api_key:app.api_key ~authorization)
-    then unauthorized_response ()
-    else if path <> "/healthz" && not origin_ok then text_response 403 "Invalid Origin header"
-    else
-      let is_stopping = stopping () in
-      match (meth, path) with
-      | "GET", "/healthz" -> healthz app ~stopping:is_stopping
-      | "POST", "/api/v1/search" -> api_search app ~stopping:is_stopping body
-      | "POST", "/api/v1/fetch" -> api_fetch app ~stopping:is_stopping body
-      | "POST", "/api/v1/answer" -> api_answer app ~stopping:is_stopping body
-      | "GET", "/dashboard" when dashboard_enabled app ->
-          { status = 200; headers = html_content; body = Dashboard_html.dashboard_html }
-      | "GET", "/dashboard/data" when dashboard_enabled app ->
-          if is_stopping then stopping_response () else dashboard_data app
-      | "GET", "/dashboard/metrics" when dashboard_enabled app ->
-          if is_stopping then stopping_response () else dashboard_metrics app
-      | _, path when List.mem path (custom_paths app) -> text_response 405 "Method Not Allowed"
-      | _ -> text_response 404 "Not Found"
+    match request_guard app ~meth ~path ~host ~authorization with
+    | Some response -> response
+    | None -> (
+        if path <> "/healthz" && not origin_ok then text_response 403 "Invalid Origin header"
+        else
+          let is_stopping = stopping () in
+          match (meth, path) with
+          | "GET", "/healthz" -> healthz app ~stopping:is_stopping
+          | "POST", "/api/v1/search" -> api_search app ~stopping:is_stopping body
+          | "POST", "/api/v1/fetch" -> api_fetch app ~stopping:is_stopping body
+          | "POST", "/api/v1/answer" -> api_answer app ~stopping:is_stopping body
+          | "GET", "/dashboard" when dashboard_enabled app ->
+              { status = 200; headers = html_content; body = Dashboard_html.dashboard_html }
+          | "GET", "/dashboard/data" when dashboard_enabled app ->
+              if is_stopping then stopping_response () else dashboard_data app
+          | "GET", "/dashboard/metrics" when dashboard_enabled app ->
+              if is_stopping then stopping_response () else dashboard_metrics app
+          | _, path when List.mem path (custom_paths app) -> text_response 405 "Method Not Allowed"
+          | _ -> text_response 404 "Not Found")
 
 let handle_custom ?stopping ?authorization app ~meth ~path ~host ~origin ~body =
   bounded_response (route_custom ?stopping ?authorization app ~meth ~path ~host ~origin ~body)
@@ -707,7 +712,8 @@ let response_of_wire wire =
           | _ -> None)
       | [] -> None)
 
-let mcp_handler ~allowed_origins server =
+let mcp_handler ?stopping app server =
+  let allowed_origins = origin_allowlist app.allowed_hosts in
   let inner = Mcp_kit_cohttp_eio.handler ~max_body_size ~allowed_origins server in
   Cohttp_eio.Server.make_response_action
     ~callback:(fun conn req body ->
@@ -719,29 +725,53 @@ let mcp_handler ~allowed_origins server =
             `Response
               (Cohttp_eio.Server.respond_string ~status:`Request_entity_too_large ~body:"" ())
           else
-            let req = strip_legacy_protocol_version req raw in
-            let serialized = serialize_request req raw in
-            let source = Eio.Flow.string_source serialized in
-            let reader = Eio.Buf_read.of_flow ~max_size:(String.length serialized + 1) source in
-            let captured = Buffer.create 512 in
-            let rejected =
-              try
-                Eio.Buf_write.with_flow (Eio.Flow.buffer_sink captured) (fun oc ->
-                    Cohttp_eio.Server.callback inner (fst conn) reader oc);
-                false
-              with Mcp_kit_cohttp_eio.Rejected_origin -> true
+            let headers = Http.Request.headers req in
+            let path = Uri.path (Uri.of_string (Http.Request.resource req)) in
+            let meth = Http.Method.to_string (Http.Request.meth req) in
+            let refusal =
+              match
+                request_guard app ~meth ~path ~host:(Http.Header.get headers "host")
+                  ~authorization:(Http.Header.get headers "authorization")
+              with
+              | Some _ as response -> response
+              | None -> (
+                  match stopping with
+                  | Some is_stopping -> if is_stopping () then Some (stopping_response ()) else None
+                  | None -> None)
             in
-            match response_of_wire (Buffer.contents captured) with
-            | Some (version, status, headers, body) ->
-                `Expert
-                  ( Http.Response.make ~version ~status ~headers (),
-                    fun _ic oc ->
-                      Eio.Buf_write.string oc body;
-                      Eio.Buf_write.flush oc;
-                      if rejected then raise Mcp_kit_cohttp_eio.Rejected_origin )
-            | None ->
+            match refusal with
+            | Some refusal ->
+                let refusal = bounded_response refusal in
                 `Response
-                  (Cohttp_eio.Server.respond_string ~status:`Internal_server_error ~body:"" ())))
+                  (Cohttp_eio.Server.respond_string
+                     ~headers:(Http.Header.of_list refusal.headers)
+                     ~status:(Http.Status.of_int refusal.status)
+                     ~body:refusal.body ())
+            | None -> (
+                let req = strip_legacy_protocol_version req raw in
+                let serialized = serialize_request req raw in
+                let source = Eio.Flow.string_source serialized in
+                let reader = Eio.Buf_read.of_flow ~max_size:(String.length serialized + 1) source in
+                let captured = Buffer.create 512 in
+                let rejected =
+                  try
+                    Eio.Buf_write.with_flow (Eio.Flow.buffer_sink captured) (fun oc ->
+                        Cohttp_eio.Server.callback inner (fst conn) reader oc);
+                    false
+                  with Mcp_kit_cohttp_eio.Rejected_origin -> true
+                in
+                match response_of_wire (Buffer.contents captured) with
+                | Some (version, status, header, body) ->
+                    `Expert
+                      ( Http.Response.make ~version ~status ~headers:header (),
+                        fun _ic oc ->
+                          Eio.Buf_write.string oc body;
+                          Eio.Buf_write.flush oc;
+                          if rejected then raise Mcp_kit_cohttp_eio.Rejected_origin )
+                | None ->
+                    `Response
+                      (Cohttp_eio.Server.respond_string ~status:`Internal_server_error ~body:"" ()))
+          ))
     ()
 
 type serve_error = Bind_address_unresolved | Listener_unavailable
@@ -854,17 +884,7 @@ let refuse_response ~clock flow response =
          drain flow;
          Ok ()))
 
-(* One accepted connection: read the request head under the ceiling and the
-   timeout, answer a bounded refusal for what cannot be read, and otherwise hand
-   the replayed connection to the mcp-kit handler for [/mcp] or to
-   {!handle_custom} for everything else. Each driver loops keep-alive itself, so
-   the first request decides the connection. The Host allowlist is applied here,
-   in the surrounding route, because the mcp-kit adapter owns Origin but not
-   Host; [/healthz] is exempt.
-
-   Every refusal carries [connection: close] and the connection ends with this
-   function, so a peer's next request arrives on a fresh connection — which is
-   what makes an over-cap head cost one connection and not the listener. *)
+(* The first head is read here and replayed; the MCP handler rechecks the guards for every later request on this connection. *)
 let serve_connection ?stopping ~clock ~log ~app ~server ~flow ~peer () =
   Eio.Switch.run @@ fun conn_sw ->
   let reader = Http_head.request_reader flow in
@@ -892,36 +912,31 @@ let serve_connection ?stopping ~clock ~log ~app ~server ~flow ~peer () =
         | meth :: _ -> meth
         | [] -> ""
       in
-      if not (host_gate app ~path ~host) then refuse ~clock flow 421 "Invalid Host header"
-      else if
-        (not (healthz_exempt ~meth ~path))
-        && not (Auth.authorized ~api_key:app.api_key ~authorization)
-      then refuse_response ~clock flow (unauthorized_response ())
-      else
-        let replay : Eio.Flow.source_ty Eio.Resource.t =
-          (Eio.Resource.T
-             ( { Replay.prefix = raw; rest = Eio.Buf_read.as_flow reader },
-               Eio.Flow.Pi.source (module Replay) )
-            :> Eio.Flow.source_ty Eio.Resource.t)
-        in
-        let replay_reader = Http_head.request_reader replay in
-        let handler =
-          if path = "/mcp" then
-            mcp_handler ~allowed_origins:(origin_allowlist app.allowed_hosts) server
-          else custom_handler ?stopping app
-        in
-        match
-          Eio.Buf_write.with_flow flow @@ fun oc ->
-          Cohttp_eio.Server.callback handler (conn_sw, peer) replay_reader oc
-        with
-        | () -> ()
-        | exception Eio.Buf_read.Buffer_limit_exceeded ->
-            (* A later request on this keep-alive connection brought a head
+      match request_guard app ~meth ~path ~host ~authorization with
+      | Some response -> refuse_response ~clock flow response
+      | None -> (
+          let replay : Eio.Flow.source_ty Eio.Resource.t =
+            (Eio.Resource.T
+               ( { Replay.prefix = raw; rest = Eio.Buf_read.as_flow reader },
+                 Eio.Flow.Pi.source (module Replay) )
+              :> Eio.Flow.source_ty Eio.Resource.t)
+          in
+          let replay_reader = Http_head.request_reader replay in
+          let handler =
+            if path = "/mcp" then mcp_handler ?stopping app server else custom_handler ?stopping app
+          in
+          match
+            Eio.Buf_write.with_flow flow @@ fun oc ->
+            Cohttp_eio.Server.callback handler (conn_sw, peer) replay_reader oc
+          with
+          | () -> ()
+          | exception Eio.Buf_read.Buffer_limit_exceeded ->
+              (* A later request on this keep-alive connection brought a head
                wider than the ceiling. Nothing was written for it yet, so it
                gets the same bounded refusal the first request would have
                got. *)
-            head_rejected log "too_large";
-            refuse ~clock flow 431 "Request Header Fields Too Large")
+              head_rejected log "too_large";
+              refuse ~clock flow 431 "Request Header Fields Too Large"))
 
 let run_health_monitor (health : health) ~(config : Config.t) ~(sleep : unit -> unit) =
   let tick () =

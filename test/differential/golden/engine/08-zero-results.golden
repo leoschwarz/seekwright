@@ -1,8 +1,9 @@
 area: engine
 case: 08-zero-results
-verification: differential-golden
+verification: explicit-divergence
 oracle: python
 projection: engine
+reason: the port's zero-results notice names the providers this search could have tried (the effective or free-walk candidate set) rather than claiming "enabled" providers; when a search is restricted by permitted_providers or mode=free, enabled providers outside the candidate set are not in scope for that call.
 --- oracle
 attempt serper
 events= search.ok
@@ -11,3 +12,11 @@ provider= serper
 results=0
 titles=
 notice=No results from serper. serper is the only enabled provider. Zero results usually means the phrasing, not an empty web: retry once on a different provider or rephrase before concluding the answer does not exist.
+--- port
+attempt serper
+events= search.ok
+verdict= ok
+provider= serper
+results=0
+titles=
+notice=No results from serper. No other provider was in scope for this search. Zero results usually means the phrasing, not an empty web: retry once on a different provider or rephrase before concluding the answer does not exist.

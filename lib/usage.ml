@@ -51,10 +51,11 @@ let parse_offset (s : string) (i : int) : (int * float) option =
     let sign = match s.[i] with '+' -> 1 | '-' -> -1 | _ -> 0 in
     if sign = 0 then None
     else
-      match (digits s (i + 1) 2, digits s (i + 4) 2, digits s (i + 3) 2) with
+      match (digits s (i + 1) 2, digits s (i + 4) 2, digits s (i + 1) 4) with
       | Some h, Some mi, _ when s.[i + 3] = ':' ->
           Some (i + 6, float_of_int (sign * ((h * 60) + mi) * 60))
-      | _, _, Some hi -> Some (i + 5, float_of_int (sign * ((hi / 100 * 60) + (hi mod 100)) * 60))
+      | _, _, Some hhmm ->
+          Some (i + 5, float_of_int (sign * ((hhmm / 100 * 60) + (hhmm mod 100)) * 60))
       | _ -> None
 
 (* The fractional part of a timestamp: Python reads at most six digits after the
@@ -256,7 +257,7 @@ type t = {
      and the journal-failure sentence name. *)
   journal_native : string option;
   mutable journal_failed : bool;
-  mutable since : string option;
+  mutable since : float option;
   mutable current_day : string option;
   mutable days : (string * day_totals) list;
   mutable providers : (string * provider_totals) list;
@@ -685,8 +686,8 @@ let fold_entry (t : t) (entry : Yojson.Safe.t) : bool =
            cons, and the snapshot shows it in that same newest-first order. *)
             t.recent <- Provider.take t.recent_max (entry :: t.recent);
             (match t.since with
-            | None -> t.since <- Some ts
-            | Some since when ts < since -> t.since <- Some ts
+            | None -> t.since <- Some moment
+            | Some since when moment < since -> t.since <- Some moment
             | _ -> ());
             true
         end
@@ -733,6 +734,7 @@ let append (t : t) (entry : Yojson.Safe.t) : unit =
               Eio.Flow.copy_string (Yojson.Safe.to_string entry ^ "\n") flow)
         with
         | () -> ()
+        | exception (Eio.Cancel.Cancelled _ as exn) -> raise exn
         | exception exn ->
             t.journal_failed <- true;
             emit t Config.Log_warning "dashboard.journal_error"
@@ -1003,7 +1005,7 @@ let snapshot_unlocked (t : t) : Yojson.Safe.t =
   let answers = t.answers in
   `Assoc
     [
-      ("since", match t.since with Some s -> `String s | None -> `Null);
+      ("since", match t.since with Some s -> `String (iso_utc_full s) | None -> `Null);
       ("process_started_at", `String t.process_started_at);
       ( "totals",
         `Assoc

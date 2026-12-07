@@ -50,8 +50,10 @@
  ; [seekwright.text] is the shared codepoint walk (style review H1/H2),
  ; [seekwright.wire] the page records the fetch path produces, and
  ; [seekwright.time] the civil-date arithmetic [usage] shares with the adapters
- ; and the CLI; all three sit under this library because [seekwright.fetch] links
- ; them too and the direction between the two big libraries is fixed.
+ ; and the CLI. [seekwright.text] and [seekwright.wire] sit under this library and
+ ; under [seekwright.fetch] alike — the direction between the two big libraries is
+ ; fixed — while [seekwright.time] sits under this library, its adapters and the
+ ; CLI, but not under [seekwright.fetch].
  (libraries
   seekwright.text
   seekwright.time

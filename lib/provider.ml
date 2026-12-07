@@ -114,9 +114,12 @@ module Json = struct
 
   let number json =
     match json with
-    | `Int n -> Some (float_of_int n)
-    | `Intlit text -> ( match Float.of_string_opt text with Some f -> Some f | None -> None)
-    | `Float f -> Some f
+    | `Int n -> Some (Float.of_int n)
+    | `Intlit text -> (
+        match Float.of_string_opt text with
+        | Some f -> if Float.is_finite f then Some f else None
+        | None -> None)
+    | `Float f -> if Float.is_finite f then Some f else None
     | _ -> None
 
   let field key json =

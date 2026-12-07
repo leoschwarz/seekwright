@@ -3,9 +3,10 @@
 What this project is for, what it will refuse, and which good wins when two collide.
 Every task and decision steers by this page; if a task cannot be reconciled with it, the
 reconciliation is a change to this page in the same pull request: either the task is
-refused, or this page states which goal yields and why. The mechanism is the module
-map in [`AGENTS.md`](AGENTS.md), the open work is the draft pull requests, and every
-name a caller may depend on is printed by `ocaml-tools/surface.ml` and pinned in
+refused, or this page states which goal yields and why. The mechanism is the
+module map in [`ocaml-docs/architecture.md`](ocaml-docs/architecture.md), the
+open work is the draft pull requests, and every name a caller may depend on is
+printed by `ocaml-tools/surface.ml` and pinned in
 [`ocaml-tools/surface.expected`](ocaml-tools/surface.expected).
 
 ## Possibilities

@@ -491,16 +491,35 @@ let scan_tag_end s i =
    with Exit -> ());
   (!j, !self_closing)
 
-let find_sub_ignore_case s needle from =
-  let n = String.length s and m = String.length needle in
-  let lower = String.map ascii_lower_char s in
+let find_sub_lower lower needle from =
+  let n = String.length lower and m = String.length needle in
   let rec go i =
     if i + m > n then None else if String.sub lower i m = needle then Some i else go (i + 1)
   in
   go from
 
+let find_close_tag lower name from =
+  let needle = "</" ^ name in
+  let n = String.length lower and m = String.length needle in
+  let rec go i =
+    match find_sub_lower lower needle i with
+    | None -> None
+    | Some cpos ->
+        let j = cpos + m in
+        if
+          j < n
+          &&
+          match lower.[j] with
+          | ' ' | '\t' | '\n' | '\r' | '\012' | '/' | '>' -> true
+          | _ -> false
+        then Some cpos
+        else go (cpos + 1)
+  in
+  go from
+
 let tokenize (s : string) : event list =
   let n = String.length s in
+  let lower = lazy (String.map ascii_lower_char s) in
   let out = ref [] in
   let emit e = out := e :: !out in
   let rec go i =
@@ -523,7 +542,7 @@ let tokenize (s : string) : event list =
       | '!' ->
           if String.length s >= i + 4 && String.sub s i 4 = "<!--" then
             (* A comment never reaches [handle_data]. *)
-            match find_sub_ignore_case s "-->" (i + 4) with
+            match find_sub_lower (Lazy.force lower) "-->" (i + 4) with
             | Some e -> go (e + 3)
             | None -> go n
           else
@@ -560,7 +579,7 @@ let tokenize (s : string) : event list =
           (* [script]/[style] are CDATA elements in the original: their content
              is raw text up to the matching end tag, never parsed for tags. *)
           if (not self_closing) && (name = "script" || name = "style") then (
-            let close = find_sub_ignore_case s ("</" ^ name) end_ in
+            let close = find_close_tag (Lazy.force lower) name end_ in
             match close with
             | Some cpos ->
                 emit (Data (String.sub s end_ (cpos - end_)));

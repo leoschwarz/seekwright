@@ -3,7 +3,19 @@
 Read this before moving a deployment from the Python implementation to the OCaml
 one. The tool surface is the same; the runtime, the extraction backend and two
 config keys are not. Every claim here names a symbol in this tree, and the
-differences that reach a caller are pinned by goldens, not by prose.
+differences the differential corpus exercises are pinned by goldens, not by
+prose.
+
+## Status labels are governed
+
+This port is a **production candidate**, with the exclusions disclosed on
+this page: no PDF page text (measured, not incidental); the extraction backend
+is this port's own `stdlib` reader and `trafilatura` is refused by name; live
+verification covers only the keyless names and two fetch cases, and every keyed
+name is announced untested; and there is no outbound proxy. Calling the port a
+*limited production release* is a maintainer decision, not a branch one, and it
+carries the PDF exclusion with the label. "Full behavioural parity" is not a
+claim this tree may make while that exclusion stands.
 
 ## Same surface, one guard for both trees
 
@@ -94,6 +106,11 @@ TOML's own float literals survive the cut: `inf`, `+inf` and `-inf` are read (th
 loader rewrites them to an overflowing decimal float, which the parser reads and
 which lands on the same value). A bare `nan` is refused — `tomllib` plus pydantic
 handed a NaN to the same key, and no bound in this file can be satisfied by one.
+On the provider payload side, `Provider.Json.number` also refuses non-finite
+floats (`inf`, `-inf`, `nan`), which Python's `isinstance(value, (int, float))`
+guard accepts. No corpus case feeds this reader a non-finite number, so the
+strictness has no golden and no row in `divergences.tsv`: it is pinned by
+`test_provider.ml`'s direct-reader cases rather than by a snapshot.
 
 ## Live verification is thinner than the shipped surface
 
@@ -119,8 +136,9 @@ their dates are the live-run table in [`live-tests.md`](live-tests.md).
   `SSL_CERT_FILE` when set. A missing store is a startup failure, not a handshake
   failure, and there is no accept-any path.
 - **The RNG is installed at startup.** `bin/main.ml` calls
-  `Mirage_crypto_rng_unix.use_default ()` before flag parsing, because a missing
-  generator would otherwise surface at TLS handshake time.
+  `Mirage_crypto_rng_unix.use_default ()` after flag parsing and before grant
+  construction, because a missing generator would otherwise surface at TLS
+  handshake time.
 
 ## What a caller cannot tell apart
 
