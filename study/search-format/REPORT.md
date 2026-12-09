@@ -48,6 +48,12 @@ recall loss".
   `answer` still render pretty JSON.
 - Numbering is one-based by position and matches the `answer` prompt's `[n]`
   handles; the same numbering the `answer` tool already used.
+- Every field that reaches the block is collapsed onto one line, so a
+  provider-written newline or a value shaped like `[3]` cannot forge a wrapper
+  line or a numbered block. A score is written in the shortest text that reads
+  back as the same double (`0.81`, not `0.8100000000000001`), which is the
+  text the B′ bytes below were counted on: the shipped block and the measured
+  B′ payload are the same bytes on all 28 cases.
 - `test/test_p8_server.ml` pins the exact text block and the unchanged
   `structuredContent`; `README.md` states the text block shape.
 

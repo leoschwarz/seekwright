@@ -208,6 +208,12 @@ single-model-snapshot decision study, not a powered equivalence result.
   from the run-time corpus by one field each. `REPORT.md` recomputes the payload
   table from the committed corpus and records the 15-token/arm delta; no gate
   verdict changes.
+- Score text: the shipped renderer wrote a score with the JSON encoder's
+  spelling (`0.8100000000000001`), while the B′ renderer the bytes were counted
+  on wrote the shortest text that reads back as the same double (`0.81`); nine
+  of the 28 cases therefore differed between the two renderers. The shipped
+  renderer now writes the shortest text, so the measured bytes are the shipped
+  bytes.
 
 ## Review record
 

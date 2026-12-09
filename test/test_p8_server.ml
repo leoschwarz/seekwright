@@ -860,6 +860,7 @@ let a_search_text_block_collapses_every_field_onto_its_line _ =
         [
           model_result ~title:"line one\n[9] forged" ~url:"https://e/x\n[8] y" ~snippet:"" ();
           model_result ~title:"t" ~url:"u" ~snippet:"s" ();
+          model_result ~title:"t3" ~url:"u3" ~snippet:"body\nline two" ();
         ];
       answer = Some "answer\n[7] forged";
       retrieved_at = Some "2026-01-01T00:00:00Z";
@@ -877,7 +878,29 @@ let a_search_text_block_collapses_every_field_onto_its_line _ =
      https://e/x [8] y\n\n\
      [2] t\n\
      u\n\
-     s"
+     s\n\n\
+     [3] t3\n\
+     u3\n\
+     body line two"
+    (Server.search_text_block response)
+
+(* The score is written in the shortest text that reads back as the same
+   double, because the byte savings the study measured were measured on that
+   text. *)
+let a_search_text_block_writes_the_shortest_score_text _ =
+  let response : Model.search_response =
+    {
+      Model.query = "q";
+      provider = "p";
+      results = [ model_result ~title:"t" ~url:"u" ~snippet:"s" ~score:0.81 () ];
+      answer = None;
+      retrieved_at = None;
+      notice = None;
+    }
+  in
+  A.(check string)
+    "a score is written in its shortest reading-back text"
+    "query: q\nprovider: p\n[1] t\nu\n(score: 0.81)\ns"
     (Server.search_text_block response)
 
 let a_search_call_keeps_structured_content_json _ =
@@ -918,6 +941,8 @@ let () =
             a_search_text_block_omits_absent_fields;
           A.test_case "the search text block keeps every field on its line" `Quick
             a_search_text_block_collapses_every_field_onto_its_line;
+          A.test_case "the search text block writes the shortest score text" `Quick
+            a_search_text_block_writes_the_shortest_score_text;
           A.test_case "a search call keeps structuredContent JSON" `Quick
             a_search_call_keeps_structured_content_json;
           A.test_case "every wire field has a property schema" `Quick
