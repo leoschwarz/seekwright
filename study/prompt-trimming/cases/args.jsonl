@@ -1,0 +1,10 @@
+{"id": "a01", "class": "args", "user": "Search for 'quantum error correction' and return 10 results.", "gold": {"first_tool": "search", "query_contains": ["quantum error correction"], "values": {"max_results": 10}}}
+{"id": "a02", "class": "args", "user": "Search only on arxiv.org for 'diffusion models'.", "gold": {"first_tool": "search", "query_contains": ["diffusion models"], "values": {"include_domains": ["arxiv.org"]}}}
+{"id": "a03", "class": "args", "user": "Search for 'diy shelf plans' but exclude pinterest.com.", "gold": {"first_tool": "search", "query_contains": ["diy shelf plans"], "values": {"exclude_domains": ["pinterest.com"]}}}
+{"id": "a04", "class": "args", "user": "Use only free providers to search for 'openstreetmap alternatives'.", "gold": {"first_tool": "search", "query_contains": ["openstreetmap alternatives"], "values": {"mode": "free"}}}
+{"id": "a05", "class": "args", "user": "Search for 'rust async book' using the tavily provider.", "gold": {"first_tool": "search", "query_contains": ["rust async book"], "values": {"provider": "tavily"}}}
+{"id": "a06", "class": "args", "user": "Fetch https://example.com/doc and give me only the passages about pricing.", "gold": {"first_tool": "fetch", "values": {"url": "https://example.com/doc"}, "query_contains": ["pricing"]}}
+{"id": "a07", "class": "args", "user": "Fetch https://example.com/big.csv and tell me just its shape: how many rows, the columns and their types.", "gold": {"first_tool": "fetch", "values": {"url": "https://example.com/big.csv", "structure": true}}}
+{"id": "a08", "class": "args", "user": "Continue reading https://example.com/long starting at character 12000.", "gold": {"first_tool": "fetch", "values": {"url": "https://example.com/long", "offset": 12000}}}
+{"id": "a09", "class": "args", "user": "Search for 'python 3.14 release notes' from the past week.", "gold": {"first_tool": "search", "query_contains": ["python 3.14 release notes"], "values": {"recency": "week"}}}
+{"id": "a10", "class": "args", "user": "Search for 'Bundestagswahl' in German.", "gold": {"first_tool": "search", "query_contains": ["Bundestagswahl"], "values": {"language": "de"}}}

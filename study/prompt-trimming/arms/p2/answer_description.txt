@@ -1,0 +1,1 @@
+Answer a question in prose with citations, from fresh web results. The most expensive operation: it runs several searches and a model call. `sources` is built by the server from what the prose actually cited, so check the prose against it and read `notice` when citations were dropped. `depth="report"` reads pages first and costs several times `brief`.

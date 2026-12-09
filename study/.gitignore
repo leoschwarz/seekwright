@@ -7,3 +7,11 @@ search-format/corpus.jsonl
 search-format/summary.json
 __pycache__/
 *.pyc
+
+# Prompt-trimming study: raw calls and the scored summary are regenerable; the
+# frozen baseline bundle and the token table are the evidence.
+prompt-trimming/raw/
+prompt-trimming/summary.json
+prompt-trimming/bundles/*
+!prompt-trimming/bundles/p0.json
+!prompt-trimming/bundles/preamble.json

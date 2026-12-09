@@ -1,0 +1,1 @@
+Search the web. Results are numbered `[n] title`, URL, optional `(date · score)`, then a snippet or page extract; cite results as `[n]`. `provider` pins one backend, else the default and its fallbacks (named in `notice`); `mode="free"` selects only free providers. A provider-written `answer` is prose to check against the results, not to cite.

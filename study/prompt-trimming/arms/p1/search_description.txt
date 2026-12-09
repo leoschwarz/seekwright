@@ -1,0 +1,5 @@
+Search the web. Returns ranked results and, depending on the provider, a synthesised `answer`.
+
+Results are numbered from 1; cite them as `[n]`. Each result reads `[n] title`, its URL, an optional `(date · score)`, then a snippet or a longer page extract, ending with `(truncated: full text at URL)` when the rest is not included.
+
+`provider` pins one backend; omit it to use the server default and its configured fallbacks, and `notice` names any substitute. `mode="free"` selects the free class instead, and the two cannot be combined. A provider that cannot apply a filter says so in `notice`. When a response carries an `answer`, it is provider-written prose: check it against the numbered results, do not cite it directly.

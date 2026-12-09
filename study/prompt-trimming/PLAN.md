@@ -264,6 +264,36 @@ schema change is reviewed on its own, not bundled with prose.
 - 2026-12-09 — plan written after the PR #37 review follow-up, from the same
   measured surfaces. No adversarial review yet.
 
-## Amendments made before scoring
+## Amendments and corrections
 
-- (none yet)
+Recorded during the run. `REPORT.md` owns the numbers; this section owns what
+changed against the pre-registration above.
+
+- **The server never sends `server_instructions`.** `Mcp_caps.Server.of_registry`
+  has no instructions parameter and the `initialize` reply carries none, so the
+  model-facing preamble is the `tools/list` descriptions alone. The true
+  production baseline is therefore **P0t** (current descriptions, no
+  instructions, 2,250 tokens); **P0** in this study is the intended bundle with
+  the dead instructions appended (2,764). The shipped gate is P5 against P0t.
+  The dead string and its pin/test are removed with the change.
+- **P3 is dropped.** It assumed property-level schema descriptions that the
+  server does not emit, and the MCP `outputSchema` is not part of the OpenAI
+  `tools` payload, so P3 was byte-identical to P1.
+- **P5 is added and adopted.** P5 is the tools-only bundle: the P2 wording with
+  the free/billed rule, search-first routing and answer-vs-sources distinction
+  folded into the descriptions, because those facts otherwise lived only in the
+  unsent instructions.
+- **Three repeats per case.** Prose is not bit-stable at temperature 0, so each
+  T1 case runs three times and the gate uses the per-case mean. A stratified
+  eight-case stability rerun is reported separately.
+- **Answer sub-study is 13 cases, two repeats.** A1 (204 tokens against 331) is
+  non-inferior but is reported, not shipped: it is safety-sensitive and the
+  main change already carries the saving.
+- **`r08` was reworded.** The original “Find the official Node.js download page”
+  let both bundles fetch a guessed canonical URL, so it measured a model prior,
+  not routing. It now says “Search the web … Don't guess the URL.” P0t and P5
+  were both re-run on the corrected corpus; it is the only post-scoring corpus
+  edit.
+- **Bundling.** The study and the `lib/prompts.ml` change land together: the
+  change is the thing the study measured, and the gate pins move with it. The
+  `answer` system prompt is left unchanged.

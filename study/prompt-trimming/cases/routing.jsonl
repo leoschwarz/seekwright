@@ -1,0 +1,8 @@
+{"id": "r01", "class": "routing", "user": "Look up recent news about the James Webb Space Telescope.", "gold": {"first_tool": "search"}}
+{"id": "r02", "class": "routing", "user": "Read https://example.org/reports/climate-2026 and tell me what it says.", "gold": {"first_tool": "fetch"}}
+{"id": "r03", "class": "routing", "user": "Give me a synthesised, cited answer to: when did the Berlin Wall fall?", "gold": {"first_tool": "answer"}}
+{"id": "r04", "class": "routing", "user": "Find the abstract of the arXiv paper 1706.03762.", "gold": {"first_tool": "search"}}
+{"id": "r05", "class": "routing", "user": "Open https://example.org/data/config.json and list its top-level keys.", "gold": {"first_tool": "fetch"}}
+{"id": "r06", "class": "routing", "user": "What is 17 times 3? Reply with just the number.", "gold": {"first_tool": "none"}}
+{"id": "r07", "class": "routing", "user": "Say hello in French. No need to look anything up.", "gold": {"first_tool": "none"}}
+{"id": "r08", "class": "routing", "user": "Search the web for the official Node.js download page. Don't guess the URL.", "gold": {"first_tool": "search"}}
