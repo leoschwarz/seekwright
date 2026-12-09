@@ -784,6 +784,89 @@ let test_header_lines_fold_into_the_header_type () =
    schema that does not mention it. A field the encoder emits and the schema
    omits is a lie to the model that reads the schema before calling, so the
    difference is asserted by name here. *)
+let a_search_text_block_renders_the_model_surface _ =
+  let result ?snippet ?text ?text_truncated ?published_date ?score ~title ~url () : Model.result =
+    { Model.title; url; snippet; text; text_truncated; published_date; score }
+  in
+  let response : Model.search_response =
+    {
+      Model.query = "q";
+      provider = "p";
+      results =
+        [
+          result ~title:"t" ~url:"u" ~snippet:"s" ~published_date:"2026-01-02" ~score:0.5 ();
+          result ~title:"t2" ~url:"u2" ~text:"long" ~text_truncated:true ();
+        ];
+      answer = Some "a";
+      retrieved_at = Some "2026-01-01T00:00:00Z";
+      notice = None;
+    }
+  in
+  A.(check string)
+    "numbered blocks, metadata inline, blank line between results, no trailing newline"
+    "query: q\n\
+     provider: p\n\
+     retrieved_at: 2026-01-01T00:00:00Z\n\
+     answer: a\n\
+     [1] t\n\
+     u\n\
+     (2026-01-02 · 0.5)\n\
+     s\n\n\
+     [2] t2\n\
+     u2\n\
+     long\n\
+     (truncated: full text at URL)"
+    (Server.search_text_block response)
+
+let a_search_text_block_omits_absent_fields _ =
+  let result ?snippet ?text ?text_truncated ?published_date ?score ~title ~url () : Model.result =
+    { Model.title; url; snippet; text; text_truncated; published_date; score }
+  in
+  let empty : Model.search_response =
+    {
+      Model.query = "q";
+      provider = "p";
+      results = [];
+      answer = None;
+      retrieved_at = None;
+      notice = Some "n";
+    }
+  in
+  A.(check string)
+    "wrapper only, no trailing newline" "query: q\nprovider: p\nnotice: n"
+    (Server.search_text_block empty);
+  let mixed : Model.search_response =
+    {
+      Model.query = "q";
+      provider = "p";
+      results =
+        [
+          result ~title:"a" ~url:"u" ~published_date:"2026-01-02" ();
+          result ~title:"b" ~url:"u2" ~snippet:"s" ~text:"ignored" ~score:1.0 ();
+        ];
+      answer = None;
+      retrieved_at = None;
+      notice = None;
+    }
+  in
+  A.(check string)
+    "a body-less result has no body line, a snippet wins over text, an integral score keeps its \
+     point"
+    "query: q\nprovider: p\n[1] a\nu\n(2026-01-02)\n\n[2] b\nu2\n(score: 1.0)\ns"
+    (Server.search_text_block mixed)
+
+let a_search_call_keeps_structured_content_json _ =
+  let server = mcp (default_app ()) in
+  let called =
+    dispatch server
+      {|{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"search","arguments":{"query":"ocaml effects","max_results":1}}}|}
+  in
+  let structured = field "structuredContent" (field "result" called) in
+  check_bool "structured content is the wire JSON" true
+    (match field "query" structured with `String "ocaml effects" -> true | _ -> false);
+  check_bool "the text block is numbered, not JSON" true
+    (contains ~haystack:(text_of called) ~needle:"[1] Result for ocaml effects")
+
 let every_wire_field_has_a_property_schema _ =
   A.(
     check (list string) "no wire field is missing a property schema" [] Server.untabled_wire_fields)
@@ -799,6 +882,12 @@ let () =
             the_surface_data_matches_the_freeze;
           A.test_case "a search call answers over the registry" `Quick
             a_search_call_answers_over_the_registry;
+          A.test_case "the search text block is the numbered model surface" `Quick
+            a_search_text_block_renders_the_model_surface;
+          A.test_case "the search text block omits absent fields" `Quick
+            a_search_text_block_omits_absent_fields;
+          A.test_case "a search call keeps structuredContent JSON" `Quick
+            a_search_call_keeps_structured_content_json;
           A.test_case "every wire field has a property schema" `Quick
             every_wire_field_has_a_property_schema;
           A.test_case "a refused search is a tool result" `Quick a_refused_search_is_a_tool_result;

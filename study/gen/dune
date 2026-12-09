@@ -1,0 +1,3 @@
+(executable
+ (name emit_a0)
+ (libraries seekwright yojson))

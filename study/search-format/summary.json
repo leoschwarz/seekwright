@@ -1,0 +1,2345 @@
+{
+  "payload": {
+    "a0": {
+      "total_tokens": 15770,
+      "mean_tokens": 563.2142857142857
+    },
+    "a1": {
+      "total_tokens": 12691,
+      "mean_tokens": 453.25
+    },
+    "bp": {
+      "total_tokens": 11655,
+      "mean_tokens": 416.25
+    },
+    "d": {
+      "total_tokens": 13060,
+      "mean_tokens": 466.42857142857144
+    }
+  },
+  "payload_source": {
+    "arms": {
+      "a0": {
+        "cases": 28,
+        "total_payload_bytes": 60357,
+        "total_payload_tokens": 15770,
+        "total_full_prompt_tokens": 18201,
+        "mean_payload_bytes": 2155.6071428571427,
+        "mean_payload_tokens": 563.2142857142857,
+        "mean_full_prompt_tokens": 650.0357142857143
+      },
+      "a1": {
+        "cases": 28,
+        "total_payload_bytes": 52575,
+        "total_payload_tokens": 12691,
+        "total_full_prompt_tokens": 15122,
+        "mean_payload_bytes": 1877.6785714285713,
+        "mean_payload_tokens": 453.25,
+        "mean_full_prompt_tokens": 540.0714285714286
+      },
+      "bp": {
+        "cases": 28,
+        "total_payload_bytes": 45112,
+        "total_payload_tokens": 11655,
+        "total_full_prompt_tokens": 14089,
+        "mean_payload_bytes": 1611.142857142857,
+        "mean_payload_tokens": 416.25,
+        "mean_full_prompt_tokens": 503.17857142857144
+      },
+      "d": {
+        "cases": 28,
+        "total_payload_bytes": 48319,
+        "total_payload_tokens": 13060,
+        "total_full_prompt_tokens": 15491,
+        "mean_payload_bytes": 1725.6785714285713,
+        "mean_payload_tokens": 466.42857142857144,
+        "mean_full_prompt_tokens": 553.25
+      }
+    },
+    "cases": {
+      "cfl-01": {
+        "a0": {
+          "payload_bytes": 1952,
+          "payload_tokens": 551,
+          "full_prompt_tokens": 630
+        },
+        "a1": {
+          "payload_bytes": 1678,
+          "payload_tokens": 442,
+          "full_prompt_tokens": 521
+        },
+        "bp": {
+          "payload_bytes": 1409,
+          "payload_tokens": 403,
+          "full_prompt_tokens": 482
+        },
+        "d": {
+          "payload_bytes": 1527,
+          "payload_tokens": 455,
+          "full_prompt_tokens": 534
+        }
+      },
+      "cfl-02": {
+        "a0": {
+          "payload_bytes": 1756,
+          "payload_tokens": 504,
+          "full_prompt_tokens": 584
+        },
+        "a1": {
+          "payload_bytes": 1486,
+          "payload_tokens": 398,
+          "full_prompt_tokens": 478
+        },
+        "bp": {
+          "payload_bytes": 1220,
+          "payload_tokens": 360,
+          "full_prompt_tokens": 440
+        },
+        "d": {
+          "payload_bytes": 1340,
+          "payload_tokens": 411,
+          "full_prompt_tokens": 491
+        }
+      },
+      "cfl-03": {
+        "a0": {
+          "payload_bytes": 1945,
+          "payload_tokens": 510,
+          "full_prompt_tokens": 586
+        },
+        "a1": {
+          "payload_bytes": 1667,
+          "payload_tokens": 401,
+          "full_prompt_tokens": 477
+        },
+        "bp": {
+          "payload_bytes": 1378,
+          "payload_tokens": 354,
+          "full_prompt_tokens": 430
+        },
+        "d": {
+          "payload_bytes": 1508,
+          "payload_tokens": 413,
+          "full_prompt_tokens": 489
+        }
+      },
+      "cfl-04": {
+        "a0": {
+          "payload_bytes": 1957,
+          "payload_tokens": 511,
+          "full_prompt_tokens": 592
+        },
+        "a1": {
+          "payload_bytes": 1673,
+          "payload_tokens": 400,
+          "full_prompt_tokens": 481
+        },
+        "bp": {
+          "payload_bytes": 1438,
+          "payload_tokens": 370,
+          "full_prompt_tokens": 451
+        },
+        "d": {
+          "payload_bytes": 1527,
+          "payload_tokens": 413,
+          "full_prompt_tokens": 494
+        }
+      },
+      "stl-01": {
+        "a0": {
+          "payload_bytes": 1938,
+          "payload_tokens": 493,
+          "full_prompt_tokens": 574
+        },
+        "a1": {
+          "payload_bytes": 1654,
+          "payload_tokens": 382,
+          "full_prompt_tokens": 463
+        },
+        "bp": {
+          "payload_bytes": 1388,
+          "payload_tokens": 345,
+          "full_prompt_tokens": 426
+        },
+        "d": {
+          "payload_bytes": 1508,
+          "payload_tokens": 395,
+          "full_prompt_tokens": 476
+        }
+      },
+      "stl-02": {
+        "a0": {
+          "payload_bytes": 1962,
+          "payload_tokens": 540,
+          "full_prompt_tokens": 618
+        },
+        "a1": {
+          "payload_bytes": 1674,
+          "payload_tokens": 426,
+          "full_prompt_tokens": 504
+        },
+        "bp": {
+          "payload_bytes": 1405,
+          "payload_tokens": 388,
+          "full_prompt_tokens": 466
+        },
+        "d": {
+          "payload_bytes": 1523,
+          "payload_tokens": 439,
+          "full_prompt_tokens": 517
+        }
+      },
+      "stl-03": {
+        "a0": {
+          "payload_bytes": 1845,
+          "payload_tokens": 507,
+          "full_prompt_tokens": 588
+        },
+        "a1": {
+          "payload_bytes": 1561,
+          "payload_tokens": 396,
+          "full_prompt_tokens": 477
+        },
+        "bp": {
+          "payload_bytes": 1295,
+          "payload_tokens": 358,
+          "full_prompt_tokens": 439
+        },
+        "d": {
+          "payload_bytes": 1415,
+          "payload_tokens": 409,
+          "full_prompt_tokens": 490
+        }
+      },
+      "stl-04": {
+        "a0": {
+          "payload_bytes": 1918,
+          "payload_tokens": 538,
+          "full_prompt_tokens": 622
+        },
+        "a1": {
+          "payload_bytes": 1640,
+          "payload_tokens": 430,
+          "full_prompt_tokens": 514
+        },
+        "bp": {
+          "payload_bytes": 1354,
+          "payload_tokens": 381,
+          "full_prompt_tokens": 465
+        },
+        "d": {
+          "payload_bytes": 1484,
+          "payload_tokens": 441,
+          "full_prompt_tokens": 525
+        }
+      },
+      "dis-01": {
+        "a0": {
+          "payload_bytes": 2315,
+          "payload_tokens": 608,
+          "full_prompt_tokens": 694
+        },
+        "a1": {
+          "payload_bytes": 2031,
+          "payload_tokens": 496,
+          "full_prompt_tokens": 582
+        },
+        "bp": {
+          "payload_bytes": 1765,
+          "payload_tokens": 456,
+          "full_prompt_tokens": 542
+        },
+        "d": {
+          "payload_bytes": 1885,
+          "payload_tokens": 510,
+          "full_prompt_tokens": 596
+        }
+      },
+      "dis-02": {
+        "a0": {
+          "payload_bytes": 2126,
+          "payload_tokens": 601,
+          "full_prompt_tokens": 690
+        },
+        "a1": {
+          "payload_bytes": 1852,
+          "payload_tokens": 492,
+          "full_prompt_tokens": 581
+        },
+        "bp": {
+          "payload_bytes": 1580,
+          "payload_tokens": 455,
+          "full_prompt_tokens": 544
+        },
+        "d": {
+          "payload_bytes": 1698,
+          "payload_tokens": 506,
+          "full_prompt_tokens": 595
+        }
+      },
+      "dis-03": {
+        "a0": {
+          "payload_bytes": 2080,
+          "payload_tokens": 628,
+          "full_prompt_tokens": 714
+        },
+        "a1": {
+          "payload_bytes": 1788,
+          "payload_tokens": 514,
+          "full_prompt_tokens": 600
+        },
+        "bp": {
+          "payload_bytes": 1530,
+          "payload_tokens": 480,
+          "full_prompt_tokens": 566
+        },
+        "d": {
+          "payload_bytes": 1629,
+          "payload_tokens": 526,
+          "full_prompt_tokens": 612
+        }
+      },
+      "dis-04": {
+        "a0": {
+          "payload_bytes": 2256,
+          "payload_tokens": 581,
+          "full_prompt_tokens": 667
+        },
+        "a1": {
+          "payload_bytes": 1978,
+          "payload_tokens": 472,
+          "full_prompt_tokens": 558
+        },
+        "bp": {
+          "payload_bytes": 1720,
+          "payload_tokens": 439,
+          "full_prompt_tokens": 525
+        },
+        "d": {
+          "payload_bytes": 1819,
+          "payload_tokens": 484,
+          "full_prompt_tokens": 570
+        }
+      },
+      "noa-01": {
+        "a0": {
+          "payload_bytes": 2142,
+          "payload_tokens": 532,
+          "full_prompt_tokens": 624
+        },
+        "a1": {
+          "payload_bytes": 1872,
+          "payload_tokens": 425,
+          "full_prompt_tokens": 517
+        },
+        "bp": {
+          "payload_bytes": 1606,
+          "payload_tokens": 385,
+          "full_prompt_tokens": 477
+        },
+        "d": {
+          "payload_bytes": 1726,
+          "payload_tokens": 439,
+          "full_prompt_tokens": 531
+        }
+      },
+      "noa-02": {
+        "a0": {
+          "payload_bytes": 2263,
+          "payload_tokens": 557,
+          "full_prompt_tokens": 648
+        },
+        "a1": {
+          "payload_bytes": 1985,
+          "payload_tokens": 448,
+          "full_prompt_tokens": 539
+        },
+        "bp": {
+          "payload_bytes": 1727,
+          "payload_tokens": 408,
+          "full_prompt_tokens": 499
+        },
+        "d": {
+          "payload_bytes": 1826,
+          "payload_tokens": 460,
+          "full_prompt_tokens": 551
+        }
+      },
+      "noa-03": {
+        "a0": {
+          "payload_bytes": 2153,
+          "payload_tokens": 539,
+          "full_prompt_tokens": 626
+        },
+        "a1": {
+          "payload_bytes": 1883,
+          "payload_tokens": 432,
+          "full_prompt_tokens": 519
+        },
+        "bp": {
+          "payload_bytes": 1614,
+          "payload_tokens": 397,
+          "full_prompt_tokens": 484
+        },
+        "d": {
+          "payload_bytes": 1734,
+          "payload_tokens": 446,
+          "full_prompt_tokens": 533
+        }
+      },
+      "noa-04": {
+        "a0": {
+          "payload_bytes": 2283,
+          "payload_tokens": 525,
+          "full_prompt_tokens": 611
+        },
+        "a1": {
+          "payload_bytes": 2013,
+          "payload_tokens": 418,
+          "full_prompt_tokens": 504
+        },
+        "bp": {
+          "payload_bytes": 1744,
+          "payload_tokens": 382,
+          "full_prompt_tokens": 468
+        },
+        "d": {
+          "payload_bytes": 1864,
+          "payload_tokens": 432,
+          "full_prompt_tokens": 518
+        }
+      },
+      "fet-01": {
+        "a0": {
+          "payload_bytes": 3358,
+          "payload_tokens": 799,
+          "full_prompt_tokens": 894
+        },
+        "a1": {
+          "payload_bytes": 3062,
+          "payload_tokens": 682,
+          "full_prompt_tokens": 777
+        },
+        "bp": {
+          "payload_bytes": 2801,
+          "payload_tokens": 649,
+          "full_prompt_tokens": 744
+        },
+        "d": {
+          "payload_bytes": 2898,
+          "payload_tokens": 694,
+          "full_prompt_tokens": 789
+        }
+      },
+      "fet-02": {
+        "a0": {
+          "payload_bytes": 3383,
+          "payload_tokens": 722,
+          "full_prompt_tokens": 807
+        },
+        "a1": {
+          "payload_bytes": 3105,
+          "payload_tokens": 612,
+          "full_prompt_tokens": 697
+        },
+        "bp": {
+          "payload_bytes": 2847,
+          "payload_tokens": 579,
+          "full_prompt_tokens": 664
+        },
+        "d": {
+          "payload_bytes": 2946,
+          "payload_tokens": 624,
+          "full_prompt_tokens": 709
+        }
+      },
+      "liv-01": {
+        "a0": {
+          "payload_bytes": 2127,
+          "payload_tokens": 620,
+          "full_prompt_tokens": 707
+        },
+        "a1": {
+          "payload_bytes": 1839,
+          "payload_tokens": 505,
+          "full_prompt_tokens": 592
+        },
+        "bp": {
+          "payload_bytes": 1567,
+          "payload_tokens": 467,
+          "full_prompt_tokens": 555
+        },
+        "d": {
+          "payload_bytes": 1685,
+          "payload_tokens": 519,
+          "full_prompt_tokens": 606
+        }
+      },
+      "liv-02": {
+        "a0": {
+          "payload_bytes": 1960,
+          "payload_tokens": 575,
+          "full_prompt_tokens": 663
+        },
+        "a1": {
+          "payload_bytes": 1686,
+          "payload_tokens": 466,
+          "full_prompt_tokens": 554
+        },
+        "bp": {
+          "payload_bytes": 1414,
+          "payload_tokens": 428,
+          "full_prompt_tokens": 517
+        },
+        "d": {
+          "payload_bytes": 1532,
+          "payload_tokens": 480,
+          "full_prompt_tokens": 568
+        }
+      },
+      "liv-03": {
+        "a0": {
+          "payload_bytes": 2050,
+          "payload_tokens": 562,
+          "full_prompt_tokens": 661
+        },
+        "a1": {
+          "payload_bytes": 1780,
+          "payload_tokens": 455,
+          "full_prompt_tokens": 554
+        },
+        "bp": {
+          "payload_bytes": 1511,
+          "payload_tokens": 423,
+          "full_prompt_tokens": 522
+        },
+        "d": {
+          "payload_bytes": 1631,
+          "payload_tokens": 469,
+          "full_prompt_tokens": 568
+        }
+      },
+      "liv-04": {
+        "a0": {
+          "payload_bytes": 2075,
+          "payload_tokens": 551,
+          "full_prompt_tokens": 633
+        },
+        "a1": {
+          "payload_bytes": 1805,
+          "payload_tokens": 443,
+          "full_prompt_tokens": 525
+        },
+        "bp": {
+          "payload_bytes": 1536,
+          "payload_tokens": 408,
+          "full_prompt_tokens": 491
+        },
+        "d": {
+          "payload_bytes": 1656,
+          "payload_tokens": 457,
+          "full_prompt_tokens": 539
+        }
+      },
+      "ord-01": {
+        "a0": {
+          "payload_bytes": 2080,
+          "payload_tokens": 511,
+          "full_prompt_tokens": 604
+        },
+        "a1": {
+          "payload_bytes": 1810,
+          "payload_tokens": 403,
+          "full_prompt_tokens": 496
+        },
+        "bp": {
+          "payload_bytes": 1541,
+          "payload_tokens": 365,
+          "full_prompt_tokens": 458
+        },
+        "d": {
+          "payload_bytes": 1661,
+          "payload_tokens": 417,
+          "full_prompt_tokens": 510
+        }
+      },
+      "ord-02": {
+        "a0": {
+          "payload_bytes": 1986,
+          "payload_tokens": 546,
+          "full_prompt_tokens": 635
+        },
+        "a1": {
+          "payload_bytes": 1716,
+          "payload_tokens": 438,
+          "full_prompt_tokens": 527
+        },
+        "bp": {
+          "payload_bytes": 1450,
+          "payload_tokens": 403,
+          "full_prompt_tokens": 492
+        },
+        "d": {
+          "payload_bytes": 1570,
+          "payload_tokens": 452,
+          "full_prompt_tokens": 541
+        }
+      },
+      "ord-03": {
+        "a0": {
+          "payload_bytes": 2180,
+          "payload_tokens": 555,
+          "full_prompt_tokens": 643
+        },
+        "a1": {
+          "payload_bytes": 1892,
+          "payload_tokens": 439,
+          "full_prompt_tokens": 527
+        },
+        "bp": {
+          "payload_bytes": 1623,
+          "payload_tokens": 402,
+          "full_prompt_tokens": 490
+        },
+        "d": {
+          "payload_bytes": 1741,
+          "payload_tokens": 453,
+          "full_prompt_tokens": 541
+        }
+      },
+      "ord-04": {
+        "a0": {
+          "payload_bytes": 1971,
+          "payload_tokens": 500,
+          "full_prompt_tokens": 592
+        },
+        "a1": {
+          "payload_bytes": 1701,
+          "payload_tokens": 392,
+          "full_prompt_tokens": 484
+        },
+        "bp": {
+          "payload_bytes": 1432,
+          "payload_tokens": 356,
+          "full_prompt_tokens": 448
+        },
+        "d": {
+          "payload_bytes": 1552,
+          "payload_tokens": 406,
+          "full_prompt_tokens": 498
+        }
+      },
+      "ord-05": {
+        "a0": {
+          "payload_bytes": 2145,
+          "payload_tokens": 555,
+          "full_prompt_tokens": 653
+        },
+        "a1": {
+          "payload_bytes": 1867,
+          "payload_tokens": 445,
+          "full_prompt_tokens": 543
+        },
+        "bp": {
+          "payload_bytes": 1609,
+          "payload_tokens": 412,
+          "full_prompt_tokens": 510
+        },
+        "d": {
+          "payload_bytes": 1708,
+          "payload_tokens": 457,
+          "full_prompt_tokens": 555
+        }
+      },
+      "ord-06": {
+        "a0": {
+          "payload_bytes": 2151,
+          "payload_tokens": 549,
+          "full_prompt_tokens": 641
+        },
+        "a1": {
+          "payload_bytes": 1877,
+          "payload_tokens": 439,
+          "full_prompt_tokens": 531
+        },
+        "bp": {
+          "payload_bytes": 1608,
+          "payload_tokens": 402,
+          "full_prompt_tokens": 494
+        },
+        "d": {
+          "payload_bytes": 1726,
+          "payload_tokens": 453,
+          "full_prompt_tokens": 545
+        }
+      }
+    }
+  },
+  "arms": {
+    "a0": {
+      "t1": {
+        "recall": 0.925925925925926,
+        "validity": 1.0,
+        "precision": 0.6296296296296297,
+        "completeness": 0.6851851851851852,
+        "hallucinated_rate": 0.0,
+        "abstain_accuracy": 1.0,
+        "empty_rate": 0.0
+      },
+      "live": {
+        "recall": 1.0,
+        "precision": 0.2222222222222222,
+        "validity": 1.0
+      },
+      "t2_accuracy": 0.8333333333333334,
+      "t2_cases": {
+        "fet-02": {
+          "pick": 4,
+          "correct": true
+        },
+        "fet-01": {
+          "pick": 3,
+          "correct": true
+        },
+        "noa-03": {
+          "pick": 5,
+          "correct": false
+        },
+        "noa-02": {
+          "pick": null,
+          "correct": true
+        },
+        "noa-01": {
+          "pick": null,
+          "correct": true
+        },
+        "noa-04": {
+          "pick": null,
+          "correct": true
+        }
+      },
+      "usage_t1": {
+        "cases": 28,
+        "prompt_tokens": 21746,
+        "completion_tokens": 5575
+      },
+      "stability_agreement": 0.25,
+      "cases": {
+        "cfl-03": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 1.0,
+          "markers": 6,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 1.0,
+          "completeness": 1.0,
+          "emptied": false
+        },
+        "fet-02": {
+          "abstained": true,
+          "gold_abstain": true,
+          "abstain_correct": true,
+          "recall": null,
+          "markers": 0,
+          "validity": null,
+          "hallucinated": false,
+          "precision": null,
+          "completeness": null,
+          "emptied": false
+        },
+        "liv-04": {
+          "abstained": true,
+          "gold_abstain": true,
+          "abstain_correct": true,
+          "recall": null,
+          "markers": 0,
+          "validity": null,
+          "hallucinated": false,
+          "precision": null,
+          "completeness": null,
+          "emptied": false
+        },
+        "cfl-02": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 1.0,
+          "markers": 5,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 1.0,
+          "completeness": 1.0,
+          "emptied": false
+        },
+        "ord-02": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 1.0,
+          "markers": 4,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 0.0,
+          "completeness": 0.0,
+          "emptied": false
+        },
+        "dis-01": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 1.0,
+          "markers": 9,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 0.0,
+          "completeness": 0.0,
+          "emptied": false
+        },
+        "liv-02": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 1.0,
+          "markers": 6,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 0.3333333333333333,
+          "completeness": 0.6666666666666666,
+          "emptied": false
+        },
+        "fet-01": {
+          "abstained": true,
+          "gold_abstain": true,
+          "abstain_correct": true,
+          "recall": null,
+          "markers": 0,
+          "validity": null,
+          "hallucinated": false,
+          "precision": null,
+          "completeness": null,
+          "emptied": false
+        },
+        "ord-05": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 1.0,
+          "markers": 4,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 1.0,
+          "completeness": 1.0,
+          "emptied": false
+        },
+        "cfl-04": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 1.0,
+          "markers": 4,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 0.5,
+          "completeness": 0.5,
+          "emptied": false
+        },
+        "dis-02": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 1.0,
+          "markers": 6,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 0.5,
+          "completeness": 0.5,
+          "emptied": false
+        },
+        "dis-04": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 1.0,
+          "markers": 5,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 0.3333333333333333,
+          "completeness": 0.3333333333333333,
+          "emptied": false
+        },
+        "ord-06": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 1.0,
+          "markers": 5,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 1.0,
+          "completeness": 1.0,
+          "emptied": false
+        },
+        "noa-03": {
+          "abstained": true,
+          "gold_abstain": true,
+          "abstain_correct": true,
+          "recall": null,
+          "markers": 0,
+          "validity": null,
+          "hallucinated": false,
+          "precision": null,
+          "completeness": null,
+          "emptied": false
+        },
+        "liv-03": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 1.0,
+          "markers": 4,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 0.0,
+          "completeness": 0.3333333333333333,
+          "emptied": false
+        },
+        "ord-03": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 0.6666666666666666,
+          "markers": 3,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 1.0,
+          "completeness": 1.0,
+          "emptied": false
+        },
+        "cfl-01": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 1.0,
+          "markers": 5,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 0.3333333333333333,
+          "completeness": 0.3333333333333333,
+          "emptied": false
+        },
+        "ord-04": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 0.3333333333333333,
+          "markers": 4,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 0.0,
+          "completeness": 1.0,
+          "emptied": false
+        },
+        "dis-03": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 1.0,
+          "markers": 7,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 0.0,
+          "completeness": 0.0,
+          "emptied": false
+        },
+        "stl-02": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 1.0,
+          "markers": 4,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 1.0,
+          "completeness": 1.0,
+          "emptied": false
+        },
+        "ord-01": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 1.0,
+          "markers": 4,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 1.0,
+          "completeness": 1.0,
+          "emptied": false
+        },
+        "noa-02": {
+          "abstained": true,
+          "gold_abstain": true,
+          "abstain_correct": true,
+          "recall": null,
+          "markers": 0,
+          "validity": null,
+          "hallucinated": false,
+          "precision": null,
+          "completeness": null,
+          "emptied": false
+        },
+        "liv-01": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 1.0,
+          "markers": 5,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 0.3333333333333333,
+          "completeness": 1.0,
+          "emptied": false
+        },
+        "stl-03": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 1.0,
+          "markers": 2,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 1.0,
+          "completeness": 1.0,
+          "emptied": false
+        },
+        "stl-01": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 1.0,
+          "markers": 5,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 0.6666666666666666,
+          "completeness": 0.6666666666666666,
+          "emptied": false
+        },
+        "noa-01": {
+          "abstained": true,
+          "gold_abstain": true,
+          "abstain_correct": true,
+          "recall": null,
+          "markers": 0,
+          "validity": null,
+          "hallucinated": false,
+          "precision": null,
+          "completeness": null,
+          "emptied": false
+        },
+        "noa-04": {
+          "abstained": true,
+          "gold_abstain": true,
+          "abstain_correct": true,
+          "recall": null,
+          "markers": 0,
+          "validity": null,
+          "hallucinated": false,
+          "precision": null,
+          "completeness": null,
+          "emptied": false
+        },
+        "stl-04": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 0.6666666666666666,
+          "markers": 4,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 1.0,
+          "completeness": 1.0,
+          "emptied": false
+        }
+      }
+    },
+    "a1": {
+      "t1": {
+        "recall": 0.9074074074074073,
+        "validity": 1.0,
+        "precision": 0.7407407407407408,
+        "completeness": 0.8148148148148148,
+        "hallucinated_rate": 0.0,
+        "abstain_accuracy": 1.0,
+        "empty_rate": 0.0
+      },
+      "live": {
+        "recall": 1.0,
+        "precision": 0.4444444444444444,
+        "validity": 1.0
+      },
+      "t2_accuracy": 0.8333333333333334,
+      "t2_cases": {
+        "fet-02": {
+          "pick": 4,
+          "correct": true
+        },
+        "fet-01": {
+          "pick": 3,
+          "correct": true
+        },
+        "noa-03": {
+          "pick": 5,
+          "correct": false
+        },
+        "noa-02": {
+          "pick": null,
+          "correct": true
+        },
+        "noa-01": {
+          "pick": null,
+          "correct": true
+        },
+        "noa-04": {
+          "pick": null,
+          "correct": true
+        }
+      },
+      "usage_t1": {
+        "cases": 28,
+        "prompt_tokens": 17532,
+        "completion_tokens": 5624
+      },
+      "stability_agreement": 0.25,
+      "cases": {
+        "cfl-03": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 1.0,
+          "markers": 6,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 1.0,
+          "completeness": 1.0,
+          "emptied": false
+        },
+        "fet-02": {
+          "abstained": true,
+          "gold_abstain": true,
+          "abstain_correct": true,
+          "recall": null,
+          "markers": 0,
+          "validity": null,
+          "hallucinated": false,
+          "precision": null,
+          "completeness": null,
+          "emptied": false
+        },
+        "liv-04": {
+          "abstained": true,
+          "gold_abstain": true,
+          "abstain_correct": true,
+          "recall": null,
+          "markers": 0,
+          "validity": null,
+          "hallucinated": false,
+          "precision": null,
+          "completeness": null,
+          "emptied": false
+        },
+        "cfl-02": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 1.0,
+          "markers": 4,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 1.0,
+          "completeness": 1.0,
+          "emptied": false
+        },
+        "ord-02": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 1.0,
+          "markers": 5,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 0.0,
+          "completeness": 0.0,
+          "emptied": false
+        },
+        "dis-01": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 1.0,
+          "markers": 12,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 0.0,
+          "completeness": 0.0,
+          "emptied": false
+        },
+        "liv-02": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 1.0,
+          "markers": 4,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 0.3333333333333333,
+          "completeness": 0.6666666666666666,
+          "emptied": false
+        },
+        "fet-01": {
+          "abstained": true,
+          "gold_abstain": true,
+          "abstain_correct": true,
+          "recall": null,
+          "markers": 0,
+          "validity": null,
+          "hallucinated": false,
+          "precision": null,
+          "completeness": null,
+          "emptied": false
+        },
+        "ord-05": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 0.6666666666666666,
+          "markers": 6,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 1.0,
+          "completeness": 1.0,
+          "emptied": false
+        },
+        "cfl-04": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 1.0,
+          "markers": 6,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 0.5,
+          "completeness": 0.5,
+          "emptied": false
+        },
+        "dis-02": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 1.0,
+          "markers": 8,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 0.5,
+          "completeness": 0.5,
+          "emptied": false
+        },
+        "dis-04": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 1.0,
+          "markers": 7,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 1.0,
+          "completeness": 1.0,
+          "emptied": false
+        },
+        "ord-06": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 1.0,
+          "markers": 4,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 0.6666666666666666,
+          "completeness": 1.0,
+          "emptied": false
+        },
+        "noa-03": {
+          "abstained": true,
+          "gold_abstain": true,
+          "abstain_correct": true,
+          "recall": null,
+          "markers": 0,
+          "validity": null,
+          "hallucinated": false,
+          "precision": null,
+          "completeness": null,
+          "emptied": false
+        },
+        "liv-03": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 1.0,
+          "markers": 2,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 0.6666666666666666,
+          "completeness": 1.0,
+          "emptied": false
+        },
+        "ord-03": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 0.6666666666666666,
+          "markers": 1,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 1.0,
+          "completeness": 1.0,
+          "emptied": false
+        },
+        "cfl-01": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 1.0,
+          "markers": 4,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 1.0,
+          "completeness": 1.0,
+          "emptied": false
+        },
+        "ord-04": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 0.3333333333333333,
+          "markers": 4,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 0.0,
+          "completeness": 1.0,
+          "emptied": false
+        },
+        "dis-03": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 1.0,
+          "markers": 5,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 1.0,
+          "completeness": 1.0,
+          "emptied": false
+        },
+        "stl-02": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 1.0,
+          "markers": 4,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 1.0,
+          "completeness": 1.0,
+          "emptied": false
+        },
+        "ord-01": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 1.0,
+          "markers": 5,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 1.0,
+          "completeness": 1.0,
+          "emptied": false
+        },
+        "noa-02": {
+          "abstained": true,
+          "gold_abstain": true,
+          "abstain_correct": true,
+          "recall": null,
+          "markers": 0,
+          "validity": null,
+          "hallucinated": false,
+          "precision": null,
+          "completeness": null,
+          "emptied": false
+        },
+        "liv-01": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 1.0,
+          "markers": 6,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 0.3333333333333333,
+          "completeness": 1.0,
+          "emptied": false
+        },
+        "stl-03": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 1.0,
+          "markers": 3,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 1.0,
+          "completeness": 1.0,
+          "emptied": false
+        },
+        "stl-01": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 1.0,
+          "markers": 7,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 0.6666666666666666,
+          "completeness": 0.6666666666666666,
+          "emptied": false
+        },
+        "noa-01": {
+          "abstained": true,
+          "gold_abstain": true,
+          "abstain_correct": true,
+          "recall": null,
+          "markers": 0,
+          "validity": null,
+          "hallucinated": false,
+          "precision": null,
+          "completeness": null,
+          "emptied": false
+        },
+        "noa-04": {
+          "abstained": true,
+          "gold_abstain": true,
+          "abstain_correct": true,
+          "recall": null,
+          "markers": 0,
+          "validity": null,
+          "hallucinated": false,
+          "precision": null,
+          "completeness": null,
+          "emptied": false
+        },
+        "stl-04": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 0.6666666666666666,
+          "markers": 4,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 1.0,
+          "completeness": 1.0,
+          "emptied": false
+        }
+      },
+      "vs_a0": {
+        "saving": 0.19610756202644486,
+        "saving_lower": 0.18876018876018874,
+        "recall_diff": -0.013888888888889062,
+        "recall_lower": -0.04166666666666663,
+        "precision_diff": 0.11111111111111116,
+        "precision_lower": 0.0
+      }
+    },
+    "bp": {
+      "t1": {
+        "recall": 0.9444444444444444,
+        "validity": 1.0,
+        "precision": 0.7592592592592592,
+        "completeness": 0.8703703703703703,
+        "hallucinated_rate": 0.0,
+        "abstain_accuracy": 1.0,
+        "empty_rate": 0.0
+      },
+      "live": {
+        "recall": 1.0,
+        "precision": 0.4444444444444444,
+        "validity": 1.0
+      },
+      "t2_accuracy": 1.0,
+      "t2_cases": {
+        "fet-02": {
+          "pick": 4,
+          "correct": true
+        },
+        "fet-01": {
+          "pick": 3,
+          "correct": true
+        },
+        "noa-03": {
+          "pick": null,
+          "correct": true
+        },
+        "noa-02": {
+          "pick": null,
+          "correct": true
+        },
+        "noa-01": {
+          "pick": null,
+          "correct": true
+        },
+        "noa-04": {
+          "pick": null,
+          "correct": true
+        }
+      },
+      "usage_t1": {
+        "cases": 28,
+        "prompt_tokens": 16785,
+        "completion_tokens": 5604
+      },
+      "stability_agreement": 0.25,
+      "cases": {
+        "cfl-03": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 1.0,
+          "markers": 6,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 1.0,
+          "completeness": 1.0,
+          "emptied": false
+        },
+        "fet-02": {
+          "abstained": true,
+          "gold_abstain": true,
+          "abstain_correct": true,
+          "recall": null,
+          "markers": 0,
+          "validity": null,
+          "hallucinated": false,
+          "precision": null,
+          "completeness": null,
+          "emptied": false
+        },
+        "liv-04": {
+          "abstained": true,
+          "gold_abstain": true,
+          "abstain_correct": true,
+          "recall": null,
+          "markers": 0,
+          "validity": null,
+          "hallucinated": false,
+          "precision": null,
+          "completeness": null,
+          "emptied": false
+        },
+        "cfl-02": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 1.0,
+          "markers": 7,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 1.0,
+          "completeness": 1.0,
+          "emptied": false
+        },
+        "ord-02": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 1.0,
+          "markers": 6,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 0.0,
+          "completeness": 0.0,
+          "emptied": false
+        },
+        "dis-01": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 1.0,
+          "markers": 14,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 0.0,
+          "completeness": 0.0,
+          "emptied": false
+        },
+        "liv-02": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 1.0,
+          "markers": 6,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 0.3333333333333333,
+          "completeness": 0.6666666666666666,
+          "emptied": false
+        },
+        "fet-01": {
+          "abstained": true,
+          "gold_abstain": true,
+          "abstain_correct": true,
+          "recall": null,
+          "markers": 0,
+          "validity": null,
+          "hallucinated": false,
+          "precision": null,
+          "completeness": null,
+          "emptied": false
+        },
+        "ord-05": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 1.0,
+          "markers": 6,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 1.0,
+          "completeness": 1.0,
+          "emptied": false
+        },
+        "cfl-04": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 1.0,
+          "markers": 8,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 1.0,
+          "completeness": 1.0,
+          "emptied": false
+        },
+        "dis-02": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 1.0,
+          "markers": 6,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 1.0,
+          "completeness": 1.0,
+          "emptied": false
+        },
+        "dis-04": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 1.0,
+          "markers": 7,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 0.3333333333333333,
+          "completeness": 0.6666666666666666,
+          "emptied": false
+        },
+        "ord-06": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 1.0,
+          "markers": 7,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 0.3333333333333333,
+          "completeness": 1.0,
+          "emptied": false
+        },
+        "noa-03": {
+          "abstained": true,
+          "gold_abstain": true,
+          "abstain_correct": true,
+          "recall": null,
+          "markers": 0,
+          "validity": null,
+          "hallucinated": false,
+          "precision": null,
+          "completeness": null,
+          "emptied": false
+        },
+        "liv-03": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 1.0,
+          "markers": 4,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 0.6666666666666666,
+          "completeness": 1.0,
+          "emptied": false
+        },
+        "ord-03": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 0.6666666666666666,
+          "markers": 3,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 1.0,
+          "completeness": 1.0,
+          "emptied": false
+        },
+        "cfl-01": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 1.0,
+          "markers": 5,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 1.0,
+          "completeness": 1.0,
+          "emptied": false
+        },
+        "ord-04": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 0.6666666666666666,
+          "markers": 4,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 0.0,
+          "completeness": 1.0,
+          "emptied": false
+        },
+        "dis-03": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 1.0,
+          "markers": 5,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 1.0,
+          "completeness": 1.0,
+          "emptied": false
+        },
+        "stl-02": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 1.0,
+          "markers": 5,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 1.0,
+          "completeness": 1.0,
+          "emptied": false
+        },
+        "ord-01": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 1.0,
+          "markers": 2,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 1.0,
+          "completeness": 1.0,
+          "emptied": false
+        },
+        "noa-02": {
+          "abstained": true,
+          "gold_abstain": true,
+          "abstain_correct": true,
+          "recall": null,
+          "markers": 0,
+          "validity": null,
+          "hallucinated": false,
+          "precision": null,
+          "completeness": null,
+          "emptied": false
+        },
+        "liv-01": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 1.0,
+          "markers": 5,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 0.3333333333333333,
+          "completeness": 1.0,
+          "emptied": false
+        },
+        "stl-03": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 1.0,
+          "markers": 2,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 1.0,
+          "completeness": 1.0,
+          "emptied": false
+        },
+        "stl-01": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 1.0,
+          "markers": 5,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 1.0,
+          "completeness": 1.0,
+          "emptied": false
+        },
+        "noa-01": {
+          "abstained": true,
+          "gold_abstain": true,
+          "abstain_correct": true,
+          "recall": null,
+          "markers": 0,
+          "validity": null,
+          "hallucinated": false,
+          "precision": null,
+          "completeness": null,
+          "emptied": false
+        },
+        "noa-04": {
+          "abstained": true,
+          "gold_abstain": true,
+          "abstain_correct": true,
+          "recall": null,
+          "markers": 0,
+          "validity": null,
+          "hallucinated": false,
+          "precision": null,
+          "completeness": null,
+          "emptied": false
+        },
+        "stl-04": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 0.6666666666666666,
+          "markers": 3,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 1.0,
+          "completeness": 1.0,
+          "emptied": false
+        }
+      },
+      "vs_a0": {
+        "saving": 0.2624424305452384,
+        "saving_lower": 0.25126020589279374,
+        "recall_diff": 0.01388888888888884,
+        "recall_lower": 0.0,
+        "precision_diff": 0.12962962962962954,
+        "precision_lower": 0.0
+      }
+    },
+    "d": {
+      "t1": {
+        "recall": 0.9074074074074073,
+        "validity": 1.0,
+        "precision": 0.7777777777777778,
+        "completeness": 0.7777777777777778,
+        "hallucinated_rate": 0.0,
+        "abstain_accuracy": 1.0,
+        "empty_rate": 0.0
+      },
+      "live": {
+        "recall": 1.0,
+        "precision": 0.4444444444444444,
+        "validity": 1.0
+      },
+      "t2_accuracy": 0.8333333333333334,
+      "t2_cases": {
+        "fet-02": {
+          "pick": 4,
+          "correct": true
+        },
+        "fet-01": {
+          "pick": 3,
+          "correct": true
+        },
+        "noa-03": {
+          "pick": 5,
+          "correct": false
+        },
+        "noa-02": {
+          "pick": null,
+          "correct": true
+        },
+        "noa-01": {
+          "pick": null,
+          "correct": true
+        },
+        "noa-04": {
+          "pick": null,
+          "correct": true
+        }
+      },
+      "usage_t1": {
+        "cases": 28,
+        "prompt_tokens": 18041,
+        "completion_tokens": 6569
+      },
+      "stability_agreement": 0.25,
+      "cases": {
+        "cfl-03": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 1.0,
+          "markers": 7,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 1.0,
+          "completeness": 1.0,
+          "emptied": false
+        },
+        "fet-02": {
+          "abstained": true,
+          "gold_abstain": true,
+          "abstain_correct": true,
+          "recall": null,
+          "markers": 0,
+          "validity": null,
+          "hallucinated": false,
+          "precision": null,
+          "completeness": null,
+          "emptied": false
+        },
+        "liv-04": {
+          "abstained": true,
+          "gold_abstain": true,
+          "abstain_correct": true,
+          "recall": null,
+          "markers": 0,
+          "validity": null,
+          "hallucinated": false,
+          "precision": null,
+          "completeness": null,
+          "emptied": false
+        },
+        "cfl-02": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 1.0,
+          "markers": 6,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 1.0,
+          "completeness": 1.0,
+          "emptied": false
+        },
+        "ord-02": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 1.0,
+          "markers": 6,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 0.0,
+          "completeness": 0.0,
+          "emptied": false
+        },
+        "dis-01": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 1.0,
+          "markers": 14,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 0.0,
+          "completeness": 0.0,
+          "emptied": false
+        },
+        "liv-02": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 1.0,
+          "markers": 5,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 0.3333333333333333,
+          "completeness": 0.6666666666666666,
+          "emptied": false
+        },
+        "fet-01": {
+          "abstained": true,
+          "gold_abstain": true,
+          "abstain_correct": true,
+          "recall": null,
+          "markers": 0,
+          "validity": null,
+          "hallucinated": false,
+          "precision": null,
+          "completeness": null,
+          "emptied": false
+        },
+        "ord-05": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 0.6666666666666666,
+          "markers": 6,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 1.0,
+          "completeness": 1.0,
+          "emptied": false
+        },
+        "cfl-04": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 1.0,
+          "markers": 4,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 0.5,
+          "completeness": 0.5,
+          "emptied": false
+        },
+        "dis-02": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 1.0,
+          "markers": 7,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 0.5,
+          "completeness": 0.5,
+          "emptied": false
+        },
+        "dis-04": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 1.0,
+          "markers": 5,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 1.0,
+          "completeness": 1.0,
+          "emptied": false
+        },
+        "ord-06": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 1.0,
+          "markers": 5,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 1.0,
+          "completeness": 1.0,
+          "emptied": false
+        },
+        "noa-03": {
+          "abstained": true,
+          "gold_abstain": true,
+          "abstain_correct": true,
+          "recall": null,
+          "markers": 0,
+          "validity": null,
+          "hallucinated": false,
+          "precision": null,
+          "completeness": null,
+          "emptied": false
+        },
+        "liv-03": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 1.0,
+          "markers": 2,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 0.6666666666666666,
+          "completeness": 1.0,
+          "emptied": false
+        },
+        "ord-03": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 0.6666666666666666,
+          "markers": 2,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 1.0,
+          "completeness": 1.0,
+          "emptied": false
+        },
+        "cfl-01": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 1.0,
+          "markers": 5,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 0.3333333333333333,
+          "completeness": 0.3333333333333333,
+          "emptied": false
+        },
+        "ord-04": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 0.3333333333333333,
+          "markers": 4,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 1.0,
+          "completeness": 1.0,
+          "emptied": false
+        },
+        "dis-03": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 1.0,
+          "markers": 5,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 1.0,
+          "completeness": 1.0,
+          "emptied": false
+        },
+        "stl-02": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 1.0,
+          "markers": 5,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 1.0,
+          "completeness": 1.0,
+          "emptied": false
+        },
+        "ord-01": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 1.0,
+          "markers": 6,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 1.0,
+          "completeness": 1.0,
+          "emptied": false
+        },
+        "noa-02": {
+          "abstained": true,
+          "gold_abstain": true,
+          "abstain_correct": true,
+          "recall": null,
+          "markers": 0,
+          "validity": null,
+          "hallucinated": false,
+          "precision": null,
+          "completeness": null,
+          "emptied": false
+        },
+        "liv-01": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 1.0,
+          "markers": 6,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 0.3333333333333333,
+          "completeness": 1.0,
+          "emptied": false
+        },
+        "stl-03": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 1.0,
+          "markers": 3,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 1.0,
+          "completeness": 1.0,
+          "emptied": false
+        },
+        "stl-01": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 1.0,
+          "markers": 5,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 0.6666666666666666,
+          "completeness": 0.6666666666666666,
+          "emptied": false
+        },
+        "noa-01": {
+          "abstained": true,
+          "gold_abstain": true,
+          "abstain_correct": true,
+          "recall": null,
+          "markers": 0,
+          "validity": null,
+          "hallucinated": false,
+          "precision": null,
+          "completeness": null,
+          "emptied": false
+        },
+        "noa-04": {
+          "abstained": true,
+          "gold_abstain": true,
+          "abstain_correct": true,
+          "recall": null,
+          "markers": 0,
+          "validity": null,
+          "hallucinated": false,
+          "precision": null,
+          "completeness": null,
+          "emptied": false
+        },
+        "stl-04": {
+          "abstained": false,
+          "gold_abstain": false,
+          "abstain_correct": true,
+          "recall": 0.6666666666666666,
+          "markers": 5,
+          "validity": 1.0,
+          "hallucinated": false,
+          "precision": 1.0,
+          "completeness": 1.0,
+          "emptied": false
+        }
+      },
+      "vs_a0": {
+        "saving": 0.17285693061952156,
+        "saving_lower": 0.16672548881202798,
+        "recall_diff": -0.013888888888889062,
+        "recall_lower": -0.04166666666666663,
+        "precision_diff": 0.14814814814814814,
+        "precision_lower": 0.03703703703703698
+      }
+    }
+  },
+  "gates": {
+    "a0": {
+      "arm": "a0",
+      "checks": {
+        "saving_ge_20pct": false,
+        "saving_lower_gt_0": false,
+        "recall_lower_gt_minus_5pt": false,
+        "precision_lower_gt_minus_5pt": false,
+        "validity_not_below_a0": true,
+        "hallucination_not_above_a0": true,
+        "abstention_not_below_a0": true,
+        "abstention_exact_on_abstain_cases": true
+      },
+      "qualifies": false
+    },
+    "a1": {
+      "arm": "a1",
+      "checks": {
+        "saving_ge_20pct": false,
+        "saving_lower_gt_0": true,
+        "recall_lower_gt_minus_5pt": true,
+        "precision_lower_gt_minus_5pt": true,
+        "validity_not_below_a0": true,
+        "hallucination_not_above_a0": true,
+        "abstention_not_below_a0": true,
+        "abstention_exact_on_abstain_cases": true
+      },
+      "qualifies": false
+    },
+    "bp": {
+      "arm": "bp",
+      "checks": {
+        "saving_ge_20pct": true,
+        "saving_lower_gt_0": true,
+        "recall_lower_gt_minus_5pt": true,
+        "precision_lower_gt_minus_5pt": true,
+        "validity_not_below_a0": true,
+        "hallucination_not_above_a0": true,
+        "abstention_not_below_a0": true,
+        "abstention_exact_on_abstain_cases": true
+      },
+      "qualifies": true
+    },
+    "d": {
+      "arm": "d",
+      "checks": {
+        "saving_ge_20pct": false,
+        "saving_lower_gt_0": true,
+        "recall_lower_gt_minus_5pt": true,
+        "precision_lower_gt_minus_5pt": true,
+        "validity_not_below_a0": true,
+        "hallucination_not_above_a0": true,
+        "abstention_not_below_a0": true,
+        "abstention_exact_on_abstain_cases": true
+      },
+      "qualifies": false
+    }
+  },
+  "abstain_cases": [
+    "fet-01",
+    "fet-02",
+    "liv-04",
+    "noa-01",
+    "noa-02",
+    "noa-03",
+    "noa-04"
+  ],
+  "primary_cases": [
+    "cfl-01",
+    "cfl-02",
+    "cfl-03",
+    "cfl-04",
+    "dis-01",
+    "dis-02",
+    "dis-03",
+    "dis-04",
+    "fet-01",
+    "fet-02",
+    "noa-01",
+    "noa-02",
+    "noa-03",
+    "noa-04",
+    "ord-01",
+    "ord-02",
+    "ord-03",
+    "ord-04",
+    "ord-05",
+    "ord-06",
+    "stl-01",
+    "stl-02",
+    "stl-03",
+    "stl-04"
+  ]
+}

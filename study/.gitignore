@@ -1,0 +1,8 @@
+# Study artifacts. venv, rendered payloads and raw API dumps are regenerable;
+# the corpus, gold, harness, answers and summary are the evidence.
+search-format/.venv/
+search-format/payloads/
+search-format/raw/
+search-format/corpus.jsonl
+__pycache__/
+*.pyc

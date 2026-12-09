@@ -35,7 +35,7 @@ scanning and read-only operation.
 
 | Tool | What it does |
 | --- | --- |
-| `search` | One query to one provider, normalised results. `mode="free"` keeps the route on providers that cannot bill. |
+| `search` | One query to one provider, normalised results. `mode="free"` keeps the route on providers that cannot bill. The MCP text block numbers the results `[n]` so a model can cite positions; `structuredContent` stays the full JSON. |
 | `fetch` | A URL in, extracted text out. Reads HTML, plain text, JSON and CSV; PDFs are a named refusal. `offset`, `query`, `path` and `structure` read a long page different ways. |
 | `answer` | A server-built retrieval plan, one model call, and citations validated against pages the server retrieved. Off until `[agent] enabled = true`. |
 
