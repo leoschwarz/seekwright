@@ -2,7 +2,6 @@
 
 let source name =
   match name with
-  | "server_instructions" -> Ok Seekwright.Prompts.server_instructions
   | "search_description" -> Ok Seekwright.Prompts.search_description
   | "fetch_description" -> Ok Seekwright.Prompts.fetch_description
   | "answer_description" -> Ok Seekwright.Prompts.answer_description

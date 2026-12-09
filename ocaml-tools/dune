@@ -90,19 +90,6 @@
  (libraries seekwright))
 
 (rule
- (targets server_instructions.out)
- (deps resources.exe)
- (action
-  (with-outputs-to
-   server_instructions.out
-   (run ./resources.exe server_instructions))))
-
-(rule
- (alias runtest)
- (action
-  (diff server_instructions.expected server_instructions.out)))
-
-(rule
  (targets search_description.out)
  (deps resources.exe)
  (action
