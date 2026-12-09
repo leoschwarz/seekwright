@@ -3,6 +3,7 @@ module Error = Caps.Error
 module Registry = Caps.Registry
 module Server = Caps.Server
 module Tool = Caps.Tool
+module Utf8 = Seekwright_text.Utf8
 
 let ( let* ) = Result.bind
 
@@ -261,9 +262,14 @@ let search_query_of (req : Model.search_request) : Model.search_query =
 let output_of json = Tool.Output.text ~structured_content:json (Yojson.Safe.pretty_to_string json)
 
 (* The text block is the model's reading surface; [structured_content] stays the
-   wire JSON the advertised [output_schema] describes. *)
+   wire JSON the advertised [output_schema] describes. Every field that reaches
+   the block is collapsed onto one line: a provider-written newline, or a value
+   shaped like a citation handle, would otherwise forge the wrapper lines and
+   `[n]` blocks the model is told to trust. *)
+let one_line text = String.concat " " (Utf8.split_whitespace text)
+
 let search_text_block (r : Model.search_response) =
-  let wrapper label = function Some value -> [ label ^ ": " ^ value ] | None -> [] in
+  let wrapper label = function Some value -> [ label ^ ": " ^ one_line value ] | None -> [] in
   let score_text score = Yojson.Safe.to_string (`Float score) in
   let meta (result : Model.result) =
     match (result.published_date, Option.map score_text result.score) with
@@ -275,15 +281,16 @@ let search_text_block (r : Model.search_response) =
   let block index (result : Model.result) =
     let body =
       match (result.snippet, result.text) with
-      | Some body, _ -> [ body ]
-      | None, Some body -> [ body ]
-      | None, None -> []
+      | Some body, _ when body <> "" -> [ body ]
+      | _, Some body when body <> "" -> [ body ]
+      | _ -> []
     in
     let truncated =
       match result.text_truncated with Some true -> [ "(truncated: full text at URL)" ] | _ -> []
     in
     String.concat "\n"
-      ((Printf.sprintf "[%d] %s" index result.title :: result.url :: meta result) @ body @ truncated)
+      ((Printf.sprintf "[%d] %s" index (one_line result.title) :: one_line result.url :: meta result)
+      @ body @ truncated)
   in
   let blocks = List.mapi (fun index result -> block (index + 1) result) r.results in
   let head =
