@@ -66,6 +66,11 @@ val agent_disabled : string
 
 (** {1 The three tools} *)
 
+val search_text_block : Model.search_response -> string
+(** The model-facing text block for [search]: one-based numbered results, wrapper fields as lines,
+    [structuredContent] unaffected. Every field is collapsed onto one line, and a score is written
+    in the shortest text that reads back as the same double. *)
+
 val search_tool : (app, Model.search_request) Mcp_caps.Tool.t
 val fetch_tool : (app, Model.fetch_request) Mcp_caps.Tool.t
 val answer_tool : (app, Model.answer_request) Mcp_caps.Tool.t

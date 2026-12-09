@@ -3,6 +3,7 @@ module Error = Caps.Error
 module Registry = Caps.Registry
 module Server = Caps.Server
 module Tool = Caps.Tool
+module Utf8 = Seekwright_text.Utf8
 
 let ( let* ) = Result.bind
 
@@ -260,6 +261,96 @@ let search_query_of (req : Model.search_request) : Model.search_query =
 
 let output_of json = Tool.Output.text ~structured_content:json (Yojson.Safe.pretty_to_string json)
 
+(* The text block is the model's reading surface; [structured_content] stays the
+   wire JSON the advertised [output_schema] describes. Every field that reaches
+   the block is collapsed onto one line: a provider-written newline, or a value
+   shaped like a citation handle, would otherwise forge the wrapper lines and
+   `[n]` blocks the model is told to trust. *)
+let one_line text = String.concat " " (Utf8.split_whitespace text)
+
+(* A score is written in the shortest decimal text that reads back as the same
+   double. The JSON encoder's spelling of that text is longer than it needs to
+   be ("0.8100000000000001" for 0.81), and the byte savings this block was
+   measured on were counted on the shortest text. *)
+let float_text (value : float) : string =
+  if not (Float.is_finite value) then Yojson.Safe.to_string (`Float value)
+  else
+    let rec shortest precision =
+      if precision > 17 then Printf.sprintf "%.*e" 16 value
+      else
+        let text = Printf.sprintf "%.*e" (precision - 1) value in
+        if float_of_string text = value then text else shortest (precision + 1)
+    in
+    match String.split_on_char 'e' (shortest 1) with
+    | [ mantissa; exponent ] ->
+        let negative = String.length mantissa > 0 && mantissa.[0] = '-' in
+        let mantissa =
+          if negative then String.sub mantissa 1 (String.length mantissa - 1) else mantissa
+        in
+        let digits = String.concat "" (String.split_on_char '.' mantissa) in
+        let rec trim digits =
+          if String.length digits > 1 && digits.[String.length digits - 1] = '0' then
+            trim (String.sub digits 0 (String.length digits - 1))
+          else digits
+        in
+        let digits = trim digits in
+        let point = int_of_string exponent + 1 in
+        let length = String.length digits in
+        let body =
+          if point <= -4 || point > 16 then
+            let head = String.sub digits 0 1 in
+            let tail = if length > 1 then "." ^ String.sub digits 1 (length - 1) else "" in
+            let power = point - 1 in
+            let magnitude = abs power in
+            let exponent_text =
+              if magnitude < 10 then "0" ^ string_of_int magnitude else string_of_int magnitude
+            in
+            head ^ tail ^ "e" ^ (if power < 0 then "-" else "+") ^ exponent_text
+          else if point <= 0 then "0." ^ String.make (-point) '0' ^ digits
+          else if point >= length then digits ^ String.make (point - length) '0' ^ ".0"
+          else String.sub digits 0 point ^ "." ^ String.sub digits point (length - point)
+        in
+        (if negative then "-" else "") ^ body
+    | _ -> Yojson.Safe.to_string (`Float value)
+
+let search_text_block (r : Model.search_response) =
+  let wrapper label = function Some value -> [ label ^ ": " ^ one_line value ] | None -> [] in
+  let score_text = float_text in
+  let meta (result : Model.result) =
+    match (result.published_date, Option.map score_text result.score) with
+    | Some date, Some score -> [ Printf.sprintf "(%s · %s)" date score ]
+    | Some date, None -> [ Printf.sprintf "(%s)" date ]
+    | None, Some score -> [ Printf.sprintf "(score: %s)" score ]
+    | None, None -> []
+  in
+  let block index (result : Model.result) =
+    let body =
+      match (result.snippet, result.text) with
+      | Some body, _ -> one_line body
+      | None, Some body -> one_line body
+      | None, None -> ""
+    in
+    let body = if body = "" then [] else [ body ] in
+    let truncated =
+      match result.text_truncated with Some true -> [ "(truncated: full text at URL)" ] | _ -> []
+    in
+    String.concat "\n"
+      ((Printf.sprintf "[%d] %s" index (one_line result.title) :: one_line result.url :: meta result)
+      @ body @ truncated)
+  in
+  let blocks = List.mapi (fun index result -> block (index + 1) result) r.results in
+  let head =
+    wrapper "query" (Some r.query)
+    @ wrapper "provider" (Some r.provider)
+    @ wrapper "retrieved_at" r.retrieved_at
+    @ wrapper "answer" r.answer @ wrapper "notice" r.notice
+  in
+  let parts = head @ match blocks with [] -> [] | _ -> [ String.concat "\n\n" blocks ] in
+  String.concat "\n" parts
+
+let search_output (r : Model.search_response) =
+  Tool.Output.text ~structured_content:(Model.search_response_to_yojson r) (search_text_block r)
+
 (* One dispatch per verb. The argument list each engine is called with is
    spelled here and nowhere else, so the two surfaces cannot drift in what they
    pass. What stays per-surface is the mapping, because it differs: a refusal is
@@ -286,7 +377,7 @@ let search_tool =
     ~decode:Model.search_request_of_yojson
     ~run:(fun app req ->
       match dispatch_search app req with
-      | Ok response -> Ok (output_of (Model.search_response_to_yojson response))
+      | Ok response -> Ok (search_output response)
       | Error (Engine.Search.Refused message) -> Error (Error.make Error.Invalid ~message)
       | Error (Engine.Search.Failed message) -> Error (Error.make Error.Failed ~message))
     "search"

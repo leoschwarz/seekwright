@@ -1,0 +1,27 @@
+(executable
+ (name emit_a0)
+ (libraries seekwright yojson))
+
+; The A0 repro chain runs in the gate: the committed corpus goes through the
+; emitter and the bytes it produces are held to a frozen pin, so a change in
+; the shipped rendering cannot pass unnoticed.
+
+(rule
+ (targets corpus.jsonl)
+ (deps
+  (glob_files ../search-format/cases/*.jsonl))
+ (action
+  (run sh -c "cat %{deps} > corpus.jsonl")))
+
+(rule
+ (targets a0_digests.actual)
+ (deps corpus.jsonl emit_a0.exe)
+ (action
+  (with-outputs-to
+   a0_digests.actual
+   (run ./emit_a0.exe --digest corpus.jsonl))))
+
+(rule
+ (alias runtest)
+ (action
+  (diff a0_digests.expected a0_digests.actual)))
