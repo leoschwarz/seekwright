@@ -195,6 +195,19 @@ single-model-snapshot decision study, not a powered equivalence result.
 - A0 is emitted by `study/gen/emit_a0.ml` through the library's own decode,
   encode and `Yojson.Safe.pretty_to_string`, byte-identical to
   `Server.output_of`; the harness never synthesises it.
+- Model: the harness posts to the `andromeda-llm` LiteLLM routing alias, which
+  serves Qwen4-35B-A3B.
+- Bundling: adoption landed in the same change as the study — the `lib/server.ml`
+  text block, its description and its pinned tests — because issue #36's
+  acceptance criteria require it; the deliverables line above describes the
+  study-only phase.
+- Arm D keeps `text_truncated: false` while B′ and the shipped renderer omit the
+  field, so the arms differ in field survival as well as rendering; the token
+  comparison remains serializer-only by design.
+- Corpus edit: the committed `stl-01`/`stl-02` provider `answer` fields differ
+  from the run-time corpus by one field each. `REPORT.md` recomputes the payload
+  table from the committed corpus and records the 15-token/arm delta; no gate
+  verdict changes.
 
 ## Review record
 

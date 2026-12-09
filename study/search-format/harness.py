@@ -29,6 +29,7 @@ SYSTEM_PROMPT = (
     "You answer strictly from the supplied search results. "
     "You never use outside knowledge."
 )
+# The LiteLLM routing alias the harness posts to; it serves Qwen4-35B-A3B.
 MODEL = "andromeda-llm"
 
 STABILITY_IDS = ["ord-01", "ord-05", "cfl-01", "cfl-03", "stl-02", "dis-01", "noa-03", "fet-01"]
@@ -393,7 +394,6 @@ def execute_call(call, base_url, api_key):
         }
         out_path.write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         return out_path
-    raise CallFailed(f"{label}: failed after 3 attempts: {last_error}")
 
 
 def cmd_run(args):

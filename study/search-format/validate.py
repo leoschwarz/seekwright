@@ -7,11 +7,12 @@ gold support positions that exist, and the per-type counts the plan fixes.
 
 from __future__ import annotations
 
-import glob
 import json
+import pathlib
 import re
 import sys
 
+ROOT = pathlib.Path(__file__).resolve().parent
 RESULTS = 5
 SNIPPET_MAX = 500
 TEXT_MAX = 2000
@@ -90,10 +91,16 @@ def check_case(record, errors):
         has_text = "text" in result
         if has_snippet == has_text:
             errors.append(f"{r}: needs exactly one of snippet/text")
-        if has_snippet and len(result["snippet"]) > SNIPPET_MAX:
-            errors.append(f"{r}: snippet {len(result['snippet'])} > {SNIPPET_MAX}")
-        if has_text and len(result["text"]) > TEXT_MAX:
-            errors.append(f"{r}: text {len(result['text'])} > {TEXT_MAX}")
+        if has_snippet:
+            if not isinstance(result["snippet"], str):
+                errors.append(f"{r}: snippet is not a string")
+            elif len(result["snippet"]) > SNIPPET_MAX:
+                errors.append(f"{r}: snippet {len(result['snippet'])} > {SNIPPET_MAX}")
+        if has_text:
+            if not isinstance(result["text"], str):
+                errors.append(f"{r}: text is not a string")
+            elif len(result["text"]) > TEXT_MAX:
+                errors.append(f"{r}: text {len(result['text'])} > {TEXT_MAX}")
         if "text_truncated" in result and not has_text:
             errors.append(f"{r}: text_truncated without text")
         date = result.get("published_date")
@@ -141,14 +148,50 @@ def check_case(record, errors):
     return cid
 
 
+def check_gold_matches(records: list[dict], errors: list[str]) -> None:
+    """Every frozen match string must occur in one of its keypoint's support results.
+
+    [score.py] trusts these spans for facts without digits, so a span that does
+    not exist in the corpus would silently make a keypoint unrecallable.
+    """
+    path = ROOT / "gold-matches.json"
+    if not path.is_file():
+        return
+    matches = json.loads(path.read_text(encoding="utf-8"))
+    for record in records:
+        cid = record.get("id")
+        rows = matches.get(cid)
+        if rows is None:
+            errors.append(f"{cid}: no gold-matches entry")
+            continue
+        keypoints = (record.get("gold") or {}).get("keypoints") or []
+        if len(rows) != len(keypoints):
+            errors.append(f"{cid}: {len(rows)} match rows for {len(keypoints)} keypoints")
+            continue
+        results = (record.get("response") or {}).get("results") or []
+        for index, (keypoint, spans) in enumerate(zip(keypoints, rows)):
+            sources = []
+            for pos in keypoint.get("support") or []:
+                if isinstance(pos, int) and 1 <= pos <= len(results):
+                    result = results[pos - 1]
+                    for key in ("snippet", "text"):
+                        value = result.get(key)
+                        if isinstance(value, str):
+                            sources.append(value)
+            for span in spans:
+                if not isinstance(span, str) or not any(span in source for source in sources):
+                    errors.append(f"{cid}: keypoint {index} span {span!r} not in a supporting result")
+
+
 def main() -> int:
     errors: list[str] = []
-    paths = sorted(glob.glob("study/search-format/cases/*.jsonl"))
+    paths = sorted(ROOT.glob("cases/*.jsonl"))
     if not paths:
         print("no case files under study/search-format/cases/")
         return 1
     seen: dict[str, str] = {}
     counts: dict[str, int] = {}
+    records: list[dict] = []
     answers = notices = 0
     for path in paths:
         with open(path, encoding="utf-8") as handle:
@@ -167,11 +210,13 @@ def main() -> int:
                 if cid in seen:
                     errors.append(f"{cid}: duplicate id ({seen[cid]} and {path})")
                 seen[cid] = path
+                records.append(record)
                 ctype = record.get("type")
                 counts[ctype] = counts.get(ctype, 0) + 1
-                response = record["response"]
+                response = record.get("response") or {}
                 answers += 1 if "answer" in response else 0
                 notices += 1 if "notice" in response else 0
+    check_gold_matches(records, errors)
     for ctype, want in COUNTS.items():
         if counts.get(ctype, 0) != want:
             errors.append(f"type {ctype!r}: {counts.get(ctype, 0)} cases, want {want}")

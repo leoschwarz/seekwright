@@ -1,4 +1,4 @@
-"""Scores the study from raw responses; no model judges anything.
+"""Scores the study from the committed answers; no model judges anything.
 
 Every number here is a function of the recorded bytes: payload tokens from the
 rendered text, keypoint recall from literal match strings frozen in the gold,
@@ -46,22 +46,33 @@ def load_cases() -> dict[str, dict]:
     return out
 
 
-def load_raw(task: str, arm: str, run: int) -> dict[str, dict]:
+def load_answers() -> dict[tuple[str, str, int, str], dict]:
+    """The committed answers JSONL, keyed by (task, arm, run, case).
+
+    [answers.jsonl] is the frozen evidence; [raw/] is a regenerable dump and is
+    not committed, so the scorer must never depend on it.
+    """
     out = {}
-    directory = ROOT / "raw" / task / arm / str(run)
-    if not directory.is_dir():
+    path = ROOT / "answers.jsonl"
+    if not path.is_file():
         return out
-    for path in directory.glob("*.json"):
-        out[path.stem] = json.loads(path.read_text(encoding="utf-8"))
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        record = json.loads(line)
+        out[(record["task"], record["arm"], int(record["run"]), record["case"])] = record
     return out
 
 
-def answer_text(raw: dict) -> str:
-    try:
-        message = raw["response"]["choices"][0]["message"]
-    except (KeyError, IndexError, TypeError):
-        return ""
-    return message.get("content") or ""
+def digit_hit(number: str, text: str) -> bool:
+    """Match a number only on its own digit boundaries.
+
+    A bare substring makes "1" hit inside "19600" and "300" inside "3000",
+    inflating recall. The lookbehind also rejects a leading decimal point so
+    "0.11" cannot hit inside "10.11".
+    """
+    pattern = r"(?<![\d.])" + re.escape(number) + r"(?![\d.])"
+    return re.search(pattern, text) is not None
 
 
 def keypoint_hit(answer: str, keypoint: dict) -> bool:
@@ -75,24 +86,25 @@ def keypoint_hit(answer: str, keypoint: dict) -> bool:
     """
     numbers = number_tokens(keypoint["text"])
     if numbers:
-        return all(n in answer.replace(",", "") for n in numbers)
+        plain = answer.replace(",", "")
+        return all(digit_hit(n, plain) for n in numbers)
     spans = keypoint.get("match") or []
     return any(norm(span) in answer for span in spans)
 
 
-def cite_stats(answer: str, keypoint: dict) -> tuple[bool, list[int], bool]:
-    """(has_any_marker, wrong_markers, resolvable_only) for the claim stating this keypoint."""
+def cite_stats(answer: str, keypoint: dict) -> tuple[bool, list[int]]:
+    """(has_any_marker, wrong_markers) for the claim stating this keypoint."""
     sentences = [s for s in SENTENCE_SPLIT.split(answer) if s.strip()]
     for sentence in sentences:
         if not keypoint_hit(norm(sentence), keypoint):
             continue
         markers = [int(m) for m in MARKER.findall(sentence)]
         if not markers:
-            return False, [], True
+            return False, []
         wrong = [m for m in markers if m not in keypoint["support"]]
         bad = [m for m in markers if not 1 <= m <= RESULT_COUNT]
-        return True, wrong + bad, not bad
-    return False, [], True
+        return True, wrong + bad
+    return False, []
 
 
 def case_metrics(answer: str, record: dict) -> dict:
@@ -151,13 +163,15 @@ def mean(values: list[float | None]) -> float | None:
 
 
 def aggregate(task: str, arm: str, cases: dict, run: int = 1) -> dict:
-    raw = load_raw(task, arm, run)
+    answers = load_answers()
     per_case = {}
-    for cid, entry in raw.items():
+    for (t, a, r, cid), entry in answers.items():
+        if t != task or a != arm or r != run:
+            continue
         record = cases.get(cid)
         if record is None:
             continue
-        answer = answer_text(entry)
+        answer = entry.get("answer") or ""
         if task == "t2":
             per_case[cid] = t2_metrics(answer, record)
         else:
@@ -166,7 +180,13 @@ def aggregate(task: str, arm: str, cases: dict, run: int = 1) -> dict:
 
 
 def payload_tokens() -> dict:
-    counts = json.loads((ROOT / "payloads" / "counts.json").read_text(encoding="utf-8"))
+    path = ROOT / "payloads" / "counts.json"
+    if not path.is_file():
+        raise SystemExit(
+            "missing study/search-format/payloads/counts.json; "
+            "run `python3 study/search-format/harness.py dry-run` first"
+        )
+    counts = json.loads(path.read_text(encoding="utf-8"))
     return {"arms": counts["arms"], "cases": counts["cases"]}
 
 
@@ -185,22 +205,35 @@ def bootstrap_diff(values_a: list[float], values_b: list[float], rounds: int = 4
 
 
 def usage(task: str, arm: str, run: int = 1) -> dict:
-    raw = load_raw(task, arm, run)
-    prompt = completion = 0
-    for entry in raw.values():
-        counts = entry["response"].get("usage") or {}
-        prompt += counts.get("prompt_tokens") or 0
-        completion += counts.get("completion_tokens") or 0
-    return {"cases": len(raw), "prompt_tokens": prompt, "completion_tokens": completion}
+    answers = load_answers()
+    entries = [
+        entry
+        for (t, a, r, _cid), entry in answers.items()
+        if t == task and a == arm and r == run
+    ]
+    return {
+        "cases": len(entries),
+        "prompt_tokens": sum(entry.get("prompt_tokens") or 0 for entry in entries),
+        "completion_tokens": sum(entry.get("completion_tokens") or 0 for entry in entries),
+    }
 
 
 def stability_agreement(arm: str) -> float | None:
-    first = load_raw("t1", arm, 1)
-    second = load_raw("stability", arm, 2)
+    answers = load_answers()
+    first = {
+        cid: entry.get("answer") or ""
+        for (t, a, r, cid), entry in answers.items()
+        if t == "t1" and a == arm and r == 1
+    }
+    second = {
+        cid: entry.get("answer") or ""
+        for (t, a, r, cid), entry in answers.items()
+        if t == "stability" and a == arm and r == 2
+    }
     shared = sorted(set(first) & set(second))
     if not shared:
         return None
-    same = sum(1 for cid in shared if norm(answer_text(first[cid])) == norm(answer_text(second[cid])))
+    same = sum(1 for cid in shared if norm(first[cid]) == norm(second[cid]))
     return same / len(shared)
 
 
@@ -219,7 +252,7 @@ def saving_bootstrap(case_ids: list[str], arm: str, rounds: int = 4000) -> tuple
     return savings[int(0.05 * rounds)], 1 - total_b / total_a
 
 
-def evaluate_gates(arm: str, report: dict, case_ids: list[str]) -> dict:
+def evaluate_gates(arm: str, report: dict) -> dict:
     rows = report["arms"][arm]
     vs = rows.get("vs_a0") or {}
     base = report["arms"]["a0"]
@@ -283,11 +316,13 @@ def main() -> int:
             "stability_agreement": stability_agreement(arm),
             "cases": t1["cases"],
         }
+        stability = report["arms"][arm]["stability_agreement"]
+        stability_text = "n/a" if stability is None else f"{stability:.3f}"
         print(
             f"{arm:>2}: recall {metrics['recall']:.3f} precision {metrics['precision']:.3f} "
             f"completeness {metrics['completeness']:.3f} validity {metrics['validity']:.3f} "
             f"halluc {metrics['hallucinated_rate']:.3f} abstain {metrics['abstain_accuracy']:.3f} "
-            f"t2 {t2_acc:.3f} stability {report['arms'][arm]['stability_agreement']:.3f} "
+            f"t2 {t2_acc:.3f} stability {stability_text} "
             f"prompt_tokens {report['arms'][arm]['usage_t1']['prompt_tokens']}"
         )
     primary = [cid for cid in case_ids if not cid.startswith("liv-")]
@@ -296,8 +331,10 @@ def main() -> int:
     for arm in ARMS[1:]:
         rows = report["arms"][arm]["cases"]
         shared = sorted(cid for cid in primary if cid in base and cid in rows)
-        recall_a = [base[c]["recall"] or 0.0 for c in shared]
-        recall_b = [rows[c]["recall"] or 0.0 for c in shared]
+        recall_pairs = [(base[c]["recall"], rows[c]["recall"]) for c in shared
+                        if base[c]["recall"] is not None and rows[c]["recall"] is not None]
+        recall_a = [p[0] for p in recall_pairs]
+        recall_b = [p[1] for p in recall_pairs]
         prec_pairs = [(base[c]["precision"], rows[c]["precision"]) for c in shared
                       if base[c]["precision"] is not None and rows[c]["precision"] is not None]
         prec_a = [p[0] for p in prec_pairs]
@@ -312,14 +349,16 @@ def main() -> int:
             "recall_diff": dr, "recall_lower": lr,
             "precision_diff": dp, "precision_lower": lp,
         }
-    for arm in ARMS:
-        gate = evaluate_gates(arm, report, primary)
+    # A0 is the baseline: [vs_a0] does not exist, so a gate verdict for it is a
+    # row of failing sentinels and means nothing.
+    for arm in ARMS[1:]:
+        gate = evaluate_gates(arm, report)
         report["gates"][arm] = gate
         failed = [name for name, ok in gate["checks"].items() if not ok]
         print(f"gate {arm:>2}: {'QUALIFIES' if gate['qualifies'] else 'rejected'}"
               + (f" (failed: {', '.join(failed)})" if failed else ""))
     (ROOT / "summary.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
-    print("wrote study/search-format/summary.json")
+    print("wrote study/search-format/summary.json (gitignored)")
     return 0
 
 
