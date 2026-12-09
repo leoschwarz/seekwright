@@ -54,6 +54,9 @@ recall loss".
   back as the same double (`0.81`, not `0.8100000000000001`), which is the
   text the B′ bytes below were counted on: the shipped block and the measured
   B′ payload are the same bytes on all 28 cases.
+- `study/gen/emit_a0.ml` runs in the gate: the committed corpus goes through
+  the emitter and the bytes it produces are held to a frozen pin
+  (`study/gen/a0_digests.expected`).
 - `test/test_p8_server.ml` pins the exact text block and the unchanged
   `structuredContent`; `README.md` states the text block shape.
 
