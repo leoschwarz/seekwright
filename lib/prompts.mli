@@ -1,7 +1,4 @@
-(** Model-facing prose: server instructions, tool descriptions, and agent mode system prompt. *)
-
-val server_instructions : string
-(** MCP server instructions. *)
+(** Model-facing prose: tool descriptions and agent mode system prompt. *)
 
 val search_description : string
 val fetch_description : string

@@ -161,7 +161,6 @@ let test_the_mcp_identity_is_separate () =
 
 let test_the_embedded_resources_are_present () =
   let nonempty name text = Alcotest.(check bool) name true (String.length text > 0) in
-  nonempty "server instructions" Prompts.server_instructions;
   nonempty "search description" Prompts.search_description;
   nonempty "fetch description" Prompts.fetch_description;
   nonempty "answer description" Prompts.answer_description;

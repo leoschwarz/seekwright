@@ -1,0 +1,7 @@
+Answer a question in prose, grounded in fresh web results, with citations.
+
+The most expensive operation: one call runs a fixed set of searches, may read several pages, and makes a model call. Use it for a synthesised answer; use `search` when you would rather read the sources yourself.
+
+`sources` is built by the server from the results the prose actually cited, so an invented URL is not in it. Read the prose against `sources`, and read `notice` when citations were dropped because they named nothing retrieved.
+
+`depth` is the cost knob: `brief` (default) runs one search and answers from snippets; `report` runs up to three searches, reads up to three pages, and costs several times as much. Retrieval is fixed, so an answer costs a bounded amount.

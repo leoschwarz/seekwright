@@ -1,0 +1,61 @@
+{
+  "p0": {
+    "base": true
+  },
+  "p1": {
+    "dir": "p1",
+    "guardrails": [
+      "purpose-and-when",
+      "free-and-billed",
+      "free-mode",
+      "numbered-citations",
+      "fetch-offset-query-structure",
+      "answer-cost-depth-sources",
+      "untrusted-fetched-text"
+    ]
+  },
+  "p2": {
+    "dir": "p2",
+    "guardrails": [
+      "purpose-and-when",
+      "free-and-billed",
+      "free-mode",
+      "numbered-citations",
+      "fetch-offset-query-structure",
+      "answer-cost-depth-sources",
+      "untrusted-fetched-text"
+    ]
+  },
+  "p4": {
+    "dir": "p4",
+    "guardrails": [
+      "purpose-and-when",
+      "free-and-billed",
+      "free-mode",
+      "numbered-citations",
+      "fetch-offset-query-structure",
+      "answer-cost-depth-sources",
+      "untrusted-fetched-text"
+    ]
+  },
+  "p0t": {
+    "base": true,
+    "no_instructions": true,
+    "guardrails": [
+      "baseline-tools-only"
+    ]
+  },
+  "p5": {
+    "dir": "p5",
+    "no_instructions": true,
+    "guardrails": [
+      "purpose-and-when",
+      "free-and-billed",
+      "free-mode",
+      "numbered-citations",
+      "fetch-offset-query-structure",
+      "answer-cost-depth-sources",
+      "untrusted-fetched-text"
+    ]
+  }
+}

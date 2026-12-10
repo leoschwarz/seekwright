@@ -1,0 +1,38 @@
+{
+ "p0t": {
+  "instructions_tokens": 0,
+  "tools_tokens": 2250,
+  "preamble_tokens": 2250,
+  "saving": 0.0
+ },
+ "p0": {
+  "instructions_tokens": 514,
+  "tools_tokens": 2250,
+  "preamble_tokens": 2764,
+  "saving": -0.22844444444444445
+ },
+ "p1": {
+  "instructions_tokens": 245,
+  "tools_tokens": 1293,
+  "preamble_tokens": 1538,
+  "saving": 0.3164444444444444
+ },
+ "p2": {
+  "instructions_tokens": 100,
+  "tools_tokens": 820,
+  "preamble_tokens": 920,
+  "saving": 0.5911111111111111
+ },
+ "p4": {
+  "instructions_tokens": 514,
+  "tools_tokens": 2137,
+  "preamble_tokens": 2651,
+  "saving": -0.17822222222222228
+ },
+ "p5": {
+  "instructions_tokens": 0,
+  "tools_tokens": 1046,
+  "preamble_tokens": 1046,
+  "saving": 0.5351111111111111
+ }
+}
