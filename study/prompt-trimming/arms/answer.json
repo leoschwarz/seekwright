@@ -1,4 +1,6 @@
 {
-  "a0": {"current": true},
-  "a1": {"file": "answer/a1_system.txt"}
+  "a0": {},
+  "a1": {
+    "file": "answer/a1_system.txt"
+  }
 }

@@ -69,6 +69,10 @@ def build_prompt_bundle(arm):
         "instructions": base["instructions"],
         "tools": json.loads(json.dumps(base["tools"])),
     }
+    # p0 is the frozen baseline gen_p0.py wrote; rendering it back must not
+    # strip its provenance, or the committed file stops being its output.
+    if arm == "p0" and "meta" in base:
+        bundle = {"meta": base["meta"], **bundle}
     if spec.get("no_instructions"):
         bundle["instructions"] = ""
     directory = spec.get("dir")
@@ -286,9 +290,11 @@ def call_scenario(case, bundle, base_url, api_key, max_tokens=MAX_TOKENS):
         if not calls and not content:
             # The endpoint occasionally returns an empty assistant message; the
             # same request is deterministic, so retry rather than record a null.
+            # The counter is consecutive-only: a real turn clears it.
             empty_attempts += 1
             if empty_attempts <= 3:
                 continue
+        empty_attempts = 0
         if not calls:
             final = message.get("content") or ""
             transcript.append({"role": "assistant", "content": final})

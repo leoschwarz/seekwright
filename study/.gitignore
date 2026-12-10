@@ -1,5 +1,6 @@
 # Study artifacts. venv, rendered payloads, raw API dumps and the scored summary
 # are regenerable; the corpus, gold, harness and answers are the evidence.
+.venv/
 search-format/.venv/
 search-format/payloads/
 search-format/raw/

@@ -2,9 +2,12 @@
 """Freeze the answer-quality cases from the search-format study's corpus.
 
 The prior study's corpus already carries verbatim results, author-frozen
-keypoints and support indices. Copying the rendered blocks here makes this
-study's cases independent -- it must not silently track `study/search-format/`
--- while keeping the metric definitions comparable.
+keypoints and support indices; its committed `gold-matches.json` carries the
+digit-free `match` spans `score.py` scores those keypoints on. Copying the
+rendered blocks here makes this study's cases independent -- it must not
+silently track `study/search-format/` -- while keeping the metric definitions
+comparable. The corpus itself is gitignored (regenerable), so this generator
+needs a local prior-study checkout; the frozen output here is the evidence.
 
 Usage:
   python3 study/prompt-trimming/make_answer_cases.py
@@ -16,6 +19,7 @@ import sys
 
 BASE = pathlib.Path(__file__).resolve().parent
 PRIOR = BASE.parent / "search-format" / "corpus.jsonl"
+PRIOR_MATCHES = BASE.parent / "search-format" / "gold-matches.json"
 OUT = BASE / "cases" / "answer-quality.jsonl"
 IDS = [
     "ord-01", "ord-03", "ord-05", "cfl-01", "cfl-02", "cfl-04",
@@ -59,6 +63,10 @@ def main() -> int:
     if not PRIOR.is_file():
         print(f"missing {PRIOR}", file=sys.stderr)
         return 1
+    if not PRIOR_MATCHES.is_file():
+        print(f"missing {PRIOR_MATCHES}", file=sys.stderr)
+        return 1
+    matches = json.loads(PRIOR_MATCHES.read_text(encoding="utf-8"))
     cases = {}
     for line in PRIOR.read_text(encoding="utf-8").splitlines():
         if line.strip():
@@ -70,9 +78,17 @@ def main() -> int:
         if record is None:
             print(f"missing prior case {cid}", file=sys.stderr)
             return 1
+        rows = matches.get(cid)
+        if rows is None or len(rows) != len(record["gold"]["keypoints"]):
+            print(f"missing gold-matches entry for {cid}", file=sys.stderr)
+            return 1
         keypoints = [
-            {"text": keypoint["text"], "support": keypoint["support"]}
-            for keypoint in record["gold"]["keypoints"]
+            {
+                "text": keypoint["text"],
+                "support": keypoint["support"],
+                "match": spans,
+            }
+            for keypoint, spans in zip(record["gold"]["keypoints"], rows)
         ]
         records.append(
             {

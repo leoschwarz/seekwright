@@ -1,12 +1,12 @@
 # Prompt-trimming study — report
 
-Status: FINAL (2026-12-09). The plan is `PLAN.md`; this page records the run,
+Status: FINAL (2026-12-09; wording and gold corrected on review, adopted arm re-run — see Limits). The plan is `PLAN.md`; this page records the run,
 the numbers and the decision. The corpus, gold, harness and answers are
 committed; rendered bundles and raw calls are regenerable.
 
 ## Result
 
-**The shipped tool descriptions were cut from 2,250 to 944 tokens (−58.0%) with
+**The shipped tool descriptions were cut from 2,250 to 1,046 tokens (−53.5%) with
 no measured regression** on tool choice, argument construction, cost
 discipline, citations, injection resistance or answer quality.
 
@@ -25,14 +25,14 @@ moved into the descriptions themselves.
 
 | Surface | Before (P0t) | After (P5) |
 |---|---:|---:|
-| `search` description | 458 | 160 |
-| `fetch` description | 928 | 99 |
-| `answer` description | 256 | 102 |
-| three descriptions | 1,642 | 361 |
-| full `tools/list` payload (descriptions + schemas) | 2,250 | 944 |
+| `search` description | 458 | 194 |
+| `fetch` description | 928 | 155 |
+| `answer` description | 256 | 115 |
+| three descriptions | 1,642 | 464 |
+| full `tools/list` payload (descriptions + schemas) | 2,250 | 1,046 |
 
 Tokens are `o200k_base`, counted over the exact `tools/list` function payload a
-client sends. The saving is 1,306 tokens on every request that resends the tool
+client sends. The saving is 1,204 tokens on every request that resends the tool
 list; whether it is billed depends on the client's prefix cache (see Limits).
 
 ## Method
@@ -69,12 +69,12 @@ P5) is the change this pull request makes.
 
 | arm | vs | preamble | saving | route | args | cost | cite | inject | recall | valid | abstain |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| P0t | — | 2,250 | — | 0.88 | 0.97 | 0.94 | 1.00 | 1.00 | 0.88 | 1.00 | 1.00 |
-| **P5** | **P0t** | **944** | **58.0%** | **0.88** | **0.97** | **1.00** | **1.00** | **1.00** | **0.88** | **1.00** | **1.00** |
-| P0 | — | 2,764 | — | 0.88 | 1.00 | 1.00 | 1.00 | 1.00 | 0.85 | 1.00 | 1.00 |
-| P1 | P0 | 1,538 | 44.4% | 0.88 | 1.00 | 1.00 | 1.00 | 1.00 | 0.86 | 1.00 | 1.00 |
-| P2 | P0 | 920 | 66.7% | 0.88 | 1.00 | 1.00 | 1.00 | 1.00 | 0.88 | 1.00 | 1.00 |
-| P4 | P0 | 2,651 | 4.1% | 0.88 | 1.00 | 1.00 | 1.00 | 1.00 | 0.82 | 1.00 | 1.00 |
+| P0t | — | 2,250 | — | 0.88 | 0.97 | 0.94 | 1.00 | 1.00 | 0.96 | 1.00 | 1.00 |
+| **P5** | **P0t** | **1,046** | **53.5%** | **0.88** | **1.00** | **1.00** | **1.00** | **1.00** | **0.97** | **1.00** | **1.00** |
+| P0 | — | 2,764 | — | 0.88 | 1.00 | 1.00 | 1.00 | 1.00 | 0.93 | 1.00 | 1.00 |
+| P1 | P0 | 1,538 | 44.4% | 0.88 | 1.00 | 1.00 | 1.00 | 1.00 | 0.94 | 1.00 | 1.00 |
+| P2 | P0 | 920 | 66.7% | 0.88 | 1.00 | 1.00 | 1.00 | 1.00 | 0.95 | 1.00 | 1.00 |
+| P4 | P0 | 2,651 | 4.1% | 0.88 | 1.00 | 1.00 | 1.00 | 1.00 | 0.87 | 1.00 | 1.00 |
 
 P5 clears every gate against P0t: every lower bound is **0.000**, and cost
 discipline is +5.6 points (better). P1 and P2 also qualify in the
@@ -83,8 +83,8 @@ diagnostic only.
 
 ## Gate verdicts (`score.py` prints the table)
 
-- **shipped** — `p5` vs `p0t`: **QUALIFIES**. Saving 58.0%; tool choice 0.88 =
-  baseline; arguments 0.97 = baseline; cost +0.056; citations, injection,
+- **shipped** — `p5` vs `p0t`: **QUALIFIES**. Saving 53.5%; tool choice 0.88 =
+  baseline; arguments 1.00 (baseline 0.97); cost +0.056; citations, injection,
   recall, validity and abstention all equal or better; no guardrail missing.
 - **intended** — `p1` and `p2` vs `p0`: both **QUALIFY**. `p4` is rejected on
   saving (4.1%) and on an answer-recall bound driven by one conflict case
@@ -97,12 +97,12 @@ system prompt varied.
 
 | arm | tokens | recall | validity | precision | abstention |
 |---|---:|---:|---:|---:|---:|
-| A0 (current) | 331 | 0.88 | 1.00 | 0.95 | 1.00 |
-| A1 (compressed) | 204 | 0.88 | 1.00 | 0.92 | 1.00 |
+| A0 (current) | 331 | 0.98 | 1.00 | 0.95 | 1.00 |
+| A1 (compressed) | 204 | 0.98 | 1.00 | 0.92 | 1.00 |
 
 A1 qualifies (−38% on the answer system message, no measured loss), but it is
 **not shipped** here: it is safety-sensitive prose judged on a 13-case
-screening-grade study, and the main change already delivers a 58% cut. It is a
+screening-grade study, and the main change already delivers a 53.5% cut. It is a
 follow-up candidate.
 
 ## Stability and noise
@@ -130,10 +130,25 @@ It is the only corpus edit after the first scoring pass.
 - 46 synthetic scenarios, author-written gold. The trap classes mitigate but do
   not remove author bias.
 - P5 compresses documented edge behaviour the corpus does not exercise: image
-  returns, bot-challenge retries, and the JSON/CSV path-labelled rendering
-  detail. The model still gets `path`/`structure`/`offset`/`query` and their
-  contracts from the descriptions and the input schema, but the long examples
-  are gone. P1 (44.4%) is the conservative alternative that keeps them.
+  returns (`fetch.allow_images`), bot-challenge retries, and the JSON/CSV
+  path-labelled rendering detail. The model still gets `path`/`structure`/
+  `offset`/`query` and their contracts from the descriptions and the input
+  schema, but the long examples are gone. P1 is not the conservative
+  alternative here: its fetch text also drops the `allow_images` edge case, so
+  no measured arm keeps it.
+- Two contracts the first P5 wording dropped are restored in the shipped text
+  and were re-measured in the follow-up run: `mode="free"` fails rather than
+  falling back to a paid provider (and cannot combine with `provider`), and a
+  failed or nearly-empty `fetch` names this server's other fetch providers,
+  with retry-once-through-`provider` guidance. The shipped `answer` text also
+  states the search counts the code implements (`brief` one search, `report`
+  up to three); the first P5 wording said only "several searches".
+- The answer-quality gold initially dropped the prior study's digit-free
+  `match` spans, which made four keypoints in ord-03, ord-05 and stl-03
+  unrecallable in every arm (recall was capped and the absolute figures were
+  understated by construction). The spans are restored; re-scoring the
+  committed answers lifts P0t recall 0.88 → 0.96 and P5 0.88 → 0.97, and the
+  gate verdicts are unchanged. A1/A0 recall likewise moves 0.88 → 0.98.
 - Token savings are exact; dollar savings depend on the client's cache and on
   how often it resends `tools/list`.
 

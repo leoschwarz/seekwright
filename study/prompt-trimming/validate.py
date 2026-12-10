@@ -116,6 +116,8 @@ def main() -> int:
         answers = load_jsonl(answers_path)
         seen = {(r["task"], r["arm"], int(r["run"]), r["case"]) for r in answers}
         runs = {int(r["run"]) for r in answers if r["task"] == "t1"}
+        if not runs:
+            errors.append("answers.jsonl carries no t1 answers")
         for cid in cases:
             for arm in ARMS:
                 for run in sorted(runs):

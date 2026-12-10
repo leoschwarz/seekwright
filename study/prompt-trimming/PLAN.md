@@ -45,14 +45,17 @@ JSON emitted by the built server; token counts use the declared proxy tokenizer
 | `fetch` description | 928 | 4,051 |
 | `answer` description | 256 | 1,202 |
 | three descriptions | 1,642 | — |
-| full `tools/list` JSON (names + schemas + descriptions) | 3,108 | 12,040 |
-| fixed preamble (instructions + `tools/list` JSON) | 3,622 | — |
+| full `tools/list` JSON (names + schemas + descriptions) | 2,250 | — |
+| fixed preamble (instructions + `tools/list` JSON) | 2,764 | — |
 | `answer_system_prompt` (answer calls only) | 331 | 1,576 |
 
-The prose budget is 2,156 tokens (514 + 1,642); the remaining 1,466 tokens of
+The prose budget is 2,156 tokens (514 + 1,642); the remaining 608 tokens of
 the `tools/list` JSON are names, schemas and JSON scaffolding. Cutting the prose
-to 50% saves about 1,078 tokens per call (30% of the preamble); cutting it to
-25% saves about 1,617 (45%).
+to 50% saves about 1,078 tokens per call (39% of the preamble); cutting it to
+25% saves about 1,617 (58%). An early draft of this table counted the
+`tools/list` JSON at 3,108 tokens (preamble 3,622); the rendered bundles in
+`bundles/preamble.json` are the evidence: P0t (descriptions alone) is 2,250
+and the intended bundle P0 (with the unsent instructions) is 2,764.
 
 These counts are the cost numerator, not the decision metric. What matters is
 whether a cut changes tool choice, arguments or adherence.
@@ -81,8 +84,8 @@ real bytes, not a retyped copy.
 
 | Arm | Wording | Target preamble | Isolates |
 |---|---|---|---|
-| **P0** | current text | 3,622 | control |
-| **P1** | tight: dedupe the free-provider list and billing rules; one line per fetch format; keep every behavioral fact | ~2,500 (−30%) | safe compression |
+| **P0** | current text (intended bundle, measured 2,764; shipped control is P0t at 2,250) | 2,764 | control |
+| **P1** | tight: dedupe the free-provider list and billing rules; one line per fetch format; keep every behavioural fact the arm was designed to keep (measured 1,538; the fetch `provider` retry route is kept, the `allow_images` edge case is not — see Amendments) | 1,538 (−44.4% vs P0) | safe compression |
 | **P2** | minimal: purpose, when-to-use, free/billed + `mode="free"`, `[n]`, `offset`/`query`/`structure`, untrusted content, `answer` depth/`sources` | ~1,600 (−55%) | the floor the model actually needs |
 | **P3** | P1 + drop schema `description` strings (types, required, enums untouched) | ~2,100 | prose vs schema overhead |
 | **P4** | P0 with only the duplicated free-provider list removed | ~3,500 | diagnostic: dedupe alone |
@@ -231,7 +234,8 @@ A0 unless A1 is non-inferior.
 
 Study only, under `study/prompt-trimming/`:
 
-- `PLAN.md` (this file), `cases/`, `gold.jsonl`, `harness.py`, `score.py`,
+- `PLAN.md` (this file), `cases/` (including the frozen answer-quality gold),
+  `harness.py`, `score.py`,
   `answers.jsonl`, `REPORT.md`, and an arm generator that emits each bundle.
 - Rendered arms are regenerable and ignored; the corpus, gold, harness and
   answers are the committed evidence, the same split as the prior study.
@@ -297,3 +301,17 @@ changed against the pre-registration above.
 - **Bundling.** The study and the `lib/prompts.ml` change land together: the
   change is the thing the study measured, and the gate pins move with it. The
   `answer` system prompt is left unchanged.
+
+- **Review follow-up (PR #38).** (a) The cost table above is corrected to the
+  rendered-bundle counts (P0t 2,250, P0 2,764); the 3,622 preamble was a
+  pre-registration estimate that survived into the frozen plan. (b) P1 did not
+  keep every behavioural fact: its fetch text drops the `fetch.allow_images`
+  edge case, so REPORT no longer offers P1 as the alternative that keeps
+  image returns. (c) The answer-quality gold regains the prior study's
+  digit-free `match` spans that `make_answer_cases.py` had dropped; three
+  cases (ord-03, ord-05, stl-03) had keypoints no arm could recall, and the
+  committed answers are re-scored (and the affected adopted arm re-run)
+  against the restored spans. (d) The shipped `answer`/`search`/`fetch`
+  wording is corrected for the search count, the `mode="free"`
+  fail-without-fallback contract, and the fetch `provider` retry route; the
+  corrected bundle is re-run as the adopted arm before it ships.

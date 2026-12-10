@@ -21,12 +21,19 @@ REPO = ROOT.parent.parent
 
 
 def show(rev: str, path: str) -> str:
-    return subprocess.run(
+    done = subprocess.run(
         ["git", "-C", str(REPO), "show", f"{rev}:{path}"],
-        check=True,
         capture_output=True,
         text=True,
-    ).stdout
+    )
+    if done.returncode != 0:
+        detail = (done.stderr or done.stdout).strip().splitlines()
+        print(
+            f"gen_p0: cannot read {path} at {rev!r}: {detail[-1] if detail else 'git show failed'}",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+    return done.stdout
 
 
 def main() -> int:

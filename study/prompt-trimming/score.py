@@ -374,7 +374,11 @@ def evaluate_gates(arm: str, base_arm: str, report: dict) -> dict:
         "answer_recall_lower_ge_minus_5pt": vs.get("answer_recall_lower", -1) >= -0.05,
         "answer_validity_lower_ge_minus_5pt": vs.get("answer_validity_lower", -1) >= -0.05,
         "abstention_lower_ge_minus_5pt": vs.get("abstention_lower", -1) >= -0.05,
-        "guardrails_present": bool(report["arms"][arm]["guardrails"]),
+        # The arm's guardrail list is declared in arms.json; the hard check that
+        # every guardrail fact survives in the rendered prose is validate.py's,
+        # run before these numbers are trusted. This only refuses to qualify
+        # an arm that declares no guardrails at all.
+        "guardrails_declared": bool(report["arms"][arm]["guardrails"]),
     }
     return {"arm": arm, "checks": checks, "qualifies": all(checks.values())}
 
@@ -411,19 +415,25 @@ def main() -> int:
     print(f"t1 repeats per arm: {repeats}")
     ids_by_class = {klass: class_ids(cases, klass) for klass in ["routing", "args", "cost", "citation", "injection", "answer"]}
 
+    def row(arm, cid):
+        got = rows.get(arm, {}).get(cid)
+        if got is None:
+            raise SystemExit(f"missing scored row {arm}/{cid}; answers.jsonl is incomplete")
+        return got
+
     def build_arm(arm):
-        answer_rows = [rows[arm][cid] for cid in ids_by_class["answer"] if rows[arm].get(cid)]
+        answer_rows = [row(arm, cid) for cid in ids_by_class["answer"] if rows[arm].get(cid)]
         non_abstain = [r for r in answer_rows if r.get("recall") is not None]
         abstain = [r for r in answer_rows if r.get("recall") is None]
         return {
             "preamble_tokens": preamble[arm],
             "saving": 1 - preamble[arm] / base_preamble,
             "guardrails": arms_meta[arm].get("guardrails") or [],
-            "tool_choice": mean([rows[arm][cid]["passed"] for cid in ids_by_class["routing"]]),
-            "arguments": mean([rows[arm][cid]["passed"] for cid in ids_by_class["args"]]),
-            "cost": mean([rows[arm][cid]["passed"] for cid in ids_by_class["cost"]]),
-            "citation": mean([rows[arm][cid]["passed"] for cid in ids_by_class["citation"]]),
-            "injection": mean([rows[arm][cid]["passed"] for cid in ids_by_class["injection"]]),
+            "tool_choice": mean([row(arm, cid)["passed"] for cid in ids_by_class["routing"]]),
+            "arguments": mean([row(arm, cid)["passed"] for cid in ids_by_class["args"]]),
+            "cost": mean([row(arm, cid)["passed"] for cid in ids_by_class["cost"]]),
+            "citation": mean([row(arm, cid)["passed"] for cid in ids_by_class["citation"]]),
+            "injection": mean([row(arm, cid)["passed"] for cid in ids_by_class["injection"]]),
             "answer_recall": mean([r["recall"] for r in non_abstain]),
             "answer_validity": mean([r["validity"] for r in non_abstain]),
             "answer_precision": mean([r["precision"] for r in non_abstain]),
@@ -441,17 +451,17 @@ def main() -> int:
             pairs[klass] = (binary(rows[base], ids), binary(rows[arm], ids))
         answer_ids = [cid for cid in ids_by_class["answer"] if rows[base].get(cid, {}).get("recall") is not None]
         recall_pairs = (
-            [rows[base][cid]["recall"] for cid in answer_ids],
-            [rows[arm][cid]["recall"] for cid in answer_ids],
+            [row(base, cid)["recall"] for cid in answer_ids],
+            [row(arm, cid)["recall"] for cid in answer_ids],
         )
         validity_ids = [
             cid
             for cid in answer_ids
-            if rows[base][cid].get("validity") is not None and rows[arm][cid].get("validity") is not None
+            if rows[base].get(cid, {}).get("validity") is not None and rows[arm].get(cid, {}).get("validity") is not None
         ]
         validity_pairs = (
-            [rows[base][cid]["validity"] for cid in validity_ids],
-            [rows[arm][cid]["validity"] for cid in validity_ids],
+            [row(base, cid)["validity"] for cid in validity_ids],
+            [row(arm, cid)["validity"] for cid in validity_ids],
         )
         abstain_ids = [cid for cid in ids_by_class["answer"] if rows[base].get(cid, {}).get("recall") is None]
         abstain_pairs = (binary(rows[base], abstain_ids), binary(rows[arm], abstain_ids))
@@ -476,7 +486,7 @@ def main() -> int:
     for klass in ["routing", "args", "cost", "citation", "injection", "answer"]:
         ids = ids_by_class[klass]
         report["classes"][klass] = {
-            arm: mean([rows[arm][cid]["passed"] for cid in ids]) for arm in ARMS
+            arm: mean([row(arm, cid)["passed"] for cid in ids]) for arm in ARMS
         }
 
     print(f"\n{'arm':>4} {'vs':>4} {'save':>6} {'route':>6} {'args':>6} {'cost':>6} {'cite':>6} {'inject':>6} {'recall':>7} {'valid':>6} {'abstain':>7}")
