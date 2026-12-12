@@ -22,7 +22,7 @@ type refusal = Url_blocked of string | Redirect_blocked of string | Blocked of s
 
 type error = Refusal of refusal | Failed of string
 
-let default_user_agent = "seekwright/0.2.0-rc3 (+https://github.com/leoschwarz/seekwright)"
+let default_user_agent = Seekwright_wire.Version.user_agent
 
 let uncapped = 2_147_483_647
 
