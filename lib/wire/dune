@@ -10,6 +10,18 @@
 ; [mcp-caps → seekwright → seekwright.providers / seekwright.fetch] is unchanged
 ; with one floor under it.
 
+(rule
+ (targets version.ml)
+ (action
+  (with-stdout-to
+   version.ml
+   (progn
+    (echo "let package = \"%{version:seekwright}\"\n")
+    (echo "let project_url = \"https://github.com/leoschwarz/seekwright\"\n")
+    (echo
+     "let user_agent = \"seekwright/\" ^ package ^ \" (+\" ^ project_url ^ \")\"\n")
+    (echo "let mcp_server = \"0.1.0\"\n")))))
+
 (library
  (name seekwright_wire)
  (public_name seekwright.wire))
