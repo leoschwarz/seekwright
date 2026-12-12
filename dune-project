@@ -2,11 +2,11 @@
 
 (name seekwright)
 
-; F9.1's one version owner. [lib/version.ml] is generated from this field and
-; the generated opam files carry it; [dune build version.txt] prints it for a
-; release or image label that cannot read a dune file. Do not spell the number
-; anywhere else — the metadata suite reads this line and compares it with the
-; two libraries' constants.
+; F9.1's one version owner. [lib/wire/version.ml] is generated from this field
+; and [lib/version.ml] re-exports it, while the generated opam files carry it;
+; [dune build version.txt] prints it for a release or image label that cannot
+; read a dune file. Do not spell the number anywhere else — the metadata suite
+; reads this line and compares it with the two libraries' constants.
 (version 0.2.0-rc4)
 
 (generate_opam_files true)
